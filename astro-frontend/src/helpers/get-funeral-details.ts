@@ -1,29 +1,20 @@
 import { Locale } from "~/enums/locale";
+import { useTranslations } from "~/i18n/utils";
 
-const days = {
-  en: {
-    sunday: "Sunday",
-    monday: "Monday",
-    tuesday: "Tuesday",
-    wednesday: "Wednesday",
-    thursday: "Thursday",
-    friday: "Friday",
-    saturday: "Saturday",
-  },
-  kok: {
-    sunday: "ಆಯ್ತಾರಾ",
-    monday: "ಸೊಮಾರಾ",
-    tuesday: "ಮಂಗ್ಳಾರಾ",
-    wednesday: "ಬುದ್ವಾರಾ",
-    thursday: "ಬ್ರೆಸ್ತಾರಾ",
-    friday: "ಸುಕ್ರಾರಾ",
-    saturday: "ಸನ್ವಾರಾ",
-  },
-};
+const WEEKDAY_KEYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
 
-function formatTimeTo12Hour(time: string) {
+function formatTimeTo12Hour(time: string, lang: Locale) {
   const [hour, minute] = time.split(":").map(Number);
-  const period = hour >= 12 ? "PM" : "AM";
+  const t = useTranslations(lang);
+  const period = hour >= 12 ? t("time.pm") : t("time.am");
   const h = hour % 12 || 12;
   return `${h}:${minute.toString().padStart(2, "0")} ${period}`;
 }
@@ -35,13 +26,10 @@ export function getFuneralDetails(
   massTime: string | null,
   startsFromChurch?: boolean,
 ) {
+  const t = useTranslations(lang);
   const dateObj = funeralDate ? parseDateOnly(funeralDate) : null;
 
-  const weekdayKey = dateObj
-    ? (dateObj
-        .toLocaleDateString("en-US", { weekday: "long" })
-        .toLowerCase() as keyof typeof days.en)
-    : null;
+  const weekdayKey = dateObj ? WEEKDAY_KEYS[dateObj.getDay()] : null;
 
   const formattedDate = dateObj
     ? new Intl.DateTimeFormat("en-GB", {
@@ -53,44 +41,49 @@ export function getFuneralDetails(
         .replace(/\//g, "-")
     : null;
 
-  const homeT = homeTime ? formatTimeTo12Hour(homeTime) : null;
-  const massT = massTime ? formatTimeTo12Hour(massTime) : null;
+  const datePrefix = weekdayKey
+    ? `${t(`funeral.weekday.${weekdayKey}`)} (${formattedDate}), `
+    : "";
+  const homeT = homeTime ? formatTimeTo12Hour(homeTime, lang) : null;
+  const massT = massTime ? formatTimeTo12Hour(massTime, lang) : null;
+  const withTime = (key: string, time: string) =>
+    t(key).replace("{time}", time);
 
   if (lang === Locale.KOK) {
     if (!homeT && !massT) {
-      return `${weekdayKey ? `${days.kok[weekdayKey]} (${formattedDate}), ` : ""}ಕೆದಾಳಾ ಮ್ಹಣ್ ಮುಖಾರ್ ತಿಳ್ಸಿತೆಲ್ಯಾಂವ್.`;
+      return `${datePrefix}${t("funeral.informed-soon")}`;
     }
 
     if (startsFromChurch) {
-      return `${weekdayKey ? `${days.kok[weekdayKey]} (${formattedDate}), ` : ""}${
-        homeT ? `${homeT} ವ್ಹರಾರ್ ಇಗರ್ಜೆಂತ್` : ""
+      return `${datePrefix}${
+        homeT ? withTime("funeral.church-arrival", homeT) : ""
       }${homeT && massT ? ", " : ""}${
-        massT ? `${massT} ವ್ಹರಾರ್ ಮಿಸಾ ಸವೆಂ ಚಲ್ತೆಲಿ.` : ""
+        massT ? withTime("funeral.mass", massT) : ""
       }`;
     }
 
-    return `${weekdayKey ? `${days.kok[weekdayKey]} (${formattedDate}), ` : ""}${
-      homeT ? `${homeT} ವ್ಹರಾರ್ ಘರಾ ಥಾವ್ನ್` : ""
+    return `${datePrefix}${
+      homeT ? withTime("funeral.cortege-leaves", homeT) : ""
     }${homeT && massT ? ", " : ""}${
-      massT ? `${massT} ವ್ಹರಾರ್ ಇಗರ್ಜೆಂತ್ ಮಿಸಾ ಸವೆಂ ಚಲ್ತೆಲಿ.` : ""
+      massT ? withTime("funeral.mass-at-church", massT) : ""
     }`;
   }
   if (!homeT && !massT) {
-    return `${weekdayKey ? `${days.en[weekdayKey]} (${formattedDate}), ` : ""}Will be informed soon.`;
+    return `${datePrefix}${t("funeral.informed-soon")}`;
   }
 
   if (startsFromChurch) {
-    return `${weekdayKey ? `${days.en[weekdayKey]} (${formattedDate}), ` : ""}${
-      homeT ? `arrives at the church at ${homeT}` : ""
+    return `${datePrefix}${
+      homeT ? withTime("funeral.church-arrival", homeT) : ""
     }${homeT && massT ? ", followed by " : ""}${
-      massT ? `Mass at ${massT}` : ""
+      massT ? withTime("funeral.mass", massT) : ""
     }.`;
   }
 
-  return `${weekdayKey ? `${days.en[weekdayKey]} (${formattedDate}), ` : ""}${
-    homeT ? `funeral cortege leaves residence at ${homeT}` : ""
+  return `${datePrefix}${
+    homeT ? withTime("funeral.cortege-leaves", homeT) : ""
   }${homeT && massT ? ", followed by " : ""}${
-    massT ? `Mass at the church at ${massT}` : ""
+    massT ? withTime("funeral.mass-at-church", massT) : ""
   }.`;
 }
 
