@@ -21,6 +21,10 @@ const fuzzyEventSearch = createFuzzySearch<Event>({
 
 /**
  * Searches published event titles approximately, including minor typos.
+ *
+ * @param query Text to match against English and Konkani titles.
+ * @param associationSlug Optional association slug used to limit the results.
+ * @returns Up to 10 events, ordered by match relevance, with matched title ranges.
  */
 export function searchEvents(query: string, associationSlug?: string) {
   return fuzzyEventSearch(query, associationSlug);

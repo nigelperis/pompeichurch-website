@@ -1,5 +1,8 @@
 import Fuse, { type FuseResultMatch } from "fuse.js";
 
+/**
+ * An item returned by fuzzy search and the Fuse.js ranges that matched it.
+ */
 export interface FuzzySearchResult<T> {
   item: T;
   matches: readonly FuseResultMatch[];
@@ -11,15 +14,21 @@ interface SearchPage<T> {
 }
 
 interface FuzzySearchOptions<T extends object> {
+  /** Object fields to include in the fuzzy search. */
   keys: readonly (keyof T & string)[];
+  /** Loads one page of items, optionally scoped to a subset of the data. */
   loadPage: (
     page: number,
     pageSize: number,
     scope?: string,
   ) => Promise<SearchPage<T>>;
+  /** Number of items to request per page. Defaults to 100. */
   pageSize?: number;
+  /** Maximum number of matches returned per query. Defaults to 10. */
   resultLimit?: number;
+  /** How long to reuse a loaded search index, in milliseconds. Defaults to 60 seconds. */
   cacheTtlMs?: number;
+  /** Fuse.js match threshold; lower values require closer matches. Defaults to 0.35. */
   threshold?: number;
 }
 
@@ -28,6 +37,12 @@ interface CachedSearchIndex<T> {
   promise: Promise<Fuse<T>>;
 }
 
+/**
+ * Creates a paginated fuzzy search that caches a separate index for each scope.
+ *
+ * @param options Search fields, page loader, and optional Fuse/cache settings.
+ * @returns A function that searches the loaded items and returns match ranges.
+ */
 export function createFuzzySearch<T extends object>({
   keys,
   loadPage,
@@ -84,6 +99,13 @@ export function createFuzzySearch<T extends object>({
     return promise;
   }
 
+  /**
+   * Searches for a normalized query, loading or reusing the index for its scope.
+   *
+   * @param query Text to search for; queries shorter than two characters return no results.
+   * @param scope Optional value used to filter and cache a distinct search index.
+   * @returns Up to the configured result limit, ordered by match relevance.
+   */
   return async function search(
     query: string,
     scope?: string,

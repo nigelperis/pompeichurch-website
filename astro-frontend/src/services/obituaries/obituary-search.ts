@@ -19,6 +19,12 @@ const fuzzyObituarySearch = createFuzzySearch<Obituary>({
   },
 });
 
+/**
+ * Searches obituary names, age, and relation names, including minor typos.
+ *
+ * @param query Text to search for.
+ * @returns Up to 10 obituaries, ordered by match relevance, with matched field ranges.
+ */
 export function searchObituaries(query: string) {
   return fuzzyObituarySearch(query);
 }
