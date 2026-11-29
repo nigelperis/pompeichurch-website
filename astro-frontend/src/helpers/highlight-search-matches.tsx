@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
 
+/**
+ * Renders text with the supplied search match ranges highlighted.
+ *
+ * @param text The original text containing the matches.
+ * @param indices Inclusive start/end character ranges from the search ranker.
+ * @returns React content with matched ranges wrapped in `<mark>` elements.
+ */
 export function highlightSearchMatches(
   text: string,
   indices: readonly (readonly [number, number])[],
