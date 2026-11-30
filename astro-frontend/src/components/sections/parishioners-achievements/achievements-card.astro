@@ -6,6 +6,7 @@ import Badge from "~/assets/icons/badge.svg";
 import { Icon } from "astro-icon/components";
 import { Locale } from "~/enums/locale";
 import placeholderImage from "~/assets/static-assets/blank.jpeg";
+import ShareLink from "~/components/ui/share-link.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -22,34 +23,41 @@ interface Props {
 const { name, imageUrl, achievement, slug, imageWidth, imageHeight } =
   Astro.props;
 
-const achieverUrl =
+const achieverPath =
   lang === Locale.EN
-    ? `/parishioners-achievements/${slug}`
-    : `/kok/parishioners-achievements/${slug}`;
+    ? `/parishioners-achievements/${slug}/`
+    : `/kok/parishioners-achievements/${slug}/`;
 ---
 
 <div
-  class="relative mx-auto mt-30 mb-9 w-full sm:w-[330px] bg-white border border-slate-200 rounded-3xl"
+  class="relative mx-auto mt-30 mb-9 w-full sm:w-82.5 bg-white border border-slate-200 rounded-3xl"
 >
-  {
-    imageUrl ? (
-      <NetworkImage
-        src={imageUrl}
-        alt={name}
-        width={imageWidth ?? 600}
-        height={imageHeight ?? 400}
-        class="-mt-30 mx-auto w-[260px] h-[260px] rounded-3xl object-cover"
-      />
-    ) : (
-      <Image
-        src={placeholderImage}
-        alt="Blank Profile Image"
-        class="-mt-30 mx-auto w-[260px] h-[280px] rounded-3xl object-cover"
-        width={600}
-        height={400}
-      />
-    )
-  }
+  <div class="-mt-30 relative mx-auto h-65 w-65">
+    {
+      imageUrl ? (
+        <NetworkImage
+          src={imageUrl}
+          alt={name}
+          width={imageWidth ?? 600}
+          height={imageHeight ?? 400}
+          class="h-full w-full rounded-3xl object-cover"
+        />
+      ) : (
+        <Image
+          src={placeholderImage}
+          alt="Blank Profile Image"
+          class="h-full w-full rounded-3xl object-cover"
+          width={600}
+          height={400}
+        />
+      )
+    }
+    <ShareLink
+      shareData={{ title: name, url: achieverPath }}
+      size={24}
+      class="absolute right-2 top-2 flex items-center justify-center rounded-full bg-white/90 p-2 [&_svg]:stroke-[1.5]"
+    />
+  </div>
   <h2
     class="mt-3 mx-2 p-4 text-balance text-center text-2xl font-semibold text-black lg:text-2xl"
   >
@@ -64,7 +72,7 @@ const achieverUrl =
   <div
     class="absolute right-0 bottom-0 m-3 p-2 flex font-medium text-[#737373] rounded-full transition cursor-pointer hover:duration-300 hover:text-black"
   >
-    <a href={achieverUrl} class="flex">
+    <a href={achieverPath} class="flex">
       <span class={lang === Locale.KOK ? "mt-1" : ""}
         >{t("ui.more-button-read")}</span
       >
@@ -76,5 +84,5 @@ const achieverUrl =
     </a>
   </div>
 
-  <Badge class="absolute -bottom-[33px] -left-[33px] w-18 h-18" />
+  <Badge class="absolute -bottom-8.25 -left-8.25 w-18 h-18" />
 </div>

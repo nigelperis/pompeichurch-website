@@ -1,7 +1,5 @@
 import type { Event } from "~/models/event";
 import { createFuzzySearch } from "~/services/search/fuzzy-search";
-import type { Event } from "~/models/event";
-import { createFuzzySearch } from "~/services/search/fuzzy-search";
 import { listEvents } from "./list-events";
 
 const fuzzyEventSearch = createFuzzySearch<Event>({

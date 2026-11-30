@@ -10,10 +10,15 @@ export const shareLink = () => {
 
       if (!payloadData) continue;
 
-      const parsedPayloadData = JSON.parse(payloadData);
+      const parsedPayloadData: ShareData = JSON.parse(payloadData);
 
       button.addEventListener("click", async () => {
-        await navigator.share(parsedPayloadData);
+        const shareData = { ...parsedPayloadData };
+        if (shareData.url) {
+          shareData.url = new URL(shareData.url, window.location.origin).href;
+        }
+
+        await navigator.share(shareData);
       });
     }
   }

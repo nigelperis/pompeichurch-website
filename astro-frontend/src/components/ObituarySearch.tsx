@@ -13,6 +13,7 @@ import placeholderImage from "~/assets/static-assets/blank.jpeg";
 
 interface Props {
   locale: Locale;
+  ward?: string;
 }
 
 /**
@@ -20,7 +21,7 @@ interface Props {
  *
  * @see {@link searchObituaries} - The API call to fetch obituaries based on the search query.
  */
-export default function ObituarySearch({ locale }: Props) {
+export default function ObituarySearch({ locale, ward }: Props) {
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<FuzzySearchResult<Obituary>[]>(
     [],
@@ -49,7 +50,7 @@ export default function ObituarySearch({ locale }: Props) {
       setOpen(true);
 
       try {
-        const data = await searchObituaries(query);
+        const data = await searchObituaries(query, ward);
         if (!cancelled) {
           setResults(data);
           setActiveIndex(-1);
@@ -63,7 +64,7 @@ export default function ObituarySearch({ locale }: Props) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, locale]);
+  }, [query, locale, ward]);
 
   React.useEffect(() => {
     const handleVisibilityChange = () => {

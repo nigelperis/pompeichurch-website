@@ -18,19 +18,21 @@ const ShareLink: React.FC<ShareLinkProps> = ({
   size = 30,
 }) => {
   const handleShare = async () => {
+    const url = shareData.url
+      ? new URL(shareData.url, window.location.origin).href
+      : window.location.href;
+
     if (navigator.share) {
       try {
         await navigator.share({
           title: shareData.title || "Obituary",
           text: shareData.text || "",
-          url:
-            shareData.url ||
-            (typeof window !== "undefined" ? window.location.href : ""),
+          url,
         });
       } catch (error) {
         if (navigator.clipboard && typeof window !== "undefined") {
           navigator.clipboard
-            .writeText(shareData.url || window.location.href)
+            .writeText(url)
             .then(() => {})
             .catch(() => {});
         } else {
@@ -40,7 +42,7 @@ const ShareLink: React.FC<ShareLinkProps> = ({
     } else {
       if (navigator.clipboard && typeof window !== "undefined") {
         navigator.clipboard
-          .writeText(shareData.url || window.location.href)
+          .writeText(url)
           .then(() => {})
           .catch(() => {});
       } else {
