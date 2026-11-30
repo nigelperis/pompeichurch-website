@@ -114,7 +114,11 @@ const ogImageUrl = firstObituary?.image?.url
           {
             obituaries.length > 0 && (
               <div class="order-1 w-full md:order-1 md:max-w-md">
-                <ObituarySearch client:load locale={lang as Locale} />
+                <ObituarySearch
+                  client:load
+                  locale={lang as Locale}
+                  ward={normalizedWard || undefined}
+                />
               </div>
             )
           }

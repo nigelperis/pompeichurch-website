@@ -7,6 +7,9 @@ import { cn } from "~/helpers/cn";
 import { getAchiever } from "~/services/parishioners-achievements/get-achiever";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
+import ShareLink from "~/components/ui/share-link.astro";
+import WhatsAppShare from "~/components/ui/whatsapp-share";
+import { SITE_URL } from "~/constants/index";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -14,6 +17,13 @@ const t = useTranslations(lang);
 const { slug } = Astro.params;
 
 const achiever = await getAchiever(slug ?? "");
+
+if (!achiever) {
+  return Astro.redirect("/404", 302);
+}
+
+const achieverPath = `/kok/parishioners-achievements/${slug}/`;
+const achieverUrl = new URL(achieverPath, SITE_URL).href;
 
 const achieverImage = achiever?.achieverImage ?? {
   url: getPlaceholderImage({ text: achiever?.englishName }),
@@ -34,16 +44,13 @@ const ogImage =
           height: 600,
           text: achiever?.englishName || "Achiever",
         });
-
-if (!achiever) {
-  return Astro.redirect("/404", 302);
-}
 ---
 
 <Layout
-  title=`${achiever?.konkaniName ?? ""}`
-  description={achiever?.kokAchievement}
+          title={achiever.konkaniName}
+          description={achiever.kokAchievement}
   image={ogImage}
+          url={achieverUrl}
 >
   <main class="mx-auto max-w-screen-lg overflow-hidden bg-white">
     <section id="parishioners-achievements" class="flex flex-col p-6 lg:p-8">
@@ -68,12 +75,12 @@ if (!achiever) {
       </div>
 
       <h2 class="my-4 text-center text-xl font-bold text-slate-900">
-        {lang === Locale.EN ? achiever?.englishName : achiever?.konkaniName}
+        {achiever.konkaniName}
       </h2>
 
       <div class="leading-7 text-center">
         <StrapiBlocksRenderer
-          content={achiever?.kokDescription ?? []}
+          content={achiever.kokDescription ?? []}
           paraClassName={cn("text-slate-800", {
             "font-roboto": lang === Locale.EN,
           })}
@@ -86,6 +93,17 @@ if (!achiever) {
         <span class="block text-base font-semibold text-gray-900">
           {t("parish-priest-and-parishioners")}
         </span>
+      </div>
+
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <WhatsAppShare
+          client:load
+          shareData={{ title: achiever.konkaniName, url: achieverPath }}
+        />
+        <ShareLink
+          shareData={{ title: achiever.konkaniName, url: achieverPath }}
+          class="flex h-12 items-center"
+        />
       </div>
     </section>
   </main>
