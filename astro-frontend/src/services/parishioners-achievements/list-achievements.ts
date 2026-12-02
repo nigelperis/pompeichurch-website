@@ -17,15 +17,54 @@ import type {
 async function listParishionersAchievements(args?: {
   page?: number;
   pageSize?: number;
+  sortBy?: string[];
+  filters?: Record<string, any>;
 }): Promise<ParishionersAchievementsPagination> {
-  const { page = 1, pageSize = 25 } = args ?? {};
+  const {
+    page = 1,
+    pageSize = 25,
+    sortBy = ["createdAt:desc", "id:desc"],
+    filters,
+  } = args ?? {};
 
   const queryParams = new URLSearchParams({
     "populate[0]": "achieverImage",
-    "sort[0]": "createdAt:desc",
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),
   });
+
+  sortBy.forEach((sort, index) => queryParams.append(`sort[${index}]`, sort));
+
+  if (filters) {
+    Object.entries(filters).forEach(([key, value]) => {
+      if ((key === "$or" || key === "$and") && Array.isArray(value)) {
+        value.forEach((condition, index) => {
+          Object.entries(condition).forEach(([field, operators]) => {
+            Object.entries(operators as Record<string, any>).forEach(
+              ([operator, filterValue]) => {
+                queryParams.append(
+                  `filters[${key}][${index}][${field}][${operator}]`,
+                  String(filterValue),
+                );
+              },
+            );
+          });
+        });
+        return;
+      }
+
+      if (typeof value === "object" && value !== null) {
+        Object.entries(value).forEach(([operator, filterValue]) => {
+          queryParams.append(
+            `filters[${key}][${operator}]`,
+            String(filterValue),
+          );
+        });
+      } else {
+        queryParams.append(`filters[${key}]`, String(value));
+      }
+    });
+  }
 
   const data = await strapiFetch<ParishionersAchievementsData>({
     endpoint: ROUTES.PARISHIONERS_ACHIEVEMENTS,
