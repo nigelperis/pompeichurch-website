@@ -14,11 +14,62 @@ interface CarouselSlide {
   height?: number;
 }
 
+interface CarouselSlideImageProps {
+  slide: CarouselSlide;
+  loading: "eager" | "lazy";
+  fetchPriority: "high" | "auto";
+}
+
 interface HomepageCarouselProps {
   slides: CarouselSlide[];
   autoplay?: boolean;
   autoplayDelay?: number;
   className?: string;
+}
+
+function CarouselSlideImage({
+  slide,
+  loading,
+  fetchPriority,
+}: CarouselSlideImageProps) {
+  const imageRef = React.useRef<HTMLImageElement>(null);
+  const [loadedImage, setLoadedImage] = useState<string | null>(null);
+  const isLoaded = loadedImage === slide.image;
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth > 0) {
+      setLoadedImage(slide.image);
+    }
+  }, [slide.image]);
+
+  return (
+    <>
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse bg-gray-300"
+        />
+      )}
+      <img
+        ref={imageRef}
+        src={slide.image}
+        alt={slide.alt || slide.title}
+        className={cn(
+          "h-full w-full object-cover transition-opacity duration-200",
+          isLoaded ? "opacity-100" : "opacity-0",
+        )}
+        width={slide.width || 1200}
+        height={slide.height || 800}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        onLoad={() => setLoadedImage(slide.image)}
+        onError={() =>
+          console.error("Failed to load carousel image:", slide.image)
+        }
+      />
+    </>
+  );
 }
 
 export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
@@ -112,7 +163,6 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                     "var(--sds-size-depth-0) var(--sds-size-depth-100) var(--sds-size-depth-100) var(--sds-size-depth-negative-025) var(--sds-color-black-200)",
                 }}
               >
-                {/* ✅ Corrected clickable wrapper */}
                 <a
                   href={slide.image}
                   role="button"
@@ -122,20 +172,20 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                   data-pswp-src={slide.image}
                   data-pswp-width={slide.width || 1200}
                   data-pswp-height={slide.height || 800}
-                  className="block w-full h-full cursor-zoom-in"
+                  className="relative block w-full h-full cursor-zoom-in"
                 >
-                  <img
-                    src={slide.image}
-                    alt={slide.alt || slide.title}
-                    className="w-full h-full object-cover"
-                    width={slide.width || 1200}
-                    height={slide.height || 800}
+                  <CarouselSlideImage
+                    slide={slide}
                     loading={
                       index <= 1 || index === slides.length - 1
                         ? "eager"
                         : "lazy"
                     }
-                    fetchPriority={index === 0 ? "high" : "auto"}
+                    fetchPriority={
+                      index <= 1 || index === slides.length - 1
+                        ? "high"
+                        : "auto"
+                    }
                   />
                 </a>
               </div>

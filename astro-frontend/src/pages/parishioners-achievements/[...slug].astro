@@ -78,12 +78,10 @@ const ogImage =
         {achiever.englishName}
       </h2>
 
-      <div class="leading-7 text-center">
+      <div class="leading-7">
         <StrapiBlocksRenderer
           content={achiever.enDescription ?? []}
-          paraClassName={cn("text-slate-800", {
-            "font-roboto": lang === Locale.EN,
-          })}
+          paraClassName="text-slate-800"
         />
       </div>
 
