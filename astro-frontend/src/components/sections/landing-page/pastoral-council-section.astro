@@ -96,7 +96,7 @@ const financeCommitteeMember =
             <div class="absolute inset-0 flex items-center justify-center">
               <HoverableLink
                 href={councilUrl}
-                class="mb-2 mt-2 inline-block text-xl font-bold text-black"
+                class="my-3 inline-block text-xl font-bold text-black"
               >
                 {t("ui.view-all")}
               </HoverableLink>
@@ -105,7 +105,9 @@ const financeCommitteeMember =
         </div>
 
         <div class="hidden justify-center lg:flex">
-          <HoverableLink href={councilUrl}>{t("ui.view-all")}</HoverableLink>
+          <HoverableLink href={councilUrl} class="my-3">
+            {t("ui.view-all")}
+          </HoverableLink>
         </div>
       </>
     ) : (

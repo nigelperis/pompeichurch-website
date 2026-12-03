@@ -70,7 +70,7 @@ export default function SelectYearRedirect({
         aria-label={dynamicPlaceholder}
       >
         <Radix.Value placeholder={dynamicPlaceholder} />
-        <ChevronDown width={24} height={24} className="text-slate-700" />
+        <ChevronDown width={24} height={24} className="text-slate-500" />
       </Radix.Trigger>
 
       <Radix.Portal>

@@ -143,6 +143,7 @@ export default function ObituarySearch({ locale, ward }: Props) {
               maxLength={50}
               className="
                 w-full
+                font-[inherit]
                 border border-gray-300
                 pl-10 pr-10 py-2
                 focus:outline-none

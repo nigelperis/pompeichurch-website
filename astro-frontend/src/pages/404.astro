@@ -1,13 +1,16 @@
 ---
+import "@fontsource-variable/noto-sans-kannada";
+import "@fontsource-variable/roboto";
 import "~/styles/global.css";
 import Navbar from "~/components/navbar.astro";
 import Footer from "~/components/footer.astro";
 import ScrollTop from "~/components/scroll-top.astro";
 import { cn } from "~/helpers/cn";
-import { getLangFromUrl } from "~/i18n/utils";
+import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
 
 const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 const isKonkani = lang === Locale.KOK;
 const homeUrl = isKonkani ? "/kok/" : "/";
 ---
@@ -37,17 +40,16 @@ const homeUrl = isKonkani ? "/kok/" : "/";
       <div class="max-w-xl mx-auto text-center">
         <h1 class="text-6xl font-extrabold text-yellow-500 mb-4">404</h1>
         <h2 class="text-2xl font-semibold text-slate-900 mb-3">
-          Page Not Found
+          {t("error.404-heading")}
         </h2>
         <p class="text-base text-slate-700 mb-8">
-          Sorry, the page you are looking for might have been removed or doesn't
-          exist.
+          {t("error.404-description")}
         </p>
         <a
           href={homeUrl}
           class="bg-natgeo-yellow text-black text-base font-semibold px-6 py-3 rounded-md"
         >
-          Go Back Home
+          {t("error.404-home")}
         </a>
       </div>
     </main>

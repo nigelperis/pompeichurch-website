@@ -97,8 +97,10 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
         </div>
 
         {/* Only on desktop, show a View All button below */}
-        <div class="hidden justify-center pb-2 lg:flex">
-          <HoverableLink href={obituaryLink}>{t("ui.view-all")}</HoverableLink>
+        <div class="hidden justify-center lg:flex">
+          <HoverableLink href={obituaryLink} class="my-3">
+            {t("ui.view-all")}
+          </HoverableLink>
         </div>
       </>
     ) : (

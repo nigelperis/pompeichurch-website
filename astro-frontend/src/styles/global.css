@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+::placeholder {
+  color: rgb(0 0 0 / 50%);
+}
+
+button[data-placeholder] {
+  color: rgb(0 0 0 / 50%);
+}
+
 @keyframes slidein {
   from {
     opacity: 0;

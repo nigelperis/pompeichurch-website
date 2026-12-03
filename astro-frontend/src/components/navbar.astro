@@ -61,22 +61,21 @@ try {
                   "expandable-link": link.type === "expandable",
                 })}
               >
-                <a
-                  href={
-                    link.type === "link"
-                      ? getRelativeLocaleUrl(lang, link.href || "")
-                      : "#"
-                  }
-                  role={link.type === "expandable" ? "button" : undefined}
-                  aria-haspopup={
-                    link.type === "expandable" ? "true" : undefined
-                  }
-                  aria-expanded="false"
-                  aria-label={t(link.title)}
-                  class="relative font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full"
-                >
-                  {t(link.title)}
-                </a>
+                {
+                  link.type === "expandable" ? (
+                    <span class="relative cursor-default font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full">
+                      {t(link.title)}
+                    </span>
+                  ) : (
+                    <a
+                      href={getRelativeLocaleUrl(lang, link.href)}
+                      aria-label={t(link.title)}
+                      class="relative font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full"
+                    >
+                      {t(link.title)}
+                    </a>
+                  )
+                }
 
                 {link.type === "expandable" && (
                   <ul class="absolute top-full mt-2 hidden w-60 rounded-md p-2 shadow-md group-hover:block md:flex bg-white">

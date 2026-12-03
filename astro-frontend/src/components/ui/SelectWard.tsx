@@ -46,11 +46,11 @@ export default function SelectWard({
     <Radix.Root value={value} onValueChange={setValue}>
       <Radix.Trigger
         ref={triggerRef}
-        className="border border-gray-300 px-4 py-2 flex justify-between items-center w-[50%] md:w-full hover:cursor-pointer"
+        className="border border-gray-300 px-4 py-2 flex justify-between items-center w-[50%] md:w-full font-[inherit] hover:cursor-pointer"
         aria-label={placeholder}
       >
         <Radix.Value placeholder={placeholder} />
-        <ChevronDown width={24} height={24} className="text-slate-700" />
+        <ChevronDown width={24} height={24} className="text-slate-500" />
       </Radix.Trigger>
 
       <Radix.Portal>
