@@ -10,6 +10,8 @@ import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 import ShareLink from "~/components/ui/share-link.astro";
 import WhatsAppShare from "~/components/ui/whatsapp-share";
 import { SITE_URL } from "~/constants/index";
+import { Icon } from "astro-icon/components";
+import { getAdjacentAchievements } from "~/services/parishioners-achievements/get-adjacent-achievements";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -22,8 +24,13 @@ if (!achiever) {
   return Astro.redirect("/404", 302);
 }
 
+const { prevAchievement, nextAchievement } =
+  await getAdjacentAchievements(achiever);
+
 const achieverPath = `/kok/parishioners-achievements/${slug}/`;
 const achieverUrl = new URL(achieverPath, SITE_URL).href;
+const getAchievementUrl = (achievementSlug: string) =>
+  `/kok/parishioners-achievements/${achievementSlug}/`;
 
 const achieverImage = achiever?.achieverImage ?? {
   url: getPlaceholderImage({ text: achiever?.englishName }),
@@ -78,12 +85,10 @@ const ogImage =
         {achiever.konkaniName}
       </h2>
 
-      <div class="leading-7 text-center">
+      <div class="leading-7">
         <StrapiBlocksRenderer
           content={achiever.kokDescription ?? []}
-          paraClassName={cn("text-slate-800", {
-            "font-roboto": lang === Locale.EN,
-          })}
+          paraClassName="text-slate-800"
         />
       </div>
 
@@ -106,5 +111,47 @@ const ogImage =
         />
       </div>
     </section>
+
+    {
+      (prevAchievement || nextAchievement) && (
+        <section class="mx-6 mb-8 pt-3">
+          <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
+            {prevAchievement && (
+              <a
+                href={getAchievementUrl(prevAchievement.slug)}
+                rel="prev"
+                class={`flex items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 shadow-md transition-colors hover:border-black ${
+                  nextAchievement ? "sm:w-1/2" : "w-full"
+                }`}
+              >
+                <div class="shrink-0 text-3xl text-slate-900">
+                  <Icon name="chevron-left" class="stroke-2" />
+                </div>
+                <span class="flex-1 text-lg font-medium text-black">
+                  {prevAchievement.konkaniName}
+                </span>
+              </a>
+            )}
+
+            {nextAchievement && (
+              <a
+                href={getAchievementUrl(nextAchievement.slug)}
+                rel="next"
+                class={`flex flex-row-reverse items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 text-right shadow-md transition-colors hover:border-black ${
+                  prevAchievement ? "sm:w-1/2" : "w-full"
+                }`}
+              >
+                <div class="shrink-0 text-3xl text-slate-900">
+                  <Icon name="chevron-right" class="stroke-2" />
+                </div>
+                <span class="text-lg font-medium text-black">
+                  {nextAchievement.konkaniName}
+                </span>
+              </a>
+            )}
+          </div>
+        </section>
+      )
+    }
   </main>
 </Layout>

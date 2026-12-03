@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
+import PhotoSwipeLightbox from "photoswipe/lightbox";
+import "photoswipe/style.css";
 import { cn } from "~/helpers/cn";
 
 interface CarouselSlide {
@@ -12,11 +14,35 @@ interface CarouselSlide {
   height?: number;
 }
 
+interface CarouselSlideImageProps {
+  slide: CarouselSlide;
+  loading: "eager" | "lazy";
+  fetchPriority: "high" | "auto";
+}
+
 interface HomepageCarouselProps {
   slides: CarouselSlide[];
   autoplay?: boolean;
   autoplayDelay?: number;
   className?: string;
+}
+
+function CarouselSlideImage({
+  slide,
+  loading,
+  fetchPriority,
+}: CarouselSlideImageProps) {
+  return (
+    <img
+      src={slide.image}
+      alt={slide.alt || slide.title}
+      className="h-full w-full object-cover"
+      width={slide.width || 1200}
+      height={slide.height || 800}
+      loading={loading}
+      fetchPriority={fetchPriority}
+    />
+  );
 }
 
 export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
@@ -65,28 +91,17 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
 
   // Initialize PhotoSwipe lightbox
   useEffect(() => {
-    let lightbox: any;
+    const lightbox = new PhotoSwipeLightbox({
+      mainClass: "pswp--custom-icon-colors",
+      gallery: ".homepage-carousel-lightbox",
+      children: "a",
+      pswpModule: () => import("photoswipe"),
+    });
 
-    const initLightbox = async () => {
-      const PhotoSwipeLightbox = (await import("photoswipe/lightbox")).default;
-      await import("photoswipe/style.css");
-
-      lightbox = new PhotoSwipeLightbox({
-        mainClass: "pswp--custom-icon-colors",
-        gallery: ".homepage-carousel-lightbox",
-        children: "a",
-        pswpModule: () => import("photoswipe"),
-      });
-
-      lightbox.init();
-    };
-
-    initLightbox();
+    lightbox.init();
 
     return () => {
-      if (lightbox) {
-        lightbox.destroy();
-      }
+      lightbox.destroy();
     };
   }, []);
 
@@ -103,7 +118,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
     >
       {/* Carousel Container */}
       <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
+        <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(16.666667%)]">
           {slides.map((slide, index) => (
             <div
               key={slide.id}
@@ -111,7 +126,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
             >
               <div
                 className={cn(
-                  "relative aspect-4/3 md:aspect-auto md:max-h-[570px] md:h-[670px] rounded-lg overflow-hidden transition-all duration-500 ease-out transform-gpu",
+                  "relative aspect-4/3 md:aspect-auto md:max-h-142.5 md:h-167.5 rounded-lg overflow-hidden transition-all duration-500 ease-out transform-gpu",
                   index === selectedIndex
                     ? "scale-99 opacity-100"
                     : "scale-90 opacity-70",
@@ -121,7 +136,6 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                     "var(--sds-size-depth-0) var(--sds-size-depth-100) var(--sds-size-depth-100) var(--sds-size-depth-negative-025) var(--sds-color-black-200)",
                 }}
               >
-                {/* ✅ Corrected clickable wrapper */}
                 <a
                   href={slide.image}
                   role="button"
@@ -131,19 +145,20 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                   data-pswp-src={slide.image}
                   data-pswp-width={slide.width || 1200}
                   data-pswp-height={slide.height || 800}
-                  className="block w-full h-full cursor-zoom-in"
-                  onClick={(e) => {
-                    if (index !== selectedIndex) {
-                      e.preventDefault();
-                      scrollTo(index);
-                    }
-                  }}
+                  className="relative block w-full h-full cursor-zoom-in"
                 >
-                  <img
-                    src={slide.image}
-                    alt={slide.alt || slide.title}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
+                  <CarouselSlideImage
+                    slide={slide}
+                    loading={
+                      index <= 1 || index === slides.length - 1
+                        ? "eager"
+                        : "lazy"
+                    }
+                    fetchPriority={
+                      index <= 1 || index === slides.length - 1
+                        ? "high"
+                        : "auto"
+                    }
                   />
                 </a>
               </div>

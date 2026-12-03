@@ -43,7 +43,7 @@ function StrapiBlocksRenderer(props: StrapiBlocksProps) {
           return (
             <p
               className={cn(
-                "font-noto-sans-kannada leading-7 text-slate-900",
+                "leading-7 text-slate-900",
                 paraClassName,
               )}
             >

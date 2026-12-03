@@ -176,9 +176,10 @@ export default function EventSearch({
             align="start"
             side="bottom"
             sideOffset={4}
+            avoidCollisions={false}
             onOpenAutoFocus={(e) => e.preventDefault()}
             className="
-              z-0
+              z-50
               w-(--radix-popover-trigger-width)
               border border-gray-300
               bg-white
