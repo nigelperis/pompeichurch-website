@@ -32,43 +32,16 @@ function CarouselSlideImage({
   loading,
   fetchPriority,
 }: CarouselSlideImageProps) {
-  const imageRef = React.useRef<HTMLImageElement>(null);
-  const [loadedImage, setLoadedImage] = useState<string | null>(null);
-  const isLoaded = loadedImage === slide.image;
-
-  useEffect(() => {
-    const image = imageRef.current;
-    if (image?.complete && image.naturalWidth > 0) {
-      setLoadedImage(slide.image);
-    }
-  }, [slide.image]);
-
   return (
-    <>
-      {!isLoaded && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 animate-pulse bg-gray-300"
-        />
-      )}
-      <img
-        ref={imageRef}
-        src={slide.image}
-        alt={slide.alt || slide.title}
-        className={cn(
-          "h-full w-full object-cover transition-opacity duration-200",
-          isLoaded ? "opacity-100" : "opacity-0",
-        )}
-        width={slide.width || 1200}
-        height={slide.height || 800}
-        loading={loading}
-        fetchPriority={fetchPriority}
-        onLoad={() => setLoadedImage(slide.image)}
-        onError={() =>
-          console.error("Failed to load carousel image:", slide.image)
-        }
-      />
-    </>
+    <img
+      src={slide.image}
+      alt={slide.alt || slide.title}
+      className="h-full w-full object-cover"
+      width={slide.width || 1200}
+      height={slide.height || 800}
+      loading={loading}
+      fetchPriority={fetchPriority}
+    />
   );
 }
 
