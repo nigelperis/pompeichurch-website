@@ -87,7 +87,7 @@ export default function SelectYearRedirect({
           }}
           className="mb-2 border border-gray-300 bg-white shadow-lg overflow-hidden"
         >
-          <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth p-1">
+          <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
             {options.map((opt) => (
               <Radix.Item
                 key={opt}

@@ -64,6 +64,26 @@ html {
   scrollbar-width: none;
 }
 
+.select-dropdown-scrollbar {
+  scrollbar-color: #9ca3af #f3f4f6;
+  scrollbar-width: thin !important;
+}
+
+.select-dropdown-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 8px;
+}
+
+.select-dropdown-scrollbar::-webkit-scrollbar-track {
+  background-color: #f3f4f6;
+}
+
+.select-dropdown-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #f3f4f6;
+  border-radius: 9999px;
+  background-color: #9ca3af;
+}
+
 .rich-content strong,
 .rich-content b {
   @apply font-semibold text-black tracking-wide;

@@ -71,15 +71,19 @@ export default function SelectAssociationRedirect({
 
         <Radix.Portal>
           <Radix.Content
+            position="popper"
             side="top"
             align="start"
             sideOffset={0}
-            avoidCollisions={false}
+            avoidCollisions
             collisionPadding={0}
-            style={{ width: `${triggerWidth}px` }}
+            style={{
+              width: triggerWidth,
+              maxHeight: "min(60vh, 15rem)",
+            }}
             className="mb-2 border border-gray-300 bg-white shadow-lg overflow-hidden"
           >
-            <Radix.Viewport className="p-1">
+            <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
               {options.map((opt) => (
                 <Radix.Item
                   key={opt.slug}

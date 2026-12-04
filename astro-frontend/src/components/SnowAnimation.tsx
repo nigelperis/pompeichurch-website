@@ -17,6 +17,11 @@ export default function SnowEffect() {
   const isSnowingRef = useRef<boolean>(true);
   const flakesRef = useRef<Flake[]>([]);
   const [isSnowing, setIsSnowing] = useState(true);
+  const [isKonkani, setIsKonkani] = useState(false);
+
+  useEffect(() => {
+    setIsKonkani(window.location.pathname.startsWith("/kok"));
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -134,7 +139,13 @@ export default function SnowEffect() {
           fontWeight: "500",
         }}
       >
-        {isSnowing ? "Stop Snow 🛑" : "Start Snow ❄️"}
+        {isSnowing
+          ? isKonkani
+            ? "ಹಿಂವ್ ಬಂದ್ 🛑"
+            : "Stop Snow 🛑"
+          : isKonkani
+            ? "ಹಿಂವ್ ಸುರು ❄️"
+            : "Start Snow ❄️"}
       </button>
     </>
   );
