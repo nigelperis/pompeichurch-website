@@ -64,7 +64,8 @@ html {
   scrollbar-width: none;
 }
 
-.rich-content strong {
+.rich-content strong,
+.rich-content b {
   @apply font-semibold text-black tracking-wide;
 }
 

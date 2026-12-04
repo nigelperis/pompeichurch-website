@@ -38,8 +38,8 @@ const officeBearers = (association.officeBearers || [])
 
 const eventsUrl =
   lang === Locale.KOK
-    ? `/kok/associations/${slug}/events`
-    : `/associations/${slug}/events`;
+    ? `/kok/associations/${slug}/events/`
+    : `/associations/${slug}/events/`;
 
 // Fetch recent events linked via relation
 const allEvents = await listEvents({
@@ -53,7 +53,7 @@ const totalEventCount = allEvents.events?.length ?? 0;
 ---
 
 <div class="mx-auto">
-  <div class="relative inline-block my-4">
+  <div class="relative block mt-4 mb-4 md:mt-8">
     <NetworkImage
       src={association.groupImage?.url
         ? new URL(
@@ -214,7 +214,7 @@ const totalEventCount = allEvents.events?.length ?? 0;
   {
     totalEventCount > 2 && (
       <div class="flex justify-center">
-        <HoverableLink href={eventsUrl} class="m-5">
+        <HoverableLink href={eventsUrl} class="my-5">
           {t("ui.show-more-events")}
         </HoverableLink>
       </div>

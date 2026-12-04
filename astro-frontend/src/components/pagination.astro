@@ -127,6 +127,7 @@ const buildHref = (page: number) => {
         data-required-message={t("pagination.required-field")}
         data-invalid-number-message={t("pagination.invalid-number")}
         data-invalid-message={t("pagination.invalid-page")}
+        data-current-page={currentPage}
       >
         {
           preservedParamsWithoutPage.map(([key, value]) => (
@@ -223,16 +224,19 @@ const buildHref = (page: number) => {
         });
       });
 
-    form.addEventListener("submit", () => {
+    form.addEventListener("submit", (event) => {
       const parsedValue = Number(input.value);
       if (!Number.isFinite(parsedValue)) {
         return;
       }
 
-      input.value = String(
-        Math.min(Math.max(Math.trunc(parsedValue), min), max),
-      );
+      const targetPage = Math.min(Math.max(Math.trunc(parsedValue), min), max);
+      input.value = String(targetPage);
       syncValidationMessage();
+
+      if (targetPage === Number(form.dataset.currentPage)) {
+        event.preventDefault();
+      }
     });
   });
 </script>

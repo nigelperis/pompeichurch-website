@@ -56,8 +56,8 @@ const totalEventCount = allEvents.events?.length ?? 0;
 
 const eventsUrl =
   lang === Locale.KOK
-    ? `/kok/parish-pastoral-commissions/events`
-    : `/parish-pastoral-commissions/events`;
+    ? `/kok/parish-pastoral-commissions/events/`
+    : `/parish-pastoral-commissions/events/`;
 
 const mediumCoorninatorImage =
   coordinatorData?.image?.formats?.medium ?? coordinatorData?.image;
@@ -65,7 +65,10 @@ const mediumCoorninatorImage =
 
 <Layout title={title}>
   <main class="mx-auto max-w-screen-lg overflow-hidden bg-white">
-    <section id="pastoral-commissions" class="flex flex-col p-6 lg:p-8">
+    <section
+      id="pastoral-commissions"
+      class="flex flex-col p-6 pb-4 lg:p-8 lg:pb-4"
+    >
       <div class="mb-8">
         <h1
           class={cn(
@@ -186,7 +189,7 @@ const mediumCoorninatorImage =
       {
         totalEventCount > 2 && (
           <div class="flex justify-center">
-            <HoverableLink href={eventsUrl} class="mx-5">
+            <HoverableLink href={eventsUrl} class="my-5">
               {t("ui.show-more-events")}
             </HoverableLink>
           </div>

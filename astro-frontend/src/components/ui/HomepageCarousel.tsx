@@ -103,15 +103,15 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
     >
       {/* Carousel Container */}
       <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(16.666667%)]">
+        <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(25%)] xl:transform-[translateX(16.666667%)]">
           {slides.map((slide, index) => (
             <div
               key={slide.id}
-              className="flex-[0_0_80%] md:flex-[0_0_66.666667%] min-w-0"
+              className="flex-[0_0_80%] md:flex-[0_0_50%] xl:flex-[0_0_66.666667%] min-w-0"
             >
               <div
                 className={cn(
-                  "relative aspect-4/3 md:aspect-auto md:max-h-142.5 md:h-167.5 rounded-lg overflow-hidden transition-all duration-500 ease-out transform-gpu",
+                  "relative aspect-4/3 xl:aspect-auto xl:max-h-142.5 xl:h-167.5 rounded-lg overflow-hidden transition-all duration-500 ease-out transform-gpu",
                   index === selectedIndex
                     ? "scale-99 opacity-100"
                     : "scale-90 opacity-70",

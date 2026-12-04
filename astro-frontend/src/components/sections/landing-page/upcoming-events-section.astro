@@ -59,7 +59,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
         {/* Mobile: Show carousel only if more than one item */}
         <div class="-mx-6 block md:hidden">
           {filteredEvents.length === 1 ? (
-            <div class="event-gallery px-4">
+            <div class="event-gallery px-6">
               {filteredEvents[0].eventImage?.mime?.startsWith("video/") ? (
                 <NetworkVideo
                   src={filteredEvents[0].eventImage.url}
@@ -173,7 +173,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
             showArrows={filteredEvents.length > 1}
           >
             {filteredEvents.map((event) => (
-              <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center xl:flex-[0_0_calc(20%-1rem)]">
+              <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center md:flex-[0_0_calc(50%-1rem)] xl:flex-[0_0_calc(20%-1rem)]">
                 {event.eventImage?.mime?.startsWith("video/") ? (
                   <div class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center">
                     <NetworkVideo

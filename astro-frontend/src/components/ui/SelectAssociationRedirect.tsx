@@ -46,8 +46,8 @@ export default function SelectAssociationRedirect({
       const base = isKonkani ? "/kok" : "";
       const target =
         value === "__all__"
-          ? `${base}/events`
-          : `${base}/associations/${value}/events`;
+          ? `${base}/events/`
+          : `${base}/associations/${value}/events/`;
       window.location.href = target;
     }
   }, [value, isKonkani]);

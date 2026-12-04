@@ -408,7 +408,7 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "achievement.warm-wishes": "ಆಶೀರ್ವಾದಾಂ ಆನಿ ಬರೆಂ ಮಾಗ್ತಾತ್,",
     achievement: "ಸಾಧನ್",
     "commissions.events": "ಆಯೋಗಾಂಚಿ ಘಡಿತಾಂ",
-    "associations.about-us": "ಆಮ್ಚ್ಯಾ ಸಂಘಾ ವಿಶ್ಯಾoತ್",
+    "associations.about-us": "ಆಮ್ಚ್ಯಾ ಸಂಘಾ ವಿಶ್ಯಾಂತ್",
     "associations.office-bearers": "ಪದಾಧಿಕಾರಿ",
     "associations.events": "ಸಂಘ್-ಸಂಸ್ಥ್ಯಾಚಿ ಘಡಿತಾಂ",
     ward: "ವಾಡೊ",

@@ -8,14 +8,14 @@ import { cn } from "~/helpers/cn";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const eventsUrl = lang === Locale.EN ? "/events" : "/kok/events";
+const eventsUrl = lang === Locale.EN ? "/events/" : "/kok/events/";
 
 import { listEvents } from "~/services/events/list-events";
 import { Locale } from "~/enums/locale";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 import PushNotification from "~/components/push-notification.astro";
 
-const data = (await listEvents({ page: 1, pageSize: 3 })) || [];
+const data = (await listEvents({ page: 1, pageSize: 4 })) || [];
 
 // Sort by creation time so latest posts appear first.
 const events = data.events || [];
@@ -42,9 +42,10 @@ const emptyStateMessage =
 
   {
     events?.length > 0 ? (
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-4 lg:grid-cols-3 lg:gap-8">
-        {events.map((event) => (
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
+        {events.map((event, index) => (
           <EventCard
+            class={index === 3 ? "hidden sm:block xl:hidden" : undefined}
             eventName={event.englishTitle}
             eventNameKok={event.konkaniTitle}
             imageUrl={
@@ -73,7 +74,7 @@ const emptyStateMessage =
   {
     events.length > 0 && (
       <div class="flex justify-center">
-        <HoverableLink href={eventsUrl} class="m-5">
+        <HoverableLink href={eventsUrl} class="my-5">
           {t("ui.show-more-events")}
         </HoverableLink>
       </div>

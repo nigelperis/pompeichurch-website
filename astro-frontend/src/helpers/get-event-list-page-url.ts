@@ -19,8 +19,8 @@ async function getEventListPageUrl(
   const base = locale === Locale.KOK ? "/kok" : "";
 
   const fallback = associationSlug
-    ? `${base}/associations/${associationSlug}/events`
-    : `${base}/events`;
+    ? `${base}/associations/${associationSlug}/events/`
+    : `${base}/events/`;
 
   try {
     const apiUrl = associationSlug
