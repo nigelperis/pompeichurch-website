@@ -38,24 +38,22 @@ const {
   )}
 >
   <div class="flex-none">
-    {
-      url ? (
-        <NetworkImage
-          src={url}
-          width={width || 300}
-          height={height || 300}
-          class="h-75 w-full object-cover"
-        />
-      ) : (
-        <Image
-          src={placeholderImage}
-          alt="Blank Profile Image"
-          class="h-75 w-full object-cover"
-          width={width}
-          height={height}
-        />
-      )
-    }
+    {url ? (
+      <NetworkImage
+        src={url}
+        width={width || 300}
+        height={height || 300}
+        class="h-75 w-full object-cover"
+      />
+    ) : (
+      <Image
+        src={placeholderImage}
+        alt="Blank Profile Image"
+        class="h-75 w-full object-cover"
+        width={width}
+        height={height}
+      />
+    )}
   </div>
 
   <div
@@ -69,18 +67,13 @@ const {
     >
       {name}
     </h3>
-    {
-      date && (
-        <p class="text-black">
-          {t("priest.service-period")}:{" "}
-          <span class="font-semibold">{date}</span>
-        </p>
-      )
-    }
-    {
-      subtitle && (
-        <p class="line-clamp-3 font-normal text-black text-md">{subtitle}</p>
-      )
-    }
+    {date && (
+      <p class="text-black">
+        {t("priest.service-period")}: <span class="font-semibold">{date}</span>
+      </p>
+    )}
+    {subtitle && (
+      <p class="line-clamp-3 font-normal text-black text-md">{subtitle}</p>
+    )}
   </div>
 </div>

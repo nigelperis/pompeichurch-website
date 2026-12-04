@@ -44,9 +44,7 @@ const paginatedEvents = filteredEvents.slice(
 );
 
 const pageTitle =
-  totalPages > 1
-    ? `ಪಾನ್ ${currentPage} | ${title} | ಘಡಿತಾಂ`
-    : `${title} | ಘಡಿತಾಂ`;
+  totalPages > 1 ? `ಪಾನ್ ${currentPage} | ${title} | ಘಡಿತಾಂ` : `${title} | ಘಡಿತಾಂ`;
 
 const associations = await listAssociations({ locale: lang as Locale });
 
@@ -69,52 +67,44 @@ const emptyStateMessage =
           {t("nav.events")} - {title}
         </h1>
 
-        <div
-          class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-        >
-          {
-            totalEvents > 6 && (
-              <div class="order-1 w-full md:order-1 md:max-w-md">
-                <EventSearch
-                  client:load
-                  locale={lang as Locale}
-                  associationSlug={slug}
-                />
-              </div>
-            )
-          }
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          {totalEvents > 6 && (
+            <div class="order-1 w-full md:order-1 md:max-w-md">
+              <EventSearch
+                client:load
+                locale={lang as Locale}
+                associationSlug={slug}
+              />
+            </div>
+          )}
 
-          {
-            associations.length > 0 && (
-              <div class="order-2 w-full md:order-2 md:max-w-md md:ml-auto">
-                <SelectAssociationRedirect
-                  client:load
-                  associations={associations}
-                  placeholder={title}
-                  allLabel={t("all")}
-                />
-              </div>
-            )
-          }
+          {associations.length > 0 && (
+            <div class="order-2 w-full md:order-2 md:max-w-md md:ml-auto">
+              <SelectAssociationRedirect
+                client:load
+                associations={associations}
+                placeholder={title}
+                allLabel={t("all")}
+              />
+            </div>
+          )}
         </div>
       </div>
 
-      {
-        paginatedEvents.length > 0 ? (
-          <>
-            <EventsList events={paginatedEvents} />
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              getPaginationRange={getPaginationRange}
-            />
-          </>
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {emptyStateMessage}
-          </p>
-        )
-      }
+      {paginatedEvents.length > 0 ? (
+        <>
+          <EventsList events={paginatedEvents} />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            getPaginationRange={getPaginationRange}
+          />
+        </>
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {emptyStateMessage}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

@@ -68,9 +68,7 @@ const basePath = `${Astro.url.pathname}?`;
     <section class="flex flex-col p-6 lg:p-8">
       <PushNotification />
 
-      <div
-        class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8 mb-4"
-      >
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8 mb-4">
         <h1
           class={cn(
             "font-black border-natgeo-yellow border-l-4 pl-3 text-3xl lg:text-4xl",
@@ -88,25 +86,23 @@ const basePath = `${Astro.url.pathname}?`;
           />
         </div>
 
-        {
-          paginatedObituaries.length > 0 ? (
-            <>
-              <ObituaryList obituaries={paginatedObituaries} />
+        {paginatedObituaries.length > 0 ? (
+          <>
+            <ObituaryList obituaries={paginatedObituaries} />
 
-              {totalPages > 1 && (
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  basePath={basePath}
-                />
-              )}
-            </>
-          ) : (
-            <p class="py-8 text-center text-2xl font-semibold text-gray-700">
-              {Message.OBITUARIES_NOT_FOUND_KOK}
-            </p>
-          )
-        }
+            {totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                basePath={basePath}
+              />
+            )}
+          </>
+        ) : (
+          <p class="py-8 text-center text-2xl font-semibold text-gray-700">
+            {Message.OBITUARIES_NOT_FOUND_KOK}
+          </p>
+        )}
       </div>
     </section>
   </main>

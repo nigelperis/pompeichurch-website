@@ -30,9 +30,7 @@ const mediumConvenorImage = convenorImage?.formats?.medium ?? convenorImage;
 ---
 
 <div class="border border-gray-200 overflow-hidden">
-  <div
-    class="bg-linear-to-r from-yellow-50 to-yellow-50 border-b border-yellow-200 p-4"
-  >
+  <div class="bg-linear-to-r from-yellow-50 to-yellow-50 border-b border-yellow-200 p-4">
     <div class="flex items-start space-x-4">
       <div class="flex-1 min-w-0">
         <h3 class="text-2xl text-center font-bold leading-tight mb-4">
@@ -41,38 +39,34 @@ const mediumConvenorImage = convenorImage?.formats?.medium ?? convenorImage;
         <div class="flex flex-row justify-center space-x-8">
           <div class="flex items-center justify-center">
             <div class="shrink-0">
-              {
-                mediumConvenorImage ? (
-                  <NetworkImage
-                    src={
-                      mediumConvenorImage?.url
-                        ? new URL(
-                            mediumConvenorImage?.url,
-                            import.meta.env.PUBLIC_STRAPI_URL,
-                          ).toString()
-                        : getPlaceholderImage({ text: convenorName })
-                    }
-                    width={mediumConvenorImage?.width || 600}
-                    height={mediumConvenorImage?.height || 400}
-                    alt={convenorName}
-                    class="w-24 h-24 rounded-full object-cover object-top"
-                  />
-                ) : (
-                  <Image
-                    src={placeholderImage}
-                    alt="Blank Profile Image"
-                    class="w-24 h-24 rounded-full object-cover object-top"
-                    width={600}
-                    height={400}
-                  />
-                )
-              }
+              {mediumConvenorImage ? (
+                <NetworkImage
+                  src={
+                    mediumConvenorImage?.url
+                      ? new URL(
+                          mediumConvenorImage?.url,
+                          import.meta.env.PUBLIC_STRAPI_URL,
+                        ).toString()
+                      : getPlaceholderImage({ text: convenorName })
+                  }
+                  width={mediumConvenorImage?.width || 600}
+                  height={mediumConvenorImage?.height || 400}
+                  alt={convenorName}
+                  class="w-24 h-24 rounded-full object-cover object-top"
+                />
+              ) : (
+                <Image
+                  src={placeholderImage}
+                  alt="Blank Profile Image"
+                  class="w-24 h-24 rounded-full object-cover object-top"
+                  width={600}
+                  height={400}
+                />
+              )}
             </div>
           </div>
           <div class="mt-3 flex flex-col space-x-2 gap-2 w-36 md:w-46">
-            <span
-              class="text-md pl-3 mt-3 font-medium text-slate-900 text-breaking-normal"
-            >
+            <span class="text-md pl-3 mt-3 font-medium text-slate-900 text-breaking-normal">
               {convenorName}
             </span>
             <span
@@ -81,15 +75,13 @@ const mediumConvenorImage = convenorImage?.formats?.medium ?? convenorImage;
                 lang === Locale.KOK ? "font-noto-sans-kannada" : "font-roboto",
               )}
             >
-              {
-                convenorSex
-                  ? lang === Locale.KOK
-                    ? convenorSex === "Female"
-                      ? "ಸಂಚಾಲಕಿ"
-                      : "ಸಂಚಾಲಕ್"
-                    : "Convenor"
+              {convenorSex
+                ? lang === Locale.KOK
+                  ? convenorSex === "Female"
+                    ? "ಸಂಚಾಲಕಿ"
+                    : "ಸಂಚಾಲಕ್"
                   : "Convenor"
-              }
+                : "Convenor"}
             </span>
           </div>
         </div>
@@ -99,26 +91,24 @@ const mediumConvenorImage = convenorImage?.formats?.medium ?? convenorImage;
 
   <div class="p-6">
     <div class="space-y-4">
-      {
-        subCommissions?.map((subCommission) => (
-          <div class="group bg-gray-50 p-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div class="flex-1">
-                <h5 class="font-semibold text-slate-900 text-base leading-tight">
-                  {subCommission.title}
-                </h5>
-              </div>
-              <div class="flex items-center space-x-2 sm:shrink-0">
-                <div class="flex items-center space-x-2">
-                  <span class="text-sm text-gray-700 font-medium">
-                    {subCommission.secretary}
-                  </span>
-                </div>
+      {subCommissions?.map((subCommission) => (
+        <div class="group bg-gray-50 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex-1">
+              <h5 class="font-semibold text-slate-900 text-base leading-tight">
+                {subCommission.title}
+              </h5>
+            </div>
+            <div class="flex items-center space-x-2 sm:shrink-0">
+              <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-700 font-medium">
+                  {subCommission.secretary}
+                </span>
               </div>
             </div>
           </div>
-        ))
-      }
+        </div>
+      ))}
     </div>
   </div>
 </div>

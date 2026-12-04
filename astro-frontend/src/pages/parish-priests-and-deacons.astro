@@ -92,9 +92,7 @@ const ogImage = firstPriestImage?.formats?.medium?.url
       });
 
 const ogTitle =
-  lang === Locale.KOK
-    ? "ಫಿರ್ಗಜೆಚೆ ವಿಗಾರ್ ಅನಿ ದಿಯಾಕೊನ್"
-    : "Parish Priests and Deacons";
+  lang === Locale.KOK ? "ಫಿರ್ಗಜೆಚೆ ವಿಗಾರ್ ಅನಿ ದಿಯಾಕೊನ್" : "Parish Priests and Deacons";
 
 const ogDescription =
   lang === Locale.KOK
@@ -121,29 +119,23 @@ const ogDescription =
       <h2 class="mt-4 text-2xl font-semibold italic text-red-600 lg:text-3xl">
         {t("parish-priests")}
       </h2>
-      {
-        parishPriests.length > 0 ? (
-          <ParishPriestsAndDeaconsList
-            parishPriestsAndDeacons={parishPriests}
-          />
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {Message.PARISH_PRIESTS_NOT_FOUND}
-          </p>
-        )
-      }
+      {parishPriests.length > 0 ? (
+        <ParishPriestsAndDeaconsList parishPriestsAndDeacons={parishPriests} />
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {Message.PARISH_PRIESTS_NOT_FOUND}
+        </p>
+      )}
       <h2 class="mt-10 text-2xl font-semibold italic text-red-600 lg:text-3xl">
         {t("deacons")}
       </h2>
-      {
-        deacons.length > 0 ? (
-          <ParishPriestsAndDeaconsList parishPriestsAndDeacons={deacons} />
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {Message.DEACONS_NOT_FOUND}
-          </p>
-        )
-      }
+      {deacons.length > 0 ? (
+        <ParishPriestsAndDeaconsList parishPriestsAndDeacons={deacons} />
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {Message.DEACONS_NOT_FOUND}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

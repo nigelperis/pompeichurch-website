@@ -5,19 +5,15 @@ import type { ParishPriestsAndDeacons } from "~/models/parish-priest-and-deacon"
 const { parishPriestsAndDeacons } = Astro.props;
 ---
 
-<div
-  class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    parishPriestsAndDeacons.map((priestOrDeacon: ParishPriestsAndDeacons) => (
-      <ProfileCard
-        class="m-auto"
-        url={priestOrDeacon.image?.url}
-        name={priestOrDeacon.name}
-        date={priestOrDeacon.servicePeriod}
-        width={priestOrDeacon.image?.width}
-        height={priestOrDeacon.image?.height}
-      />
-    ))
-  }
+<div class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {parishPriestsAndDeacons.map((priestOrDeacon: ParishPriestsAndDeacons) => (
+    <ProfileCard
+      class="m-auto"
+      url={priestOrDeacon.image?.url}
+      name={priestOrDeacon.name}
+      date={priestOrDeacon.servicePeriod}
+      width={priestOrDeacon.image?.width}
+      height={priestOrDeacon.image?.height}
+    />
+  ))}
 </div>

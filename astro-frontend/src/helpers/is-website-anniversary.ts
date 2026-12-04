@@ -4,9 +4,7 @@ function getNowInMangalore(): Date {
   );
 }
 
-export function isWebsiteAnniversaryWindow(
-  now = getNowInMangalore(),
-): boolean {
+export function isWebsiteAnniversaryWindow(now = getNowInMangalore()): boolean {
   return (
     now.getFullYear() === 2026 &&
     now.getMonth() === 10 &&

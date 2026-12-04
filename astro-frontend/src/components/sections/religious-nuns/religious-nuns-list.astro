@@ -9,23 +9,19 @@ interface Props {
 const { nuns } = Astro.props;
 ---
 
-<div
-  class="xs:grid-cols-1 mx-auto grid w-full grid-cols-1 gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    nuns.map((nun) => (
-      <VocationCard
-        imageUrl={nun.imageUrl}
-        imageWidth={nun.imageWidth}
-        imageHeight={nun.imageHeight}
-        name={nun.name}
-        ward={nun.ward}
-        dob={nun.dob}
-        dod={nun.dod}
-        congregation={nun.congregation}
-        parents={nun.parents}
-        role={nun.role}
-      />
-    ))
-  }
+<div class="xs:grid-cols-1 mx-auto grid w-full grid-cols-1 gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {nuns.map((nun) => (
+    <VocationCard
+      imageUrl={nun.imageUrl}
+      imageWidth={nun.imageWidth}
+      imageHeight={nun.imageHeight}
+      name={nun.name}
+      ward={nun.ward}
+      dob={nun.dob}
+      dod={nun.dod}
+      congregation={nun.congregation}
+      parents={nun.parents}
+      role={nun.role}
+    />
+  ))}
 </div>

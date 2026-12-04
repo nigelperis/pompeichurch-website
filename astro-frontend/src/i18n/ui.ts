@@ -338,8 +338,7 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "landing.sunday": "ಆಯ್ತಾರಾ",
     "landing.daily-mass": "ಸದಾಂ ಮೀಸ್",
     "landing.catechism": "ಭುರ್ಗ್ಯಾಂಕ್ ದೊತೊರ್ನ್",
-    "landing.catechism-note":
-      "ಆಯ್ತಾರಾ ಸಕಾಳಿಂ, 9:15AM (ಮಹಿನ್ಯಾಚೊ ಪಯ್ಲೊ ಆಯ್ತಾರ್  ಸೊಡ್ನ್)",
+    "landing.catechism-note": "ಆಯ್ತಾರಾ ಸಕಾಳಿಂ, 9:15AM (ಮಹಿನ್ಯಾಚೊ ಪಯ್ಲೊ ಆಯ್ತಾರ್  ಸೊಡ್ನ್)",
     "landing.novena": "ಪೊಂಪೈ ಮಾಯೆಚೆ‌ ನೊವೆನ್",
     "landing.novena-note": "ಸನ್ವಾರಾ ಸಾಂಜೆರ್ ಆನಿ ಆಯ್ತಾರಾ ಸಕಾಳಿಂ ಮಿಸಾ ಉಪ್ರಾಂತ್",
     "landing.follow-our-journey": "ಮಾಧ್ಯಮನಿಂ ಆಮ್ಚಿಂ ಪಾವ್ಲಾಂ",
@@ -394,8 +393,7 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "rosamystica.title": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಶಿಕ್ಪಾ ಸಂಸ್ಥೆ",
     "rosamystica.higher-primary-school": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಹೈಯರ್ ಪ್ರೈಮರಿ ಸ್ಕೂಲ್",
     "rosamystica.high-school": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಹೈ ಸ್ಕೂಲ್, ಕಿನ್ನಿಕಂಬಳ, ಮಂಗಳೂರು",
-    "rosamystica.p-u-college":
-      "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಪಿ. ಯು . ಕಾಲೇಜ್,  ಕಿನ್ನಿಕಂಬಳ, ಮಂಗಳೂರು",
+    "rosamystica.p-u-college": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಪಿ. ಯು . ಕಾಲೇಜ್,  ಕಿನ್ನಿಕಂಬಳ, ಮಂಗಳೂರು",
     "snehasadan.title": "ಸ್ನೇಹಾಸದನ",
     "pompeiconvent.title": "ಪೊಂಪೈ ಕೊವೆಂತ್ ",
     "rosamysticaconvent.title": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಕೊವೆಂತ್",

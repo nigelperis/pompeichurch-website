@@ -81,47 +81,39 @@ const showWebsiteAnniversary =
 <Layout title={pageTitle} image={pageImage} url={url.toString()}>
   {showChristmasSeason && <SnowWithPile client:load />}
   {showEasterPetals && <FestivePetals client:load variant="easter" />}
-  {
-    showChristmasMessage && (
-      <SeasonalPopup
-        client:load
-        variant="christmas"
-        message={t("christmas.message")}
-        closeLabel={t("seasonal.close")}
-      />
-    )
-  }
-  {
-    showEasterMessage && (
-      <SeasonalPopup
-        client:load
-        variant="easter"
-        message={t("easter.message")}
-        closeLabel={t("seasonal.close")}
-      />
-    )
-  }
-  {
-    showWebsiteAnniversary && (
-      <SeasonalPopup
-        client:load
-        variant="anniversary"
-        title={t("anniversary.title")}
-        message={t("anniversary.message")}
-        closeLabel={t("seasonal.close")}
-      />
-    )
-  }
-  {
-    showMonthiFestMessage && (
-      <SeasonalPopup
-        client:load
-        variant="monthi"
-        title={t("monthi.title")}
-        message={t("monthi.message")}
-      />
-    )
-  }
+  {showChristmasMessage && (
+    <SeasonalPopup
+      client:load
+      variant="christmas"
+      message={t("christmas.message")}
+      closeLabel={t("seasonal.close")}
+    />
+  )}
+  {showEasterMessage && (
+    <SeasonalPopup
+      client:load
+      variant="easter"
+      message={t("easter.message")}
+      closeLabel={t("seasonal.close")}
+    />
+  )}
+  {showWebsiteAnniversary && (
+    <SeasonalPopup
+      client:load
+      variant="anniversary"
+      title={t("anniversary.title")}
+      message={t("anniversary.message")}
+      closeLabel={t("seasonal.close")}
+    />
+  )}
+  {showMonthiFestMessage && (
+    <SeasonalPopup
+      client:load
+      variant="monthi"
+      title={t("monthi.title")}
+      message={t("monthi.message")}
+    />
+  )}
   {showMonthiFestPetals && <FestivePetals client:load variant="monthi" />}
   <main>
     <HeroSection />

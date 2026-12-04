@@ -41,15 +41,13 @@ const emptyStateMessage =
         {t("gallery.title")}
       </h1>
 
-      {
-        galleryImages.length > 0 ? (
-          <MasonryGallery images={galleryImages} />
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {emptyStateMessage}
-          </p>
-        )
-      }
+      {galleryImages.length > 0 ? (
+        <MasonryGallery images={galleryImages} />
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {emptyStateMessage}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

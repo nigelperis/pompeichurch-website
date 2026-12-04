@@ -1,6 +1,6 @@
 const parishHistory = [
-	{
-		history: `
+  {
+    history: `
     To the south lies the mesmerizing beauty of the picturesque Phalguni River; to the west, the enchanting splendor of lush green nature. Geographically blessed with elevated plateaus, hillocks, and fertile fields amidst natural surroundings, stands the small yet historic, culturally rich, and spiritually vibrant village of Kowdoor (Gurpur-Kaikamba). While paddy, coconut, and arecanut cultivation have been the primary crops in the low-lying fields since ancient times, the elevated plateaus are known for cashew, hill-paddy (kumeri), and floriculture. Alongside agriculture, flourishing trade and small-to-large enterprises have made this village well known today as Kowdoor (Gurpur-Kaikamba).<br><br>
 
     In Kowdoor (Gurpur-Kaikamba), where Hindu, Muslim, and Christian communities coexist harmoniously, stands the Parish of Our Lady of Pompei—bearing nearly a century of rich history. Having sprouted, branched out, and grown like a triumphant tree, our parish stands as a living testament to the Christian faith. Beholding the newly renovated and beautified shrine of Our Lady of Pompei fills one's heart with deep devotion to Our Lady of Pompei.
@@ -14,9 +14,9 @@ const parishHistory = [
     Before Gurpur Parish came into existence, the families residing here originally belonged to Pezar Parish. After Ferar Church was established, the people here were affiliated with Ferar Parish. At the site where the church stands today, the locals erected a thatched palm-leaf shed (kolvacho gomvol) and gathered periodically for prayer. Seeing the growing number of families and understanding their spiritual needs, the idea of establishing a church right here took root.<br><br>
 
     <strong>Role of Priests in the Various Plans to Build the Church:</strong><br>`,
-	},
-	{
-		priestInfo: `<strong>Rev. Fr. Reginald Pinto</strong><br>
+  },
+  {
+    priestInfo: `<strong>Rev. Fr. Reginald Pinto</strong><br>
     As the Parish Priest of Ferar Parish, he acquired vacant land in Kandavara village. On October 7, 1915, at 7:00 AM, Bishop Paul Perini solemnly laid the foundation stone for the chapel accompanied by a High Mass. This celebration brought immense joy to the parishioners of Kowdoor, and a large crowd attended the Mass and ceremony.<br><br>
 
     <strong>Rev. Fr. J. M. Menezes</strong><br>
@@ -125,6 +125,6 @@ const parishHistory = [
 
     On Wednesday, November 4, 2020, the Centenary Year of the only parish in the Mangalore Diocese dedicated to Our Lady of Pompei was inaugurated by Most Rev. Dr. Francis Serrao, Bishop of Shimoga Diocese. Offering the Holy Eucharistic Sacrifice and delivering an inspiring homily, he hoisted the Centenary Flag, released a rosary-shaped balloon arrangement into the sky, and launched the Centenary projects. Moving forward in a new direction with new initiatives, the renovated and newly beautified Church was solemnly blessed on August 27, 2021.
   `,
-	},
+  },
 ];
 export { parishHistory };

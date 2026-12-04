@@ -20,35 +20,31 @@ const prayer = lang === Locale.KOK ? prayersKok : prayers;
 >
   {t("prayer.lets-join-hands-in-prayer")}
 </h2>
-<div
-  class="grid-cols-1 mx-auto grid w-full gap-x-6 gap-y-6 pb-6 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-1"
->
-  {
-    prayer.map((p) => (
-      <div class="mx-auto w-full rounded-md border border-gray-300 bg-amber-100 p-3">
-        <div
+<div class="grid-cols-1 mx-auto grid w-full gap-x-6 gap-y-6 pb-6 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-1">
+  {prayer.map((p) => (
+    <div class="mx-auto w-full rounded-md border border-gray-300 bg-amber-100 p-3">
+      <div
+        class={cn(
+          "card-content text-sl flex flex-1 flex-col items-center space-y-4 p-5",
+          {
+            "xs:font-normal": lang === Locale.KOK,
+            "font-serif": lang !== Locale.KOK,
+          },
+        )}
+      >
+        <h3
           class={cn(
-            "card-content text-sl flex flex-1 flex-col items-center space-y-4 p-5",
-            {
-              "xs:font-normal": lang === Locale.KOK,
-              "font-serif": lang !== Locale.KOK,
-            },
+            "card-title text-center text-xl font-semibold tracking-wide",
+            { "font-bold": lang === Locale.KOK },
           )}
         >
-          <h3
-            class={cn(
-              "card-title text-center text-xl font-semibold tracking-wide",
-              { "font-bold": lang === Locale.KOK },
-            )}
-          >
-            {p.title}
-          </h3>
-          <p
-            class="drop-cap text-justify leading-relaxed text-gray-700"
-            set:html={p.content}
-          />
-        </div>
+          {p.title}
+        </h3>
+        <p
+          class="drop-cap text-justify leading-relaxed text-gray-700"
+          set:html={p.content}
+        />
       </div>
-    ))
-  }
+    </div>
+  ))}
 </div>

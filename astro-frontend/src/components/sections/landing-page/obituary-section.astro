@@ -25,17 +25,12 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
     obituary.slug ??
     `${(obituary.englishName ?? "").replace(/\s+/g, "-").toLowerCase()}-${obituary.id}`,
   imageUrl: obituary.image?.url
-    ? new URL(
-        obituary.image.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
-      ).toString()
+    ? new URL(obituary.image.url, import.meta.env.PUBLIC_STRAPI_URL).toString()
     : placeholderImage?.src,
 }));
 ---
 
-<section
-  class="mt-1 flex flex-col lg:mx-12 xl:mx-28 mb-5"
->
+<section class="mt-1 flex flex-col lg:mx-12 xl:mx-28 mb-5">
   <h1
     class={cn(
       "font-black mx-6 mb-4 inline-block border-l-4 border-natgeo-yellow pl-3 text-2xl lg:mx-0 lg:text-4xl",
@@ -45,68 +40,64 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
     {t("nav.obituary")}
   </h1>
 
-  {
-    obituaryDataFormatted.length > 0 ? (
-      <>
-        <div class="scrollbar-none mt-4 flex w-full space-x-8 overflow-x-auto overflow-y-visible pl-6 pr-3 xl:space-x-10 2xl:justify-center">
-          {obituaryDataFormatted.slice(0, 5).map((o, i) => (
-            <div
-              class={cn(
-                "flex-none relative h-full",
-                i === 4 ? "lg:hidden overflow-hidden" : "",
-              )}
+  {obituaryDataFormatted.length > 0 ? (
+    <>
+      <div class="scrollbar-none mt-4 flex w-full space-x-8 overflow-x-auto overflow-y-visible pl-6 pr-3 xl:space-x-10 2xl:justify-center">
+        {obituaryDataFormatted.slice(0, 5).map((o, i) => (
+          <div
+            class={cn(
+              "flex-none relative h-full",
+              i === 4 ? "lg:hidden overflow-hidden" : "",
+            )}
+          >
+            <ObituaryCardMin
+              client:load
+              id={o.id}
+              name={lang === "kok" ? o.konkaniName : o.englishName}
+              imageUrl={o.imageUrl}
+              dateOfDeath={o.dateOfDeath}
+              age={o.age}
+              slug={o.slug}
+              youtubeLink={o.youtubeLink}
+              blurred={i === 4}
+              homeTime={o.homeTime}
+              massTime={o.massTime}
+              funeralDate={o.funeralDate}
+              startsFromChurch={o.startsFromChurch}
+              className="h-full"
+              funeralDetailsUpdatedOn={o.funeralDetailsUpdatedOn}
+              autoFlip={true}
             >
-              <ObituaryCardMin
-                client:load
-                id={o.id}
-                name={lang === "kok" ? o.konkaniName : o.englishName}
-                imageUrl={o.imageUrl}
-                dateOfDeath={o.dateOfDeath}
-                age={o.age}
-                slug={o.slug}
-                youtubeLink={o.youtubeLink}
-                blurred={i === 4}
-                homeTime={o.homeTime}
-                massTime={o.massTime}
-                funeralDate={o.funeralDate}
-                startsFromChurch={o.startsFromChurch}
-                className="h-full"
-                funeralDetailsUpdatedOn={o.funeralDetailsUpdatedOn}
-                autoFlip={true}
-              >
-                {o.image?.url ? (
-                  <NetworkImage
-                    src={o.image.url}
-                    width={o.image.width}
-                    height={o.image.height}
-                    alt={`Image of ${lang === Locale.EN ? o.englishName : o.konkaniName}`}
-                    class="h-75 w-full object-cover border-none"
-                  />
-                ) : (
-                  <Image
-                    src={placeholderImage}
-                    alt="Blank Obituary Image"
-                    width={340}
-                    height={400}
-                    class="h-75 w-full object-cover border-none"
-                  />
-                )}
-              </ObituaryCardMin>
-            </div>
-          ))}
-        </div>
+              {o.image?.url ? (
+                <NetworkImage
+                  src={o.image.url}
+                  width={o.image.width}
+                  height={o.image.height}
+                  alt={`Image of ${lang === Locale.EN ? o.englishName : o.konkaniName}`}
+                  class="h-75 w-full object-cover border-none"
+                />
+              ) : (
+                <Image
+                  src={placeholderImage}
+                  alt="Blank Obituary Image"
+                  width={340}
+                  height={400}
+                  class="h-75 w-full object-cover border-none"
+                />
+              )}
+            </ObituaryCardMin>
+          </div>
+        ))}
+      </div>
 
-        {/* Only on desktop, show a View All button below */}
-        <div class="hidden justify-center py-4 lg:flex">
-          <HoverableLink href={obituaryLink}>
-            {t("ui.view-all")}
-          </HoverableLink>
-        </div>
-      </>
-    ) : (
-      <p class="py-8 text-center text-3xl font-semibold">
-        {Message.OBITUARIES_NOT_FOUND}
-      </p>
-    )
-  }
+      {/* Only on desktop, show a View All button below */}
+      <div class="hidden justify-center py-4 lg:flex">
+        <HoverableLink href={obituaryLink}>{t("ui.view-all")}</HoverableLink>
+      </div>
+    </>
+  ) : (
+    <p class="py-8 text-center text-3xl font-semibold">
+      {Message.OBITUARIES_NOT_FOUND}
+    </p>
+  )}
 </section>

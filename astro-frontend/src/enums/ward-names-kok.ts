@@ -5,8 +5,8 @@ export enum WardNamesKok {
   "Pompei B" = "ಪೊಂಪೈ ಬಿ",
   "Kandar A" = "ಕಂದಾರ್ ಎ",
   "Kandar B" = "ಕಂದಾರ್ ಬಿ",
-  "Monel" = "ಮಣೆಲ್",
-  "Gurpur" = "ಗುರ್ಪುರ್",
-  "Church" = "ಇಗರ್ಜೆ",
-  "Addoor" = "ಅಡ್ಡೂರ್",
+  Monel = "ಮಣೆಲ್",
+  Gurpur = "ಗುರ್ಪುರ್",
+  Church = "ಇಗರ್ಜೆ",
+  Addoor = "ಅಡ್ಡೂರ್",
 }

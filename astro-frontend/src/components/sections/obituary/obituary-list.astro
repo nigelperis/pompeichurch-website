@@ -37,52 +37,48 @@ const obituaryDataFormatted = obituaries
   .sort((a, b) => b.dateSort.getTime() - a.dateSort.getTime()); // latest first
 ---
 
-<div
-  class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    obituaryDataFormatted?.map((item) => (
-      <ObituaryCard
-        client:load
-        locale={lang}
-        id={item.englishName}
-        name={lang === Locale.EN ? item.englishName : item.konkaniName}
-        imageUrl={item.imageUrl}
-        imageWidth={item.image?.width || 340}
-        imageHeight={item.image?.height || 400}
-        age={item.age}
-        ward={item.ward}
-        dateOfDeath={item.formattedDate}
-        relationType={item.relationType}
-        relationNameEn={item.relationNameEn}
-        relationNameKok={item.relationNameKok}
-        slug={item.slug}
-        massTime={item.massTime}
-        homeTime={item.homeTime}
-        funeralDate={item.funeralDate}
-        youtubeLink={item.youtubeLink}
-        funeralDetailsUpdatedOn={item.funeralDetailsUpdatedOn}
-        autoFlip={true}
-        startsFromChurch={item.startsFromChurch}
-      >
-        {item.image?.url ? (
-          <NetworkImage
-            src={item.image.url}
-            width={item.image.width}
-            height={item.image.height}
-            alt={`Image of ${lang === Locale.EN ? item.englishName : item.konkaniName}`}
-            class="object-cover w-full h-full"
-          />
-        ) : (
-          <Image
-            src={placeholderImage}
-            alt="Blank Obituary Image"
-            width={340}
-            height={400}
-            class="object-cover w-full h-full"
-          />
-        )}
-      </ObituaryCard>
-    ))
-  }
+<div class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {obituaryDataFormatted?.map((item) => (
+    <ObituaryCard
+      client:load
+      locale={lang}
+      id={item.englishName}
+      name={lang === Locale.EN ? item.englishName : item.konkaniName}
+      imageUrl={item.imageUrl}
+      imageWidth={item.image?.width || 340}
+      imageHeight={item.image?.height || 400}
+      age={item.age}
+      ward={item.ward}
+      dateOfDeath={item.formattedDate}
+      relationType={item.relationType}
+      relationNameEn={item.relationNameEn}
+      relationNameKok={item.relationNameKok}
+      slug={item.slug}
+      massTime={item.massTime}
+      homeTime={item.homeTime}
+      funeralDate={item.funeralDate}
+      youtubeLink={item.youtubeLink}
+      funeralDetailsUpdatedOn={item.funeralDetailsUpdatedOn}
+      autoFlip={true}
+      startsFromChurch={item.startsFromChurch}
+    >
+      {item.image?.url ? (
+        <NetworkImage
+          src={item.image.url}
+          width={item.image.width}
+          height={item.image.height}
+          alt={`Image of ${lang === Locale.EN ? item.englishName : item.konkaniName}`}
+          class="object-cover w-full h-full"
+        />
+      ) : (
+        <Image
+          src={placeholderImage}
+          alt="Blank Obituary Image"
+          width={340}
+          height={400}
+          class="object-cover w-full h-full"
+        />
+      )}
+    </ObituaryCard>
+  ))}
 </div>

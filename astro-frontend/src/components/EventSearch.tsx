@@ -105,13 +105,11 @@ export default function EventSearch({
       e.preventDefault();
       const index = activeIndex >= 0 ? activeIndex : 0;
       setNavigating(true);
-      getEventListPageUrl(
-        results[index].item.id,
-        locale,
-        associationSlug,
-      ).then((url) => {
-        window.location.href = url;
-      });
+      getEventListPageUrl(results[index].item.id, locale, associationSlug).then(
+        (url) => {
+          window.location.href = url;
+        },
+      );
     }
 
     if (e.key === "Escape") {
@@ -212,8 +210,7 @@ export default function EventSearch({
                 {results.map(({ item: event, matches }, index) => {
                   const titleField =
                     locale === Locale.KOK ? "konkaniTitle" : "englishTitle";
-                  const title =
-                    event[titleField];
+                  const title = event[titleField];
 
                   const shortDescription =
                     locale === Locale.KOK
@@ -281,13 +278,11 @@ export default function EventSearch({
               </ul>
             )}
 
-            {!loading &&
-              query.trim().length >= 2 &&
-              results.length === 0 && (
-                <div className="p-4 text-center text-md text-gray-500 overflow-hidden">
-                  {getNoResultsMessage(query, locale)}
-                </div>
-              )}
+            {!loading && query.trim().length >= 2 && results.length === 0 && (
+              <div className="p-4 text-center text-md text-gray-500 overflow-hidden">
+                {getNoResultsMessage(query, locale)}
+              </div>
+            )}
           </Popover.Content>
         </Popover.Portal>
       </div>

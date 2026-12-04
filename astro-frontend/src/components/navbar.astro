@@ -29,7 +29,6 @@ try {
 } catch (e) {
   associations = [];
 }
-
 ---
 
 <ScrollProgress />
@@ -52,72 +51,68 @@ try {
           "lg:pt-2": lang === Locale.KOK,
         })}
       >
-        {
-          navLinks
-            .filter((link) => link.title !== "nav.home")
-            .map((link) => (
-              <li
-                class={cn("group relative", {
-                  "expandable-link": link.type === "expandable",
-                })}
-              >
-                {
-                  link.type === "expandable" ? (
-                    <span class="relative cursor-default font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full">
-                      {t(link.title)}
-                    </span>
-                  ) : (
-                    <a
-                      href={getRelativeLocaleUrl(lang, link.href)}
-                      aria-label={t(link.title)}
-                      class="relative font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full"
-                    >
-                      {t(link.title)}
-                    </a>
-                  )
-                }
+        {navLinks
+          .filter((link) => link.title !== "nav.home")
+          .map((link) => (
+            <li
+              class={cn("group relative", {
+                "expandable-link": link.type === "expandable",
+              })}
+            >
+              {link.type === "expandable" ? (
+                <span class="relative cursor-default font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full">
+                  {t(link.title)}
+                </span>
+              ) : (
+                <a
+                  href={getRelativeLocaleUrl(lang, link.href)}
+                  aria-label={t(link.title)}
+                  class="relative font-semibold text-black transition-all p-2 duration-300 after:absolute after:left-0 after:bottom-[-0.3px] after:h-0.5 after:w-0 after:bg-natgeo-yellow after:transition-all after:duration-300 hover:after:w-full"
+                >
+                  {t(link.title)}
+                </a>
+              )}
 
-                {link.type === "expandable" && (
-                  <ul class="absolute top-full mt-2 hidden w-60 rounded-md p-2 shadow-md group-hover:block md:flex bg-white">
-                    {link.title === "nav.associations"
-                      ? associations.map((assoc) => (
-                          <li class="w-full">
-                            <a
-                              href={getRelativeLocaleUrl(
-                                lang,
-                                `/associations/${assoc.slug}`,
-                              )}
-                              class={cn(
-                                "hover:bg-natgeo-yellow block rounded-md px-2 py-2 text-sm transition-all font-normal",
-                                {
-                                  "font-[350]": lang === Locale.KOK,
-                                },
-                              )}
-                            >
-                              {assoc.name}
-                            </a>
-                          </li>
-                        ))
-                      : link.expandedLinks?.map((sublink) => (
-                          <li class="w-full">
-                            <a
-                              href={getRelativeLocaleUrl(lang, sublink.href)}
-                              class={cn(
-                                "hover:bg-natgeo-yellow block rounded-md px-2 py-2 text-sm transition-all font-normal",
-                                {
-                                  "font-[350]": lang === Locale.KOK,
-                                },
-                              )}
-                            >
-                              {t(sublink.title)}
-                            </a>
-                          </li>
-                        ))}
-                  </ul>
-                )}
-              </li>
-            ))
-        }
+              {link.type === "expandable" && (
+                <ul class="absolute top-full mt-2 hidden w-60 rounded-md p-2 shadow-md group-hover:block md:flex bg-white">
+                  {link.title === "nav.associations"
+                    ? associations.map((assoc) => (
+                        <li class="w-full">
+                          <a
+                            href={getRelativeLocaleUrl(
+                              lang,
+                              `/associations/${assoc.slug}`,
+                            )}
+                            class={cn(
+                              "hover:bg-natgeo-yellow block rounded-md px-2 py-2 text-sm transition-all font-normal",
+                              {
+                                "font-[350]": lang === Locale.KOK,
+                              },
+                            )}
+                          >
+                            {assoc.name}
+                          </a>
+                        </li>
+                      ))
+                    : link.expandedLinks?.map((sublink) => (
+                        <li class="w-full">
+                          <a
+                            href={getRelativeLocaleUrl(lang, sublink.href)}
+                            class={cn(
+                              "hover:bg-natgeo-yellow block rounded-md px-2 py-2 text-sm transition-all font-normal",
+                              {
+                                "font-[350]": lang === Locale.KOK,
+                              },
+                            )}
+                          >
+                            {t(sublink.title)}
+                          </a>
+                        </li>
+                      ))}
+                </ul>
+              )}
+            </li>
+          ))}
       </ul>
     </div>
 
@@ -147,89 +142,85 @@ try {
   />
 
   <ul class="flex flex-col gap-y-5">
-    {
-      navLinks.map((link) => (
-        <li>
-          <a
-            data-expandable-links={
-              link.type === "expandable" ? "true" : "false"
-            }
-            href={
-              link.type === "link" ? getRelativeLocaleUrl(lang, link.href) : "#"
-            }
-            class={cn(
-              "group flex items-center justify-between font-bold text-xl text-black",
-              {
-                "font-extrablack": lang === Locale.EN,
-              },
-            )}
+    {navLinks.map((link) => (
+      <li>
+        <a
+          data-expandable-links={link.type === "expandable" ? "true" : "false"}
+          href={
+            link.type === "link" ? getRelativeLocaleUrl(lang, link.href) : "#"
+          }
+          class={cn(
+            "group flex items-center justify-between font-bold text-xl text-black",
+            {
+              "font-extrablack": lang === Locale.EN,
+            },
+          )}
+        >
+          <span
+            class={cn("transition-all duration-150", {
+              "mt-1": lang === Locale.KOK,
+            })}
           >
-            <span
-              class={cn("transition-all duration-150", {
-                "mt-1": lang === Locale.KOK,
-              })}
-            >
-              {t(link.title)}
-            </span>
-
-            {link.type === "expandable" ? (
-              <Icon
-                name="chevron-right"
-                class="stroke-2 text-3xl"
-                data-icon-name="chevron-right"
-              />
-            ) : null}
-          </a>
+            {t(link.title)}
+          </span>
 
           {link.type === "expandable" ? (
-            <ul class="expandable-links max-h-0 overflow-hidden transition-all duration-500 ease-out">
-              {link.title === "nav.associations"
-                ? associations.map((assoc) => (
-                    <li>
-                      <a
-                        href={getRelativeLocaleUrl(
-                          lang,
-                          `/associations/${assoc.slug}`,
-                        )}
-                        class="group mb-4 flex items-center justify-between text-2xl"
-                      >
-                        <span
-                          class={cn(
-                            "text-lg font-normal transition-all duration-150",
-                            {
-                              "font-[350]": lang === Locale.KOK,
-                            },
-                          )}
-                        >
-                          {assoc.name}
-                        </span>
-                      </a>
-                    </li>
-                  ))
-                : link.expandedLinks?.map((sublinks) => (
-                    <li>
-                      <a
-                        href={getRelativeLocaleUrl(lang, sublinks.href)}
-                        class="group mb-4 flex items-center justify-between text-2xl"
-                      >
-                        <span
-                          class={cn(
-                            "text-lg font-normal transition-all duration-150",
-                            {
-                              "font-[350]": lang === Locale.KOK,
-                            },
-                          )}
-                        >
-                          {t(sublinks.title)}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-            </ul>
+            <Icon
+              name="chevron-right"
+              class="stroke-2 text-3xl"
+              data-icon-name="chevron-right"
+            />
           ) : null}
-        </li>
-      ))
-    }
+        </a>
+
+        {link.type === "expandable" ? (
+          <ul class="expandable-links max-h-0 overflow-hidden transition-all duration-500 ease-out">
+            {link.title === "nav.associations"
+              ? associations.map((assoc) => (
+                  <li>
+                    <a
+                      href={getRelativeLocaleUrl(
+                        lang,
+                        `/associations/${assoc.slug}`,
+                      )}
+                      class="group mb-4 flex items-center justify-between text-2xl"
+                    >
+                      <span
+                        class={cn(
+                          "text-lg font-normal transition-all duration-150",
+                          {
+                            "font-[350]": lang === Locale.KOK,
+                          },
+                        )}
+                      >
+                        {assoc.name}
+                      </span>
+                    </a>
+                  </li>
+                ))
+              : link.expandedLinks?.map((sublinks) => (
+                  <li>
+                    <a
+                      href={getRelativeLocaleUrl(lang, sublinks.href)}
+                      class="group mb-4 flex items-center justify-between text-2xl"
+                    >
+                      <span
+                        class={cn(
+                          "text-lg font-normal transition-all duration-150",
+                          {
+                            "font-[350]": lang === Locale.KOK,
+                          },
+                        )}
+                      >
+                        {t(sublinks.title)}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+          </ul>
+        ) : null}
+      </li>
+    ))}
   </ul>
 </nav>
 

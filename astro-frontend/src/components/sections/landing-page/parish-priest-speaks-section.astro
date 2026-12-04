@@ -51,81 +51,70 @@ const parishPriestName =
   <div class="flex flex-col gap-x-10 lg:flex-row">
     <div class="lg:min-w-72 xl:min-w-96">
       <div class="relative mx-auto flex w-fit flex-col items-center">
-        <div
-          class="absolute top-full -z-10 h-[43%] w-[103%] pointer-events-none"
-        >
-        </div>
-        {
-          parishPriestImage ? (
-            <NetworkImage
-              src={
-                parishPriestImage?.url
-                  ? new URL(
-                      parishPriestImage?.url,
-                      import.meta.env.PUBLIC_STRAPI_URL,
-                    ).toString()
-                  : getPlaceholderImage({ text: parishPriestName })
-              }
-              alt={parishPriestName || "Parish Priest"}
-              width={parishPriestImage?.width || 300}
-              height={parishPriestImage?.height || 300}
-              class="w-75"
-            />
-          ) : (
-            <Image
-              src={placeholderImage}
-              alt="Blank Profile Image"
-              class="h-75 w-full object-cover"
-              width={300}
-              height={300}
-            />
-          )
-        }
+        <div class="absolute top-full -z-10 h-[43%] w-[103%] pointer-events-none"></div>
+        {parishPriestImage ? (
+          <NetworkImage
+            src={
+              parishPriestImage?.url
+                ? new URL(
+                    parishPriestImage?.url,
+                    import.meta.env.PUBLIC_STRAPI_URL,
+                  ).toString()
+                : getPlaceholderImage({ text: parishPriestName })
+            }
+            alt={parishPriestName || "Parish Priest"}
+            width={parishPriestImage?.width || 300}
+            height={parishPriestImage?.height || 300}
+            class="w-75"
+          />
+        ) : (
+          <Image
+            src={placeholderImage}
+            alt="Blank Profile Image"
+            class="h-75 w-full object-cover"
+            width={300}
+            height={300}
+          />
+        )}
       </div>
 
       <p class="mt-2 text-center text-lg text-slate-700">
-        {
-          parishPriestMessageKok?.parishPriestName ||
-          parishPriestMessageEn?.parishPriestName
-            ? lang === Locale.KOK
-              ? parishPriestMessageKok?.parishPriestName ||
-                parishPriestMessageEn?.parishPriestName
-              : parishPriestMessageEn?.parishPriestName ||
-                parishPriestMessageKok?.parishPriestName
-            : "Parish Priest Name"
-        }
+        {parishPriestMessageKok?.parishPriestName ||
+        parishPriestMessageEn?.parishPriestName
+          ? lang === Locale.KOK
+            ? parishPriestMessageKok?.parishPriestName ||
+              parishPriestMessageEn?.parishPriestName
+            : parishPriestMessageEn?.parishPriestName ||
+              parishPriestMessageKok?.parishPriestName
+          : "Parish Priest Name"}
       </p>
     </div>
 
-    {
-      parishPriestMessageKok || parishPriestMessageEn ? (
-        <div class="lg:self-center">
-          <p class="text-justify font-normal pt-2 text-base leading-7">
+    {parishPriestMessageKok || parishPriestMessageEn ? (
+      <div class="lg:self-center">
+        <p class="text-justify font-normal pt-2 text-base leading-7">
+          {lang == Locale.KOK
+            ? parishPriestMessageKok?.message || parishPriestMessageEn?.message
+            : parishPriestMessageEn?.message || parishPriestMessageKok?.message}
+        </p>
+        <div class="flex flex-col items-end pb-6 lg:mt-10">
+          <span class="mt-2 font-bold">
             {lang == Locale.KOK
-              ? parishPriestMessageKok?.message ||
-                parishPriestMessageEn?.message
-              : parishPriestMessageEn?.message ||
-                parishPriestMessageKok?.message}
-          </p>
-          <div class="flex flex-col items-end pb-6 lg:mt-10">
-            <span class="mt-2 font-bold">
-              {lang == Locale.KOK
-                ? parishPriestMessageKok?.message
-                  ? "ಫಿರ್ಗಜ್ ವಿಗಾರ್"
-                  : "Parish Priest"
-                : parishPriestMessageEn?.message
-                  ? "Parish Priest"
-                  : "ಫಿರ್ಗಜ್ ವಿಗಾರ್"}
-            </span>
-          </div>
+              ? parishPriestMessageKok?.message
+                ? "ಫಿರ್ಗಜ್ ವಿಗಾರ್"
+                : "Parish Priest"
+              : parishPriestMessageEn?.message
+                ? "Parish Priest"
+                : "ಫಿರ್ಗಜ್ ವಿಗಾರ್"}
+          </span>
         </div>
-      ) : (
-        <div class="m-auto">
-          <p class="py-6 text-center text-3xl font-semibold">
-            {Message.MESSAGE_TO_BE_SHARED}
-          </p>
-        </div>
-      )
-    }
+      </div>
+    ) : (
+      <div class="m-auto">
+        <p class="py-6 text-center text-3xl font-semibold">
+          {Message.MESSAGE_TO_BE_SHARED}
+        </p>
+      </div>
+    )}
   </div>
 </section>

@@ -15,34 +15,30 @@ const administrators = await listExVicePresidentsAndSecretaries({
 });
 ---
 
-<div
-  class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    administrators.length > 0 ? (
-      administrators.map((administrator) => (
-        <VpsecCard
-          class="m-auto"
-          imageUrl={
-            administrator.image?.url &&
-            new URL(
-              administrator.image.url,
-              import.meta.env.PUBLIC_STRAPI_URL,
-            ).toString()
-          }
-          imageWidth={administrator.image?.width}
-          imageHeight={administrator.image?.height}
-          name={
-            lang === Locale.KOK ? administrator.nameKok : administrator.nameEn
-          }
-        />
-      ))
-    ) : (
-      <p class="col-span-full py-8 text-center text-3xl font-semibold">
-        {lang === Locale.KOK
-          ? Message.ADMINISTRATORS_NOT_FOUND_KOK
-          : Message.ADMINISTRATORS_NOT_FOUND}
-      </p>
-    )
-  }
+<div class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {administrators.length > 0 ? (
+    administrators.map((administrator) => (
+      <VpsecCard
+        class="m-auto"
+        imageUrl={
+          administrator.image?.url &&
+          new URL(
+            administrator.image.url,
+            import.meta.env.PUBLIC_STRAPI_URL,
+          ).toString()
+        }
+        imageWidth={administrator.image?.width}
+        imageHeight={administrator.image?.height}
+        name={
+          lang === Locale.KOK ? administrator.nameKok : administrator.nameEn
+        }
+      />
+    ))
+  ) : (
+    <p class="col-span-full py-8 text-center text-3xl font-semibold">
+      {lang === Locale.KOK
+        ? Message.ADMINISTRATORS_NOT_FOUND_KOK
+        : Message.ADMINISTRATORS_NOT_FOUND}
+    </p>
+  )}
 </div>

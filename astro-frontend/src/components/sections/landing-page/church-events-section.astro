@@ -24,10 +24,7 @@ const emptyStateMessage =
   lang === Locale.KOK ? Message.EVENTS_NOT_FOUND_KOK : Message.EVENTS_NOT_FOUND;
 ---
 
-<section
-  class="mx-6 mt-4 flex flex-col lg:mx-12 xl:mx-28"
-  id="events"
->
+<section class="mx-6 mt-4 flex flex-col lg:mx-12 xl:mx-28" id="events">
   <PushNotification />
   <h1
     class={cn(
@@ -40,44 +37,38 @@ const emptyStateMessage =
     {t("nav.events")}
   </h1>
 
-  {
-    events?.length > 0 ? (
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
-        {events.map((event, index) => (
-          <EventCard
-            class={index === 3 ? "hidden sm:block xl:hidden" : undefined}
-            eventName={event.englishTitle}
-            eventNameKok={event.konkaniTitle}
-            imageUrl={
-              event?.eventImage?.url
-                ? new URL(
-                    event?.eventImage?.url,
-                    import.meta.env.PUBLIC_STRAPI_URL,
-                  ).toString()
-                : getPlaceholderImage({ text: event.englishTitle })
-            }
-            imageWidth={event?.eventImage?.width || 600}
-            imageHeight={event?.eventImage?.height || 400}
-            shortDescriptionEn={event.shortDescriptionEn}
-            shortDescriptionKok={event.shortDescriptionKok}
-            facebookLink={event.facebookLink}
-            instagramLink={event.instagramLink}
-            slug={event.slug}
-          />
-        ))}
-      </div>
-    ) : (
-      <p class="py-8 text-center text-3xl font-semibold">{emptyStateMessage}</p>
-    )
-  }
+  {events?.length > 0 ? (
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 xl:gap-8">
+      {events.map((event, index) => (
+        <EventCard
+          class={index === 3 ? "hidden sm:block xl:hidden" : undefined}
+          eventName={event.englishTitle}
+          eventNameKok={event.konkaniTitle}
+          imageUrl={
+            event?.eventImage?.url
+              ? new URL(
+                  event?.eventImage?.url,
+                  import.meta.env.PUBLIC_STRAPI_URL,
+                ).toString()
+              : getPlaceholderImage({ text: event.englishTitle })
+          }
+          imageWidth={event?.eventImage?.width || 600}
+          imageHeight={event?.eventImage?.height || 400}
+          shortDescriptionEn={event.shortDescriptionEn}
+          shortDescriptionKok={event.shortDescriptionKok}
+          facebookLink={event.facebookLink}
+          instagramLink={event.instagramLink}
+          slug={event.slug}
+        />
+      ))}
+    </div>
+  ) : (
+    <p class="py-8 text-center text-3xl font-semibold">{emptyStateMessage}</p>
+  )}
 
-  {
-    events.length > 0 && (
-      <div class="flex justify-center py-4">
-        <HoverableLink href={eventsUrl}>
-          {t("ui.show-more-events")}
-        </HoverableLink>
-      </div>
-    )
-  }
+  {events.length > 0 && (
+    <div class="flex justify-center py-4">
+      <HoverableLink href={eventsUrl}>{t("ui.show-more-events")}</HoverableLink>
+    </div>
+  )}
 </section>
