@@ -42,7 +42,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
 
 <section
   id="upcoming-events"
-  class="mx-6 mb-6 mt-3 flex flex-col lg:mx-28 lg:min-h-[70svh] lg:justify-evenly"
+  class="mx-6 mb-6 mt-3 flex flex-col lg:mx-12 xl:mx-28"
 >
   <h1
     class={cn(
@@ -173,7 +173,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
             showArrows={filteredEvents.length > 1}
           >
             {filteredEvents.map((event) => (
-              <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center md:flex-[0_0_calc(50%-1rem)] xl:flex-[0_0_calc(20%-1rem)]">
+              <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center md:flex-[0_0_calc(50%-1rem)] xl:flex-[0_0_calc(25%-1rem)] 2xl:flex-[0_0_calc(20%-1rem)]">
                 {event.eventImage?.mime?.startsWith("video/") ? (
                   <div class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center">
                     <NetworkVideo

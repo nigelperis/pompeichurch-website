@@ -25,7 +25,7 @@ const emptyStateMessage =
 ---
 
 <section
-  class="mx-6 mt-4 flex flex-col lg:mx-28 lg:min-h-[70svh] lg:justify-evenly"
+  class="mx-6 mt-4 flex flex-col lg:mx-12 xl:mx-28"
   id="events"
 >
   <PushNotification />
@@ -73,8 +73,8 @@ const emptyStateMessage =
 
   {
     events.length > 0 && (
-      <div class="flex justify-center">
-        <HoverableLink href={eventsUrl} class="my-5">
+      <div class="flex justify-center py-4">
+        <HoverableLink href={eventsUrl}>
           {t("ui.show-more-events")}
         </HoverableLink>
       </div>

@@ -34,7 +34,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
 ---
 
 <section
-  class="mt-1 flex flex-col lg:mx-28 lg:min-h-[70svh] lg:justify-evenly mb-5"
+  class="mt-1 flex flex-col lg:mx-12 xl:mx-28 mb-5"
 >
   <h1
     class={cn(
@@ -48,7 +48,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
   {
     obituaryDataFormatted.length > 0 ? (
       <>
-        <div class="my-4 flex w-full space-x-8 overflow-x-auto pl-6 pr-3 scrollbar-none lg:flex-wrap lg:justify-center lg:space-x-8 lg:overflow-x-visible xl:space-x-10 overflow-y-visible">
+        <div class="scrollbar-none mt-4 flex w-full space-x-8 overflow-x-auto overflow-y-visible pl-6 pr-3 xl:space-x-10 2xl:justify-center">
           {obituaryDataFormatted.slice(0, 5).map((o, i) => (
             <div
               class={cn(
@@ -97,8 +97,8 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
         </div>
 
         {/* Only on desktop, show a View All button below */}
-        <div class="hidden justify-center lg:flex">
-          <HoverableLink href={obituaryLink} class="my-3">
+        <div class="hidden justify-center py-4 lg:flex">
+          <HoverableLink href={obituaryLink}>
             {t("ui.view-all")}
           </HoverableLink>
         </div>
