@@ -1,6 +1,6 @@
 /**
  *
-* Prompt used in deepseek R1 to generate this schema
+* Prompt used in deepseek to generate this schema
 				Generate TypeScript interfaces from this Strapi v5 response structure and attached schema file. Follow these requirements:
 
 				FILE: schema-definition.json (Uploaded Strapi v5 schema)
