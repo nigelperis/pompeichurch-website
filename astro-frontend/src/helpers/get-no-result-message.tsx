@@ -4,8 +4,7 @@ export function getNoResultsMessage(query: string, locale: Locale) {
   if (locale === Locale.KOK) {
     return (
       <>
-        <strong className="font-bold"> "{query}" </strong> ಸೊದ್ಣೆಕ್ ಕಾಂಯ್
-        ಫಲಿತಾಂಶ್ ನಾ.
+        <strong className="font-bold"> "{query}" </strong> ಸೊದ್ಣೆಕ್ ಕಾಂಯ್ ಫಲಿತಾಂಶ್ ನಾ.
       </>
     );
   }

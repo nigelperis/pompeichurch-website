@@ -40,35 +40,29 @@ const ogDescription = t("vocation.page-description");
       >
         {t("nav.religious-vocations")}
       </h1>
-      <p
-        class="pb-6 pt-4 lg:pb-8 text-lg text-justify font-normal text-slate-700"
-      >
+      <p class="pb-6 pt-4 lg:pb-8 text-lg text-justify font-normal text-slate-700">
         {t("vocation.title")}
       </p>
       <h2 class="mt-0 text-3xl font-semibold italic text-red-600 lg:text-3xl">
         {t("vocation.subtitle1")}
       </h2>
-      {
-        priests.length > 0 ? (
-          <ReligiousPriestsList priests={priests} />
-        ) : (
-          <p class="py-6 text-lg text-slate-500 italic">
-            {t("vocation.no-priests")}
-          </p>
-        )
-      }
+      {priests.length > 0 ? (
+        <ReligiousPriestsList priests={priests} />
+      ) : (
+        <p class="py-6 text-lg text-slate-500 italic">
+          {t("vocation.no-priests")}
+        </p>
+      )}
       <h2 class="mt-6 text-3xl font-semibold italic text-red-600 lg:text-3xl">
         {t("vocation.subtitle2")}
       </h2>
-      {
-        nuns.length > 0 ? (
-          <ReligiousNunsList nuns={nuns} />
-        ) : (
-          <p class="py-6 text-lg text-slate-500 italic">
-            {t("vocation.no-nuns")}
-          </p>
-        )
-      }
+      {nuns.length > 0 ? (
+        <ReligiousNunsList nuns={nuns} />
+      ) : (
+        <p class="py-6 text-lg text-slate-500 italic">
+          {t("vocation.no-nuns")}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

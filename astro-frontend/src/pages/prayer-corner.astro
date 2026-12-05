@@ -16,9 +16,7 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const title = lang === Locale.KOK ? "ಮಾಗ್ಣ್ಯಾ ಪಾನ್" : "Prayer Corner";
 const description =
-  lang === Locale.KOK
-    ? "ಮಾಗ್ಣ್ಯಾಕ್ ಆಮ್ಚೆ ಹಾತ್ ಜೊಡ್ಯಾಂ"
-    : "Let's join hands in prayer";
+  lang === Locale.KOK ? "ಮಾಗ್ಣ್ಯಾಕ್ ಆಮ್ಚೆ ಹಾತ್ ಜೊಡ್ಯಾಂ" : "Let's join hands in prayer";
 const ogImageUrl = candles.src;
 
 const prayerOfTheYear = await getPrayerForTheYear();

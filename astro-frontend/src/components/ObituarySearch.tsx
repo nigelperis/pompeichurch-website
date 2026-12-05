@@ -143,6 +143,7 @@ export default function ObituarySearch({ locale, ward }: Props) {
               maxLength={50}
               className="
                 w-full
+                font-[inherit]
                 border border-gray-300
                 pl-10 pr-10 py-2
                 focus:outline-none
@@ -277,17 +278,13 @@ export default function ObituarySearch({ locale, ward }: Props) {
                             ) : (
                               <>
                                 {obituary.relationType && (
-                                  <span>
-                                    {obituary.relationType}
-                                    :{" "}
-                                  </span>
+                                  <span>{obituary.relationType}: </span>
                                 )}
                                 {obituary.relationNameEn &&
                                   highlightSearchMatches(
                                     obituary.relationNameEn,
                                     matches.find(
-                                      (match) =>
-                                        match.key === "relationNameEn",
+                                      (match) => match.key === "relationNameEn",
                                     )?.indices ?? [],
                                   )}
                               </>
@@ -331,13 +328,11 @@ export default function ObituarySearch({ locale, ward }: Props) {
               </ul>
             )}
 
-            {!loading &&
-              query.trim().length >= 2 &&
-              results.length === 0 && (
-                <div className="p-4 text-center text-md text-gray-500 overflow-hidden">
-                  {getNoResultsMessage(query, locale)}
-                </div>
-              )}
+            {!loading && query.trim().length >= 2 && results.length === 0 && (
+              <div className="p-4 text-center text-md text-gray-500 overflow-hidden">
+                {getNoResultsMessage(query, locale)}
+              </div>
+            )}
           </Popover.Content>
         </Popover.Portal>
       </div>

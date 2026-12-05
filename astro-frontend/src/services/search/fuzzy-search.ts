@@ -58,8 +58,9 @@ export function createFuzzySearch<T extends object>({
     if (firstPage.pageCount <= 1) return firstPage.items;
 
     const remainingPages = await Promise.all(
-      Array.from({ length: firstPage.pageCount - 1 }, async (_, index) =>
-        (await loadPage(index + 2, pageSize, scope)).items,
+      Array.from(
+        { length: firstPage.pageCount - 1 },
+        async (_, index) => (await loadPage(index + 2, pageSize, scope)).items,
       ),
     );
 

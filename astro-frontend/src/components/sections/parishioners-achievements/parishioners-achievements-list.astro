@@ -12,24 +12,22 @@ const { achievementsList } = Astro.props as {
 ---
 
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6 p-4">
-  {
-    achievementsList.map((item: ParishionersAchievement) => (
-      <AchievementCard
-        name={lang === Locale.KOK ? item.konkaniName : item.englishName}
-        imageUrl={
-          item.achieverImage?.url &&
-          new URL(
-            item.achieverImage?.url,
-            import.meta.env.PUBLIC_STRAPI_URL,
-          ).toString()
-        }
-        imageWidth={item.achieverImage?.width || 600}
-        imageHeight={item.achieverImage?.height || 400}
-        achievement={
-          lang === Locale.KOK ? item.kokAchievement : item.enAchievement
-        }
-        slug={item.slug}
-      />
-    ))
-  }
+  {achievementsList.map((item: ParishionersAchievement) => (
+    <AchievementCard
+      name={lang === Locale.KOK ? item.konkaniName : item.englishName}
+      imageUrl={
+        item.achieverImage?.url &&
+        new URL(
+          item.achieverImage?.url,
+          import.meta.env.PUBLIC_STRAPI_URL,
+        ).toString()
+      }
+      imageWidth={item.achieverImage?.width || 600}
+      imageHeight={item.achieverImage?.height || 400}
+      achievement={
+        lang === Locale.KOK ? item.kokAchievement : item.enAchievement
+      }
+      slug={item.slug}
+    />
+  ))}
 </div>

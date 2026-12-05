@@ -39,9 +39,7 @@ const ogImageUrl = firstWardPatronImage
 <Layout title={ogTitle} image={ogImageUrl}>
   <main class="mx-auto max-w-screen-lg overflow-hidden bg-white">
     <section class="flex flex-col p-6 lg:p-8">
-      <div
-        class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8"
-      >
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8">
         <h1
           class={cn(
             "border-natgeo-yellow border-l-4 pl-3 text-left text-3xl lg:text-4xl font-black",
@@ -66,19 +64,17 @@ const ogImageUrl = firstWardPatronImage
         </div>
       </div>
 
-      {
-        wardDetails.length > 0 ? (
-          <WardDetails details={wardDetails} />
-        ) : (
-          <div class="m-auto">
-            <p class="py-6 text-center text-3xl font-semibold">
-              {lang === Locale.KOK
-                ? Message.WARDS_NOT_FOUND_KOK
-                : Message.WARDS_NOT_FOUND}
-            </p>
-          </div>
-        )
-      }
+      {wardDetails.length > 0 ? (
+        <WardDetails details={wardDetails} />
+      ) : (
+        <div class="m-auto">
+          <p class="py-6 text-center text-3xl font-semibold">
+            {lang === Locale.KOK
+              ? Message.WARDS_NOT_FOUND_KOK
+              : Message.WARDS_NOT_FOUND}
+          </p>
+        </div>
+      )}
     </section>
   </main>
 </Layout>

@@ -38,8 +38,8 @@ const officeBearers = (association.officeBearers || [])
 
 const eventsUrl =
   lang === Locale.KOK
-    ? `/kok/associations/${slug}/events`
-    : `/associations/${slug}/events`;
+    ? `/kok/associations/${slug}/events/`
+    : `/associations/${slug}/events/`;
 
 // Fetch recent events linked via relation
 const allEvents = await listEvents({
@@ -53,45 +53,45 @@ const totalEventCount = allEvents.events?.length ?? 0;
 ---
 
 <div class="mx-auto">
-  <div class="relative inline-block my-4">
+  <div class="relative block mt-4 mb-4 md:mt-8">
     <NetworkImage
-      src={association.groupImage?.url
-        ? new URL(
-            association.groupImage.url,
-            import.meta.env.PUBLIC_STRAPI_URL,
-          ).toString()
-        : getPlaceholderImage({ text: association.name })}
+      src={
+        association.groupImage?.url
+          ? new URL(
+              association.groupImage.url,
+              import.meta.env.PUBLIC_STRAPI_URL,
+            ).toString()
+          : getPlaceholderImage({ text: association.name })
+      }
       alt={`Members of ${title} at Our Lady of Pompei Church`}
       width={association.groupImage?.width || 600}
       height={association.groupImage?.height || 400}
     />
 
-    {
-      association.logo?.url && (
-        <div class="absolute -top-4 -right-4 md:top-4 md:right-4 bg-white/90 backdrop-blur-sm rounded-full p-1 md:p-3 shadow-md border border-slate-200">
-          <div class="rounded-full overflow-hidden w-20 h-20 md:w-24 md:h-24 bg-white">
-            {(() => {
-              const targetWidth = 96;
-              const logoW = association.logo?.width || targetWidth;
-              const logoH = association.logo?.height || targetWidth;
-              const computedHeight = Math.round((targetWidth * logoH) / logoW);
-              return (
-                <NetworkImage
-                  src={new URL(
-                    association.logo.url,
-                    import.meta.env.PUBLIC_STRAPI_URL,
-                  ).toString()}
-                  alt={`${title} logo`}
-                  width={targetWidth}
-                  height={computedHeight}
-                  class="w-full h-full object-contain"
-                />
-              );
-            })()}
-          </div>
+    {association.logo?.url && (
+      <div class="absolute -top-4 -right-4 md:top-4 md:right-4 bg-white/90 backdrop-blur-sm rounded-full p-1 md:p-3 shadow-md border border-slate-200">
+        <div class="rounded-full overflow-hidden w-20 h-20 md:w-24 md:h-24 bg-white">
+          {(() => {
+            const targetWidth = 96;
+            const logoW = association.logo?.width || targetWidth;
+            const logoH = association.logo?.height || targetWidth;
+            const computedHeight = Math.round((targetWidth * logoH) / logoW);
+            return (
+              <NetworkImage
+                src={new URL(
+                  association.logo.url,
+                  import.meta.env.PUBLIC_STRAPI_URL,
+                ).toString()}
+                alt={`${title} logo`}
+                width={targetWidth}
+                height={computedHeight}
+                class="w-full h-full object-contain"
+              />
+            );
+          })()}
         </div>
-      )
-    }
+      </div>
+    )}
   </div>
 
   <h2
@@ -101,122 +101,112 @@ const totalEventCount = allEvents.events?.length ?? 0;
   >
     {t("associations.about-us")}
   </h2>
-  {
-    Array.isArray(description) && description.length > 0 ? (
-      <StrapiBlocksRenderer
-        client:load
-        content={description}
-        paraClassName={cn("mt-4 text-justify leading-7 text-slate-700 mb-4", {
-          "font-normal": lang === Locale.KOK,
+  {Array.isArray(description) && description.length > 0 ? (
+    <StrapiBlocksRenderer
+      client:load
+      content={description}
+      paraClassName={cn("mt-4 text-justify leading-7 text-slate-700 mb-4", {
+        "font-normal": lang === Locale.KOK,
+      })}
+    />
+  ) : null}
+
+  {officeBearers.length > 0 && (
+    <>
+      <h2
+        class={cn("font-bold text-left text-2xl text-slate-900", {
+          "font-bold": lang === Locale.KOK,
         })}
-      />
-    ) : null
-  }
-
-  {
-    officeBearers.length > 0 && (
-      <>
-        <h2
-          class={cn("font-bold text-left text-2xl text-slate-900", {
-            "font-bold": lang === Locale.KOK,
-          })}
-        >
-          {t("associations.office-bearers")}
-        </h2>
-        <div
-          class={cn(
-            "grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-4",
-            {
-              "mb-5 mt-2.5": lang === Locale.KOK,
-            },
-          )}
-        >
-          {officeBearers.map((bearer) => (
-            <OfficeBearerCard
-              roleTitle={bearer.roleTitle}
-              personName={bearer.personName}
-            />
-          ))}
-        </div>
-      </>
-    )
-  }
-  {
-    association.socialLinks && association.socialLinks.length > 0 && (
-      <>
-        <h2
-          class={cn("text-left text-2xl font-bold text-slate-900", {
-            "font-bold": lang === Locale.KOK,
-          })}
-        >
-          {t("landing.follow-our-journey")}
-        </h2>
-        <div
-          class={cn("flex gap-4 items-center my-4", {
+      >
+        {t("associations.office-bearers")}
+      </h2>
+      <div
+        class={cn(
+          "grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-4",
+          {
             "mb-5 mt-2.5": lang === Locale.KOK,
-          })}
-        >
-          {association.socialLinks.map((link) => (
-            <div class="transition-transform hover:scale-105 duration-300">
-              <a href={link.url} target="_blank" rel="noopener noreferrer">
-                <Icon name={link.platform} class="size-10 md:size-13" />
-              </a>
-            </div>
-          ))}
-        </div>
-      </>
-    )
-  }
-
-  {
-    recentEvents.length > 0 && (
-      <>
-        <h2
-          class={cn("font-bold mt-1 text-left text-2xl text-slate-900", {
-            "font-bold": lang === Locale.KOK,
-          })}
-        >
-          {t("associations.events")}
-        </h2>
-
-        <div
-          class={cn("grid grid-cols-1 gap-8 sm:grid-cols-2 my-4", {
-            "mb-5 mt-2.5": lang === Locale.KOK,
-          })}
-        >
-          {recentEvents.map((event) => (
-            <EventCard
-              eventName={event.englishTitle}
-              eventNameKok={event.konkaniTitle}
-              imageUrl={
-                event.eventImage?.url
-                  ? new URL(
-                      event.eventImage?.url,
-                      import.meta.env.PUBLIC_STRAPI_URL,
-                    ).toString()
-                  : getPlaceholderImage({ text: event.englishTitle })
-              }
-              imageWidth={event.eventImage?.width || 600}
-              imageHeight={event.eventImage?.height || 400}
-              shortDescriptionEn={event.shortDescriptionEn}
-              shortDescriptionKok={event.shortDescriptionKok}
-              facebookLink={event.facebookLink}
-              slug={event.slug}
-              instagramLink={event.instagramLink}
-            />
-          ))}
-        </div>
-      </>
-    )
-  }
-
-  {
-    totalEventCount > 2 && (
-      <div class="flex justify-center">
-        <HoverableLink href={eventsUrl} class="m-5">
-          {t("ui.show-more-events")}
-        </HoverableLink>
+          },
+        )}
+      >
+        {officeBearers.map((bearer) => (
+          <OfficeBearerCard
+            roleTitle={bearer.roleTitle}
+            personName={bearer.personName}
+          />
+        ))}
       </div>
-    )
-  }
+    </>
+  )}
+  {association.socialLinks && association.socialLinks.length > 0 && (
+    <>
+      <h2
+        class={cn("text-left text-2xl font-bold text-slate-900", {
+          "font-bold": lang === Locale.KOK,
+        })}
+      >
+        {t("landing.follow-our-journey")}
+      </h2>
+      <div
+        class={cn("flex gap-4 items-center my-4", {
+          "mb-5 mt-2.5": lang === Locale.KOK,
+        })}
+      >
+        {association.socialLinks.map((link) => (
+          <div class="transition-transform hover:scale-105 duration-300">
+            <a href={link.url} target="_blank" rel="noopener noreferrer">
+              <Icon name={link.platform} class="size-10 md:size-13" />
+            </a>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+
+  {recentEvents.length > 0 && (
+    <>
+      <h2
+        class={cn("font-bold mt-1 text-left text-2xl text-slate-900", {
+          "font-bold": lang === Locale.KOK,
+        })}
+      >
+        {t("associations.events")}
+      </h2>
+
+      <div
+        class={cn("grid grid-cols-1 gap-8 sm:grid-cols-2 my-4", {
+          "mb-5 mt-2.5": lang === Locale.KOK,
+        })}
+      >
+        {recentEvents.map((event) => (
+          <EventCard
+            eventName={event.englishTitle}
+            eventNameKok={event.konkaniTitle}
+            imageUrl={
+              event.eventImage?.url
+                ? new URL(
+                    event.eventImage?.url,
+                    import.meta.env.PUBLIC_STRAPI_URL,
+                  ).toString()
+                : getPlaceholderImage({ text: event.englishTitle })
+            }
+            imageWidth={event.eventImage?.width || 600}
+            imageHeight={event.eventImage?.height || 400}
+            shortDescriptionEn={event.shortDescriptionEn}
+            shortDescriptionKok={event.shortDescriptionKok}
+            facebookLink={event.facebookLink}
+            slug={event.slug}
+            instagramLink={event.instagramLink}
+          />
+        ))}
+      </div>
+    </>
+  )}
+
+  {totalEventCount > 2 && (
+    <div class="flex justify-center">
+      <HoverableLink href={eventsUrl} class="my-5">
+        {t("ui.show-more-events")}
+      </HoverableLink>
+    </div>
+  )}
 </div>

@@ -46,24 +46,28 @@ export default function SelectWard({
     <Radix.Root value={value} onValueChange={setValue}>
       <Radix.Trigger
         ref={triggerRef}
-        className="border border-gray-300 px-4 py-2 flex justify-between items-center w-[50%] md:w-full hover:cursor-pointer"
+        className="border border-gray-300 px-4 py-2 flex justify-between items-center w-[50%] md:w-full font-[inherit] hover:cursor-pointer"
         aria-label={placeholder}
       >
         <Radix.Value placeholder={placeholder} />
-        <ChevronDown width={24} height={24} className="text-slate-700" />
+        <ChevronDown width={24} height={24} className="text-slate-500" />
       </Radix.Trigger>
 
       <Radix.Portal>
         <Radix.Content
+          position="popper"
           side="top"
           align="start"
           sideOffset={0}
           avoidCollisions
           collisionPadding={0}
-          style={{ width: triggerWidth * 1.1 }}
+          style={{
+            width: triggerWidth,
+            maxHeight: "min(60vh, 15rem)",
+          }}
           className="mb-2 border border-gray-300 bg-white shadow-lg overflow-hidden"
         >
-          <Radix.Viewport className="p-1">
+          <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
             {wards.map((w) => (
               <Radix.Item
                 key={w.name}

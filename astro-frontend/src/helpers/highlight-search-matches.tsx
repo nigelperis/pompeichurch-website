@@ -14,10 +14,13 @@ export function highlightSearchMatches(
   if (!indices.length) return text;
 
   const ranges = indices
-    .map(([start, end]) => [
-      Math.max(0, start),
-      Math.min(text.length - 1, end),
-    ] as [number, number])
+    .map(
+      ([start, end]) =>
+        [Math.max(0, start), Math.min(text.length - 1, end)] as [
+          number,
+          number,
+        ],
+    )
     .filter(([start, end]) => start <= end)
     .sort(([firstStart], [secondStart]) => firstStart - secondStart);
 

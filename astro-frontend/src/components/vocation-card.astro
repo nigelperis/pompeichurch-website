@@ -34,69 +34,53 @@ const {
 } = Astro.props;
 ---
 
-<div
-  class="mx-auto w-full max-w-md border border-gray-200 p-5 text-center md:w-full lg:w-auto"
->
-  <div
-    class="relative mx-auto mb-6 h-[300px] w-[230px] overflow-hidden rounded-full border-4 border-gray-200 shadow-md md:h-[280px] md:w-[210px]"
-  >
-    {
-      imageUrl ? (
-        <NetworkImage
-          src={imageUrl}
-          width={imageWidth || 230}
-          height={imageHeight || 300}
-          class="h-full w-full object-cover"
-        />
-      ) : (
-        <Image
-          src={placeholderImage}
-          alt="Blank Profile Image"
-          class="h-full w-full object-cover"
-        />
-      )
-    }
+<div class="mx-auto w-full max-w-md border border-gray-200 p-5 text-center md:w-full lg:w-auto">
+  <div class="relative mx-auto mb-6 h-[300px] w-[230px] overflow-hidden rounded-full border-4 border-gray-200 shadow-md md:h-[280px] md:w-[210px]">
+    {imageUrl ? (
+      <NetworkImage
+        src={imageUrl}
+        width={imageWidth || 230}
+        height={imageHeight || 300}
+        class="h-full w-full object-cover"
+      />
+    ) : (
+      <Image
+        src={placeholderImage}
+        alt="Blank Profile Image"
+        class="h-full w-full object-cover"
+      />
+    )}
   </div>
 
   <div>
     <h3 class="mb-2 text-lg font-semibold text-red-700 lg:text-xl">{name}</h3>
-    {
-      congregation && role && (
-        <p class="mb-2 font-medium text-blue-700 lg:text-sm">{congregation}</p>
-      )
-    }
-    {
-      ward && (
-        <p class="mb-1 italic text-slate-700 lg:text-sm">
-          <span class="font-semibold">{t("vocation.ward")}</span> {ward}
-        </p>
-      )
-    }
-    {
-      dob && (
-        <p class="mb-1 text-slate-700 lg:text-sm">
-          <span class="font-semibold">{t("vocation.dob")}</span> {dob}
-        </p>
-      )
-    }
-    {
-      dod && (
-        <p class="mb-1 text-slate-700 lg:text-sm">
-          <span class="font-semibold">{t("vocation.dod")}</span> {dod}
-        </p>
-      )
-    }
-    {
-      parents && role && (
-        <p class="mb-1 text-slate-700 lg:text-sm">
-          <span class="font-semibold">
-            {role === ReligiousVocationRole.NUN
-              ? t("vocation.daughter-of")
-              : t("vocation.son-of")}
-          </span>
-          {parents}
-        </p>
-      )
-    }
+    {congregation && role && (
+      <p class="mb-2 font-medium text-blue-700 lg:text-sm">{congregation}</p>
+    )}
+    {ward && (
+      <p class="mb-1 italic text-slate-700 lg:text-sm">
+        <span class="font-semibold">{t("vocation.ward")}</span> {ward}
+      </p>
+    )}
+    {dob && (
+      <p class="mb-1 text-slate-700 lg:text-sm">
+        <span class="font-semibold">{t("vocation.dob")}</span> {dob}
+      </p>
+    )}
+    {dod && (
+      <p class="mb-1 text-slate-700 lg:text-sm">
+        <span class="font-semibold">{t("vocation.dod")}</span> {dod}
+      </p>
+    )}
+    {parents && role && (
+      <p class="mb-1 text-slate-700 lg:text-sm">
+        <span class="font-semibold">
+          {role === ReligiousVocationRole.NUN
+            ? t("vocation.daughter-of")
+            : t("vocation.son-of")}
+        </span>
+        {parents}
+      </p>
+    )}
   </div>
 </div>

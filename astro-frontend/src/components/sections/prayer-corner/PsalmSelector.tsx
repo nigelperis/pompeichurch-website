@@ -50,11 +50,15 @@ export default function PsalmSelector({
           side="bottom"
           align="end"
           sideOffset={0}
-          avoidCollisions={false}
-          style={{ width: triggerWidth }}
+          avoidCollisions
+          collisionPadding={0}
+          style={{
+            width: triggerWidth,
+            maxHeight: "min(60vh, 15rem)",
+          }}
           className="z-50 border border-gray-300 bg-white shadow-lg overflow-hidden"
         >
-          <Radix.Viewport className="p-1">
+          <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
             {psalms.map((psalm, index) => (
               <Radix.Item
                 key={index}

@@ -23,9 +23,7 @@ const historyUrl =
   style={{ backgroundImage: `url(${optimizedGrottoImage.src})` }}
   class="relative flex flex-col gap-y-8 bg-black/70 bg-cover bg-center py-8 text-white bg-blend-darken"
 >
-  <section
-    class="mx-6 mt-6 flex flex-col lg:mx-28 lg:mb-3 lg:mt-0 lg:min-h-[70svh] lg:justify-evenly"
-  >
+  <section class="mx-6 mt-6 flex flex-col lg:mx-12 xl:mx-28 lg:mb-3 lg:mt-0">
     <h1
       data-aos="fade-right"
       class={cn("font-black text-5xl leading-tight tracking-wider pb-2", {
@@ -34,13 +32,9 @@ const historyUrl =
     >
       {t("landing.about-church")}
     </h1>
-    <div class="flex flex-col items-center gap-x-10 md:flex-row-reverse">
-      <div
-        class="lg:gap-18 relative flex w-full flex-col gap-1 bg-cover bg-center pb-2 xl:gap-20"
-      >
-        <p
-          class="max-w-2xl text-justify text-base leading-7 drop-shadow-xl lg:max-w-fit"
-        >
+    <div class="flex flex-col items-center gap-x-10 xl:flex-row-reverse">
+      <div class="lg:gap-12 relative flex w-full min-w-0 flex-col gap-1 bg-cover bg-center pb-2 xl:flex-1 xl:gap-14">
+        <p class="max-w-2xl text-justify text-base leading-7 drop-shadow-xl lg:max-w-fit">
           {lang === Locale.KOK ? historyExcerpt.kok : historyExcerpt.en}
         </p>
 
@@ -51,7 +45,7 @@ const historyUrl =
         </div>
       </div>
 
-      <div class="w-full md:w-[90rem]">
+      <div class="w-full min-w-0 xl:flex-1">
         <YoutubeVideo />
       </div>
     </div>

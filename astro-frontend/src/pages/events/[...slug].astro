@@ -47,12 +47,11 @@ const eventImage = event.eventImage?.url
     };
 
 // Open Graph image
-const ogImage =
-  event.eventImage?.formats?.medium?.url
-    ? new URL(event.eventImage.formats.medium.url, baseURL).toString()
-    : event.eventImage?.url
-      ? new URL(event.eventImage.url, baseURL).toString()
-      : eventImage.url;
+const ogImage = event.eventImage?.formats?.medium?.url
+  ? new URL(event.eventImage.formats.medium.url, baseURL).toString()
+  : event.eventImage?.url
+    ? new URL(event.eventImage.url, baseURL).toString()
+    : eventImage.url;
 
 const socialLinks = [
   { platform: "facebook", url: event.facebookLink },
@@ -89,9 +88,7 @@ const socialLinks = [
       </div>
 
       <div class="min-w-0 [&_a]:wrap-break-word">
-        <StrapiBlocksRenderer
-          content={event.descriptionEn ?? []}
-        />
+        <StrapiBlocksRenderer content={event.descriptionEn ?? []} />
       </div>
 
       <div class="flex">
@@ -130,58 +127,56 @@ const socialLinks = [
       </div>
     </section>
 
-    {
-      (prevEvent || nextEvent) && (
-        <section class="mx-6 mb-8 pt-3">
-          <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
-            {prevEvent && (
-              <a
-                href={getEventUrl(prevEvent.slug)}
-                rel="prev"
-                class={`flex items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 shadow-md transition-colors hover:border-black ${
-                  nextEvent ? "sm:w-1/2" : "w-full"
-                }`}
-              >
-                <div class="shrink-0 text-3xl text-slate-900">
-                  <Icon name="chevron-left" class="stroke-2" />
-                </div>
+    {(prevEvent || nextEvent) && (
+      <section class="mx-6 mb-8 pt-3">
+        <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
+          {prevEvent && (
+            <a
+              href={getEventUrl(prevEvent.slug)}
+              rel="prev"
+              class={`flex items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 shadow-md transition-colors hover:border-black ${
+                nextEvent ? "sm:w-1/2" : "w-full"
+              }`}
+            >
+              <div class="shrink-0 text-3xl text-slate-900">
+                <Icon name="chevron-left" class="stroke-2" />
+              </div>
 
-                <span class="flex-1">
-                  <div
-                    class={cn("text-lg font-medium text-black", {
-                      "pt-2": lang === Locale.KOK,
-                    })}
-                  >
-                    {prevEvent.englishTitle}
-                  </div>
-                </span>
-              </a>
-            )}
-
-            {nextEvent && (
-              <a
-                href={getEventUrl(nextEvent.slug)}
-                rel="next"
-                class={`flex flex-row-reverse items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 text-right shadow-md transition-colors hover:border-black ${
-                  prevEvent ? "sm:w-1/2" : "w-full"
-                }`}
-              >
-                <div class="shrink-0 text-3xl text-slate-900">
-                  <Icon name="chevron-right" class="stroke-2" />
-                </div>
-
+              <span class="flex-1">
                 <div
                   class={cn("text-lg font-medium text-black", {
                     "pt-2": lang === Locale.KOK,
                   })}
                 >
-                  {nextEvent.englishTitle}
+                  {prevEvent.englishTitle}
                 </div>
-              </a>
-            )}
-          </div>
-        </section>
-      )
-    }
+              </span>
+            </a>
+          )}
+
+          {nextEvent && (
+            <a
+              href={getEventUrl(nextEvent.slug)}
+              rel="next"
+              class={`flex flex-row-reverse items-center gap-3 rounded-lg border border-gray-300 px-4 py-3 text-right shadow-md transition-colors hover:border-black ${
+                prevEvent ? "sm:w-1/2" : "w-full"
+              }`}
+            >
+              <div class="shrink-0 text-3xl text-slate-900">
+                <Icon name="chevron-right" class="stroke-2" />
+              </div>
+
+              <div
+                class={cn("text-lg font-medium text-black", {
+                  "pt-2": lang === Locale.KOK,
+                })}
+              >
+                {nextEvent.englishTitle}
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
+    )}
   </main>
 </Layout>

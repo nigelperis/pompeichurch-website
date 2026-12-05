@@ -78,24 +78,28 @@ export default function SelectWardRedirect({
       <Radix.Root value={value} onValueChange={setValue}>
         <Radix.Trigger
           ref={triggerRef}
-          className="border border-gray-300 px-4 py-2 flex justify-between items-center w-full hover:cursor-pointer"
+          className="border border-gray-300 px-4 py-2 flex justify-between items-center w-full font-[inherit] hover:cursor-pointer"
           aria-label={dynamicPlaceholder}
         >
           <Radix.Value placeholder={dynamicPlaceholder} />
-          <ChevronDown width={24} height={24} className="text-slate-700" />
+          <ChevronDown width={24} height={24} className="text-slate-500" />
         </Radix.Trigger>
 
         <Radix.Portal>
           <Radix.Content
+            position="popper"
             side="top"
             align="end"
             sideOffset={0}
-            avoidCollisions={false}
+            avoidCollisions
             collisionPadding={0}
-            style={{ width: `${triggerWidth}px` }}
+            style={{
+              width: triggerWidth,
+              maxHeight: "min(60vh, 15rem)",
+            }}
             className="mb-2 border border-gray-300 bg-white shadow-lg overflow-hidden"
           >
-            <Radix.Viewport className="p-1">
+            <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
               {options.map((w) => (
                 <Radix.Item
                   key={w.name}

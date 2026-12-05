@@ -52,8 +52,7 @@ const ogImage = parishPastoralCouncilImage?.pastoralCouncilImage?.formats
         text: "Parish Pastoral Council",
       });
 
-const ogTitle =
-  lang === Locale.KOK ? "ಗೊವ್ಳಿಕ್ ಪರಿಷದ್" : "Parish Pastoral Council";
+const ogTitle = lang === Locale.KOK ? "ಗೊವ್ಳಿಕ್ ಪರಿಷದ್" : "Parish Pastoral Council";
 ---
 
 <Layout title={ogTitle} image={ogImage}>
@@ -67,18 +66,16 @@ const ogTitle =
       >
         {t("parish.pastoral-parishad")}
       </h1>
-      {
-        parishPastoralCouncilData.length > 0 ? (
-          <ParishPastoralCouncilList
-            pastoralCouncilData={parishPastoralCouncilData}
-            councilImage={parishPastoralCouncilImage}
-          />
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {Message.COUNCIL_MEMBERS_NOT_FOUND}
-          </p>
-        )
-      }
+      {parishPastoralCouncilData.length > 0 ? (
+        <ParishPastoralCouncilList
+          pastoralCouncilData={parishPastoralCouncilData}
+          councilImage={parishPastoralCouncilImage}
+        />
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {Message.COUNCIL_MEMBERS_NOT_FOUND}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

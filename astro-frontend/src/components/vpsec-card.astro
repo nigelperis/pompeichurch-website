@@ -38,25 +38,23 @@ const {
   )}
 >
   <div class="flex-none">
-    {
-      imageUrl ? (
-        <NetworkImage
-          src={imageUrl}
-          alt={name}
-          width={imageWidth || 600}
-          height={imageHeight || 400}
-          class="h-75 w-full object-cover"
-        />
-      ) : (
-        <Image
-          src={placeholderImage}
-          alt="Blank Profile Image"
-          width={imageWidth}
-          height={imageHeight}
-          class="h-75 w-full object-cover"
-        />
-      )
-    }
+    {imageUrl ? (
+      <NetworkImage
+        src={imageUrl}
+        alt={name}
+        width={imageWidth || 600}
+        height={imageHeight || 400}
+        class="h-75 w-full object-cover"
+      />
+    ) : (
+      <Image
+        src={placeholderImage}
+        alt="Blank Profile Image"
+        width={imageWidth}
+        height={imageHeight}
+        class="h-75 w-full object-cover"
+      />
+    )}
   </div>
 
   <div
@@ -70,19 +68,16 @@ const {
     >
       {name}
     </h3>
-    {
-      terms &&
-        [...terms]
-          .sort((a, b) => a.termNo - b.termNo)
-          .map((term) => (
-            <p class="text-black">
-              <b>{TermNumberLabel[term.termNo]}</b> :
-              <span class="font-semibold text-red-400">
-                {formatDate(term.startDate)} :{" "}
-                {renderEndDate(term.endDate, lang)}
-              </span>
-            </p>
-          ))
-    }
+    {terms &&
+      [...terms]
+        .sort((a, b) => a.termNo - b.termNo)
+        .map((term) => (
+          <p class="text-black">
+            <b>{TermNumberLabel[term.termNo]}</b> :
+            <span class="font-semibold text-red-400">
+              {formatDate(term.startDate)} : {renderEndDate(term.endDate, lang)}
+            </span>
+          </p>
+        ))}
   </div>
 </div>

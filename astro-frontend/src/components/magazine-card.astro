@@ -87,11 +87,9 @@ const formattedPublishDate = (() => {
 
   <div class="relative p-4 flex flex-col grow">
     <h3 class="text-lg font-semibold leading-snug mb-1">{title}</h3>
-    {
-      formattedPublishDate && (
-        <p class="text-sm text-slate-600 mb-3">{formattedPublishDate}</p>
-      )
-    }
+    {formattedPublishDate && (
+      <p class="text-sm text-slate-600 mb-3">{formattedPublishDate}</p>
+    )}
     <div class="bottom-4 left-4 right-4 flex justify-between items-center">
       <HoverableLink href={fileUrl} target="_blank">
         {t("download")}

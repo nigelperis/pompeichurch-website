@@ -46,9 +46,11 @@ const pageTitle = selectedObituary
 
 <Layout
   title={`${pageTitle} ${selectedObituary?.age ? `(${selectedObituary.age})` : ""}`}
-  description={selectedObituary?.ward
-    ? `${getWardNameKok(selectedObituary.ward, lang)} ${t("ward")}`
-    : "Pompei Church Obituaries"}
+  description={
+    selectedObituary?.ward
+      ? `${getWardNameKok(selectedObituary.ward, lang)} ${t("ward")}`
+      : "Pompei Church Obituaries"
+  }
   image={absoluteImage}
   url={obituaryUrl}
 >
@@ -67,9 +69,11 @@ const pageTitle = selectedObituary
         client:load
         locale={lang}
         id={selectedObituary.id}
-        name={lang === Locale.EN
-          ? selectedObituary.englishName
-          : selectedObituary.konkaniName}
+        name={
+          lang === Locale.EN
+            ? selectedObituary.englishName
+            : selectedObituary.konkaniName
+        }
         age={selectedObituary.age}
         relationType={selectedObituary.relationType}
         relationNameEn={selectedObituary.relationNameEn}
@@ -89,25 +93,23 @@ const pageTitle = selectedObituary
         autoFlip={true}
         startsFromChurch={selectedObituary.startsFromChurch}
       >
-        {
-          selectedObituary.image?.url ? (
-            <NetworkImage
-              src={selectedObituary.image.url}
-              width={selectedObituary.image.width}
-              height={selectedObituary.image.height}
-              alt={`Image of ${lang === Locale.EN ? selectedObituary.englishName : selectedObituary.konkaniName}`}
-              class="object-cover w-full h-full"
-            />
-          ) : (
-            <Image
-              src={placeholderImage}
-              alt="Blank Obituary Image"
-              width={340}
-              height={400}
-              class="object-cover w-full h-full"
-            />
-          )
-        }
+        {selectedObituary.image?.url ? (
+          <NetworkImage
+            src={selectedObituary.image.url}
+            width={selectedObituary.image.width}
+            height={selectedObituary.image.height}
+            alt={`Image of ${lang === Locale.EN ? selectedObituary.englishName : selectedObituary.konkaniName}`}
+            class="object-cover w-full h-full"
+          />
+        ) : (
+          <Image
+            src={placeholderImage}
+            alt="Blank Obituary Image"
+            width={340}
+            height={400}
+            class="object-cover w-full h-full"
+          />
+        )}
       </ObituaryCard>
     </section>
   </main>

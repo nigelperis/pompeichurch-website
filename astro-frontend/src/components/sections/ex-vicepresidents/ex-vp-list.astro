@@ -15,30 +15,26 @@ const vicePresidents = await listExVicePresidentsAndSecretaries({
 });
 ---
 
-<div
-  class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    vicePresidents.length > 0 ? (
-      vicePresidents.map((vp) => (
-        <VpsecCard
-          class="m-auto"
-          imageUrl={
-            vp.image?.url &&
-            new URL(vp.image.url, import.meta.env.PUBLIC_STRAPI_URL).toString()
-          }
-          name={lang === Locale.KOK ? vp.nameKok : vp.nameEn}
-          terms={vp.terms}
-          imageWidth={vp.image?.width}
-          imageHeight={vp.image?.height}
-        />
-      ))
-    ) : (
-      <p class="col-span-full py-8 text-center text-3xl font-semibold">
-        {lang === Locale.KOK
-          ? Message.VICE_PRESIDENTS_NOT_FOUND_KOK
-          : Message.VICE_PRESIDENTS_NOT_FOUND}
-      </p>
-    )
-  }
+<div class="grid-cols-1 mx-auto grid w-full gap-x-20 gap-y-5 pt-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {vicePresidents.length > 0 ? (
+    vicePresidents.map((vp) => (
+      <VpsecCard
+        class="m-auto"
+        imageUrl={
+          vp.image?.url &&
+          new URL(vp.image.url, import.meta.env.PUBLIC_STRAPI_URL).toString()
+        }
+        name={lang === Locale.KOK ? vp.nameKok : vp.nameEn}
+        terms={vp.terms}
+        imageWidth={vp.image?.width}
+        imageHeight={vp.image?.height}
+      />
+    ))
+  ) : (
+    <p class="col-span-full py-8 text-center text-3xl font-semibold">
+      {lang === Locale.KOK
+        ? Message.VICE_PRESIDENTS_NOT_FOUND_KOK
+        : Message.VICE_PRESIDENTS_NOT_FOUND}
+    </p>
+  )}
 </div>

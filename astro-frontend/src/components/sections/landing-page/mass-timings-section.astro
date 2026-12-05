@@ -14,7 +14,7 @@ const t = useTranslations(lang);
   style={{ backgroundImage: `url(${optimizedmassInteriorImage.src})` }}
   class="relative flex flex-col bg-black/68 bg-cover bg-center py-8 md:py-20 text-white bg-blend-darken"
 >
-  <section class="mx-6 flex flex-col lg:mx-28 lg:mt-0 lg:justify-evenly">
+  <section class="mx-6 flex flex-col lg:mx-12 xl:mx-28 lg:mt-0">
     <h1
       class={cn(
         "font-black mb-4 border-l-4 border-natgeo-yellow pl-3 text-2xl lg:text-4xl",
@@ -26,28 +26,22 @@ const t = useTranslations(lang);
       {t("landing.mass-timings")}
     </h1>
 
-    <ul
-      class="space-y-3 lg:space-y-4 text-sm lg:text-xl text-white leading-relaxed"
-    >
+    <ul class="space-y-3 lg:space-y-4 text-sm lg:text-xl text-white leading-relaxed">
       <li>
-        <strong>{t("landing.mon-sat")}</strong> 6:45 AM ({
-          t("landing.daily-mass")
-        })
+        <strong>{t("landing.mon-sat")}</strong> 6:45 AM (
+        {t("landing.daily-mass")})
       </li>
       <li>
-        <strong>{t("landing.friday")}</strong> 4:45 PM ({
-          t("landing.friday-note")
-        })
+        <strong>{t("landing.friday")}</strong> 4:45 PM (
+        {t("landing.friday-note")})
       </li>
       <li>
-        <strong>{t("landing.saturday")}:</strong> 4 PM ({
-          t("landing.saturday-note")
-        })
+        <strong>{t("landing.saturday")}:</strong> 4 PM (
+        {t("landing.saturday-note")})
       </li>
       <li>
-        <strong>{t("landing.sunday")}:</strong> 7:30 AM & 10:15 AM {
-          t("landing.adoration-note")
-        }
+        <strong>{t("landing.sunday")}:</strong> 7:30 AM & 10:15 AM{" "}
+        {t("landing.adoration-note")}
       </li>
       <li>
         <strong>{t("landing.catechism")}:</strong>

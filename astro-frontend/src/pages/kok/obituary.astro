@@ -108,20 +108,16 @@ const ogImageUrl = firstObituary?.image?.url
           {t("nav.obituary")}
         </h1>
 
-        <div
-          class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-        >
-          {
-            obituaries.length > 0 && (
-              <div class="order-1 w-full md:order-1 md:max-w-md">
-                <ObituarySearch
-                  client:load
-                  locale={lang as Locale}
-                  ward={normalizedWard || undefined}
-                />
-              </div>
-            )
-          }
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          {obituaries.length > 0 && (
+            <div class="order-1 w-full md:order-1 md:max-w-md">
+              <ObituarySearch
+                client:load
+                locale={lang as Locale}
+                ward={normalizedWard || undefined}
+              />
+            </div>
+          )}
 
           <div class="order-2 w-full md:order-2 md:max-w-md md:ml-auto">
             <SelectWardRedirect
@@ -132,26 +128,24 @@ const ogImageUrl = firstObituary?.image?.url
           </div>
         </div>
       </div>
-      {
-        paginatedObituaries.length > 0 ? (
-          <>
-            <ObituaryList obituaries={paginatedObituaries} />
-            {totalPages >= 1 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                basePath={basePath}
-              />
-            )}
-          </>
-        ) : (
-          <div class="h-screen lg:h-full">
-            <p class="py-8 text-center text-2xl font-semibold text-gray-700">
-              {Message.OBITUARIES_NOT_FOUND_KOK}
-            </p>
-          </div>
-        )
-      }
+      {paginatedObituaries.length > 0 ? (
+        <>
+          <ObituaryList obituaries={paginatedObituaries} />
+          {totalPages >= 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              basePath={basePath}
+            />
+          )}
+        </>
+      ) : (
+        <div class="h-screen lg:h-full">
+          <p class="py-8 text-center text-2xl font-semibold text-gray-700">
+            {Message.OBITUARIES_NOT_FOUND_KOK}
+          </p>
+        </div>
+      )}
     </section>
   </main>
 </Layout>

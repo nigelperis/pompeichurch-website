@@ -41,12 +41,7 @@ function StrapiBlocksRenderer(props: StrapiBlocksProps) {
 
         paragraph: ({ children }) => {
           return (
-            <p
-              className={cn(
-                "leading-7 text-slate-900",
-                paraClassName,
-              )}
-            >
+            <p className={cn("leading-7 text-slate-900", paraClassName)}>
               {children}
             </p>
           );
@@ -79,11 +74,7 @@ function StrapiBlocksRenderer(props: StrapiBlocksProps) {
           );
         },
         "list-item": ({ children }) => {
-          return (
-            <li className="leading-relaxed tracking-wide">
-              {children}
-            </li>
-          );
+          return <li className="leading-relaxed tracking-wide">{children}</li>;
         },
         quote: ({ children }) => {
           return (

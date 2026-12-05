@@ -68,17 +68,15 @@ const ogTitle =
       >
         {t("nav.parish-finance-committee")}
       </h1>
-      {
-        parishFinanceCommitteeData.length > 0 ? (
-          <ParishFinancecommitteeList
-            parishFinanceCommittee={parishFinanceCommitteeData}
-          />
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {Message.FINANCE_COMMITTEE_NOT_FOUND}
-          </p>
-        )
-      }
+      {parishFinanceCommitteeData.length > 0 ? (
+        <ParishFinancecommitteeList
+          parishFinanceCommittee={parishFinanceCommitteeData}
+        />
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {Message.FINANCE_COMMITTEE_NOT_FOUND}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

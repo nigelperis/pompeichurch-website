@@ -46,8 +46,8 @@ export default function SelectAssociationRedirect({
       const base = isKonkani ? "/kok" : "";
       const target =
         value === "__all__"
-          ? `${base}/events`
-          : `${base}/associations/${value}/events`;
+          ? `${base}/events/`
+          : `${base}/associations/${value}/events/`;
       window.location.href = target;
     }
   }, [value, isKonkani]);
@@ -66,20 +66,24 @@ export default function SelectAssociationRedirect({
           aria-label={dynamicPlaceholder}
         >
           <Radix.Value placeholder={dynamicPlaceholder} />
-          <ChevronDown width={24} height={24} className="text-slate-700" />
+          <ChevronDown width={24} height={24} className="text-slate-500" />
         </Radix.Trigger>
 
         <Radix.Portal>
           <Radix.Content
+            position="popper"
             side="top"
             align="start"
             sideOffset={0}
-            avoidCollisions={false}
+            avoidCollisions
             collisionPadding={0}
-            style={{ width: `${triggerWidth}px` }}
+            style={{
+              width: triggerWidth,
+              maxHeight: "min(60vh, 15rem)",
+            }}
             className="mb-2 border border-gray-300 bg-white shadow-lg overflow-hidden"
           >
-            <Radix.Viewport className="p-1">
+            <Radix.Viewport className="max-h-full overflow-y-auto overscroll-contain scroll-smooth select-dropdown-scrollbar p-1">
               {options.map((opt) => (
                 <Radix.Item
                   key={opt.slug}

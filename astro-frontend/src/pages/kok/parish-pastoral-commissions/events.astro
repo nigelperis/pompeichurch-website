@@ -43,9 +43,7 @@ const title = totalCommissions
     ? "ಆಯೋಗ್"
     : "Parish Pastoral Commissions";
 const pageTitle =
-  totalPages > 1
-    ? `ಪಾನ್ ${currentPage} | ${title} | ಘಡಿತಾಂ`
-    : `${title} | ಘಡಿತಾಂ`;
+  totalPages > 1 ? `ಪಾನ್ ${currentPage} | ${title} | ಘಡಿತಾಂ` : `${title} | ಘಡಿತಾಂ`;
 
 const emptyStateMessage =
   lang === Locale.KOK ? Message.EVENTS_NOT_FOUND_KOK : Message.EVENTS_NOT_FOUND;
@@ -56,9 +54,7 @@ const emptyStateMessage =
     <section id="events" class="flex flex-col p-6 lg:p-8">
       <PushNotification />
 
-      <div
-        class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8"
-      >
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8">
         <h1
           class={cn(
             "font-black border-natgeo-yellow border-l-4 pl-3 text-3xl lg:text-4xl",
@@ -69,22 +65,20 @@ const emptyStateMessage =
         </h1>
       </div>
 
-      {
-        paginatedEvents.length > 0 ? (
-          <>
-            <EventsList events={paginatedEvents} />
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              getPaginationRange={getPaginationRange}
-            />
-          </>
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {emptyStateMessage}
-          </p>
-        )
-      }
+      {paginatedEvents.length > 0 ? (
+        <>
+          <EventsList events={paginatedEvents} />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            getPaginationRange={getPaginationRange}
+          />
+        </>
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {emptyStateMessage}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

@@ -33,9 +33,11 @@ const totalPages = pagination.pageCount;
 ---
 
 <Layout
-  title={totalPages > 1
-    ? `ಪಾನ್ ${currentPage} | ${t("nav.parishioners-achievements")}`
-    : `${t("nav.parishioners-achievements")}`}
+  title={
+    totalPages > 1
+      ? `ಪಾನ್ ${currentPage} | ${t("nav.parishioners-achievements")}`
+      : `${t("nav.parishioners-achievements")}`
+  }
   description={t("parishioners-achievements.subtitle")}
   image={ogImage}
 >
@@ -53,32 +55,26 @@ const totalPages = pagination.pageCount;
         {t("nav.parishioners-achievements")}
       </h1>
 
-      {
-        pagination.total > 0 && (
-          <p
-            class="pb-6 pt-4 lg:pb-8 text-lg text-justify font-normal text-slate-700"
-          >
-            {t("parishioners-achievements.subtitle")}
-          </p>
-        )
-      }
+      {pagination.total > 0 && (
+        <p class="pb-6 pt-4 lg:pb-8 text-lg text-justify font-normal text-slate-700">
+          {t("parishioners-achievements.subtitle")}
+        </p>
+      )}
 
-      {
-        parishionersAchievements?.length > 0 ? (
-          <>
-            <AchievementsList achievementsList={parishionersAchievements} />
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              getPaginationRange={getPaginationRange}
-            />
-          </>
-        ) : (
-          <p class="py-8 text-center text-3xl font-semibold">
-            {Message.ACHIEVEMENTS_NOT_FOUND_KOK}
-          </p>
-        )
-      }
+      {parishionersAchievements?.length > 0 ? (
+        <>
+          <AchievementsList achievementsList={parishionersAchievements} />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            getPaginationRange={getPaginationRange}
+          />
+        </>
+      ) : (
+        <p class="py-8 text-center text-3xl font-semibold">
+          {Message.ACHIEVEMENTS_NOT_FOUND_KOK}
+        </p>
+      )}
     </section>
   </main>
 </Layout>

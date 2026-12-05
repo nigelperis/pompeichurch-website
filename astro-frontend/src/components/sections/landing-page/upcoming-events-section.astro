@@ -42,7 +42,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
 
 <section
   id="upcoming-events"
-  class="mx-6 mb-6 mt-3 flex flex-col lg:mx-28 lg:min-h-[70svh] lg:justify-evenly"
+  class="mx-6 mb-6 mt-3 flex flex-col lg:mx-12 xl:mx-28"
 >
   <h1
     class={cn(
@@ -53,29 +53,42 @@ const filteredEvents = upcomingEvents.filter((event) => {
     {t("landing.upcoming-events")}
   </h1>
 
-  {
-    filteredEvents.length > 0 ? (
-      <>
-        {/* Mobile: Show carousel only if more than one item */}
-        <div class="-mx-6 block md:hidden">
-          {filteredEvents.length === 1 ? (
-            <div class="event-gallery px-4">
-              {filteredEvents[0].eventImage?.mime?.startsWith("video/") ? (
-                <NetworkVideo
-                  src={filteredEvents[0].eventImage.url}
-                  class="w-full"
-                  width={filteredEvents[0].eventImage.width || 0}
-                  height={filteredEvents[0].eventImage.height || 0}
-                  controls
-                  muted
-                  autoplay
-                />
-              ) : (
-                <a
-                  href="#"
-                  role="button"
-                  aria-label="Upcoming event"
-                  data-pswp-src={
+  {filteredEvents.length > 0 ? (
+    <>
+      {/* Mobile: Show carousel only if more than one item */}
+      <div class="-mx-6 block md:hidden">
+        {filteredEvents.length === 1 ? (
+          <div class="event-gallery px-6">
+            {filteredEvents[0].eventImage?.mime?.startsWith("video/") ? (
+              <NetworkVideo
+                src={filteredEvents[0].eventImage.url}
+                class="w-full"
+                width={filteredEvents[0].eventImage.width || 0}
+                height={filteredEvents[0].eventImage.height || 0}
+                controls
+                muted
+                autoplay
+              />
+            ) : (
+              <a
+                href="#"
+                role="button"
+                aria-label="Upcoming event"
+                data-pswp-src={
+                  filteredEvents[0].eventImage?.url
+                    ? new URL(
+                        filteredEvents[0].eventImage.url,
+                        import.meta.env.PUBLIC_STRAPI_URL,
+                      ).toString()
+                    : getPlaceholderImage({
+                        text: filteredEvents[0].eventImage?.name,
+                      })
+                }
+                data-pswp-width={filteredEvents[0].eventImage?.width}
+                data-pswp-height={filteredEvents[0].eventImage?.height}
+              >
+                <NetworkImage
+                  src={
                     filteredEvents[0].eventImage?.url
                       ? new URL(
                           filteredEvents[0].eventImage.url,
@@ -85,124 +98,34 @@ const filteredEvents = upcomingEvents.filter((event) => {
                           text: filteredEvents[0].eventImage?.name,
                         })
                   }
-                  data-pswp-width={filteredEvents[0].eventImage?.width}
-                  data-pswp-height={filteredEvents[0].eventImage?.height}
-                >
-                  <NetworkImage
-                    src={
-                      filteredEvents[0].eventImage?.url
-                        ? new URL(
-                            filteredEvents[0].eventImage.url,
-                            import.meta.env.PUBLIC_STRAPI_URL,
-                          ).toString()
-                        : getPlaceholderImage({
-                            text: filteredEvents[0].eventImage?.name,
-                          })
-                    }
-                    class="w-full"
-                    width={filteredEvents[0].eventImage?.width || 0}
-                    height={filteredEvents[0].eventImage?.height || 0}
-                  />
-                </a>
-              )}
-            </div>
-          ) : (
-            <div class="event-gallery">
-              <EmblaCarousel showArrows={true} shouldLoop={false}>
-                {filteredEvents.map((event) => (
-                  <EmblaCarouselItem>
-                    {event.eventImage?.mime?.startsWith("video/") ? (
-                      <NetworkVideo
-                        src={event.eventImage.url}
-                        class="w-full"
-                        width={event.eventImage.width || 0}
-                        height={event.eventImage.height || 0}
-                        controls
-                        muted
-                        autoplay
-                      />
-                    ) : (
-                      <a
-                        href="#"
-                        role="button"
-                        aria-label="Upcoming event"
-                        data-pswp-src={
-                          event.eventImage?.url
-                            ? new URL(
-                                event.eventImage.url,
-                                import.meta.env.PUBLIC_STRAPI_URL,
-                              ).toString()
-                            : getPlaceholderImage({
-                                text: event.eventImage?.name,
-                              })
-                        }
-                        data-pswp-width={event.eventImage?.width}
-                        data-pswp-height={event.eventImage?.height}
-                      >
-                        <NetworkImage
-                          src={
-                            event.eventImage?.url
-                              ? new URL(
-                                  event.eventImage.url,
-                                  import.meta.env.PUBLIC_STRAPI_URL,
-                                ).toString()
-                              : getPlaceholderImage({
-                                  text: event.eventImage?.name,
-                                })
-                          }
-                          class="w-full"
-                          width={event.eventImage?.width || 0}
-                          height={event.eventImage?.height || 0}
-                        />
-                      </a>
-                    )}
-                  </EmblaCarouselItem>
-                ))}
-              </EmblaCarousel>
-            </div>
-          )}
-        </div>
-
-        {/* Desktop: Show four posts, or five on wider screens. */}
-        <div class="event-gallery hidden md:block [&_.embla]:px-0">
-          <EmblaCarousel
-            align="center"
-            carouselType="scroll"
-            shouldLoop={false}
-            centerWhenFits={true}
-            showArrows={filteredEvents.length > 1}
-          >
-            {filteredEvents.map((event) => (
-              <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center xl:flex-[0_0_calc(20%-1rem)]">
-                {event.eventImage?.mime?.startsWith("video/") ? (
-                  <div class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center">
+                  class="w-full"
+                  width={filteredEvents[0].eventImage?.width || 0}
+                  height={filteredEvents[0].eventImage?.height || 0}
+                />
+              </a>
+            )}
+          </div>
+        ) : (
+          <div class="event-gallery">
+            <EmblaCarousel showArrows={true} shouldLoop={false}>
+              {filteredEvents.map((event) => (
+                <EmblaCarouselItem>
+                  {event.eventImage?.mime?.startsWith("video/") ? (
                     <NetworkVideo
                       src={event.eventImage.url}
-                      class="max-h-100 w-full object-contain"
+                      class="w-full"
                       width={event.eventImage.width || 0}
                       height={event.eventImage.height || 0}
                       controls
+                      muted
+                      autoplay
                     />
-                  </div>
-                ) : (
-                  <a
-                    href="#"
-                    role="button"
-                    aria-label="Upcoming event"
-                    data-pswp-src={
-                      event.eventImage?.url
-                        ? new URL(
-                            event.eventImage.url,
-                            import.meta.env.PUBLIC_STRAPI_URL,
-                          ).toString()
-                        : getPlaceholderImage({ text: event.eventImage?.name })
-                    }
-                    data-pswp-width={event.eventImage?.width}
-                    data-pswp-height={event.eventImage?.height}
-                    class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center"
-                  >
-                    <NetworkImage
-                      src={
+                  ) : (
+                    <a
+                      href="#"
+                      role="button"
+                      aria-label="Upcoming event"
+                      data-pswp-src={
                         event.eventImage?.url
                           ? new URL(
                               event.eventImage.url,
@@ -212,38 +135,113 @@ const filteredEvents = upcomingEvents.filter((event) => {
                               text: event.eventImage?.name,
                             })
                       }
-                      class="max-h-100 w-full object-contain"
-                      width={event.eventImage?.width || 0}
-                      height={event.eventImage?.height || 0}
-                    />
-                  </a>
-                )}
-              </div>
-            ))}
-          </EmblaCarousel>
-        </div>
-      </>
-    ) : (
-      <>
-        {/* Show single static fallback image based on language */}
-        <div class="block lg:hidden">
-          <Image
-            src={lang === Locale.KOK ? stayTunedKok : stayTuned}
-            alt="Stay Tuned"
-            class="w-full"
-          />
-        </div>
+                      data-pswp-width={event.eventImage?.width}
+                      data-pswp-height={event.eventImage?.height}
+                    >
+                      <NetworkImage
+                        src={
+                          event.eventImage?.url
+                            ? new URL(
+                                event.eventImage.url,
+                                import.meta.env.PUBLIC_STRAPI_URL,
+                              ).toString()
+                            : getPlaceholderImage({
+                                text: event.eventImage?.name,
+                              })
+                        }
+                        class="w-full"
+                        width={event.eventImage?.width || 0}
+                        height={event.eventImage?.height || 0}
+                      />
+                    </a>
+                  )}
+                </EmblaCarouselItem>
+              ))}
+            </EmblaCarousel>
+          </div>
+        )}
+      </div>
 
-        <div class="hidden lg:flex justify-center">
-          <Image
-            src={lang === Locale.KOK ? stayTunedKok : stayTuned}
-            alt="Stay Tuned"
-            class="h-80 w-auto"
-          />
-        </div>
-      </>
-    )
-  }
+      {/* Desktop: Show four posts, or five on wider screens. */}
+      <div class="event-gallery hidden md:block [&_.embla]:px-0">
+        <EmblaCarousel
+          align="center"
+          carouselType="scroll"
+          shouldLoop={false}
+          centerWhenFits={true}
+          showArrows={filteredEvents.length > 1}
+        >
+          {filteredEvents.map((event) => (
+            <div class="mx-2 flex min-w-0 flex-[0_0_calc(25%-1rem)] items-center justify-center md:flex-[0_0_calc(50%-1rem)] xl:flex-[0_0_calc(25%-1rem)] 2xl:flex-[0_0_calc(20%-1rem)]">
+              {event.eventImage?.mime?.startsWith("video/") ? (
+                <div class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center">
+                  <NetworkVideo
+                    src={event.eventImage.url}
+                    class="max-h-100 w-full object-contain"
+                    width={event.eventImage.width || 0}
+                    height={event.eventImage.height || 0}
+                    controls
+                  />
+                </div>
+              ) : (
+                <a
+                  href="#"
+                  role="button"
+                  aria-label="Upcoming event"
+                  data-pswp-src={
+                    event.eventImage?.url
+                      ? new URL(
+                          event.eventImage.url,
+                          import.meta.env.PUBLIC_STRAPI_URL,
+                        ).toString()
+                      : getPlaceholderImage({ text: event.eventImage?.name })
+                  }
+                  data-pswp-width={event.eventImage?.width}
+                  data-pswp-height={event.eventImage?.height}
+                  class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center"
+                >
+                  <NetworkImage
+                    src={
+                      event.eventImage?.url
+                        ? new URL(
+                            event.eventImage.url,
+                            import.meta.env.PUBLIC_STRAPI_URL,
+                          ).toString()
+                        : getPlaceholderImage({
+                            text: event.eventImage?.name,
+                          })
+                    }
+                    class="max-h-100 w-full object-contain"
+                    width={event.eventImage?.width || 0}
+                    height={event.eventImage?.height || 0}
+                  />
+                </a>
+              )}
+            </div>
+          ))}
+        </EmblaCarousel>
+      </div>
+    </>
+  ) : (
+    <>
+      {/* Show single static fallback image based on language */}
+      <div class="block lg:hidden">
+        <Image
+          src={lang === Locale.KOK ? stayTunedKok : stayTuned}
+          alt="Stay Tuned"
+          class="w-full"
+        />
+      </div>
+
+      <div class="hidden lg:flex justify-center">
+        <Image
+          src={lang === Locale.KOK ? stayTunedKok : stayTuned}
+          alt="Stay Tuned"
+          class="h-80 w-auto"
+        />
+      </div>
+    </>
+  )}
 </section>
 
 <script>

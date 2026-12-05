@@ -5,19 +5,15 @@ import type { ParishFinanceCommittee } from "~/models/parish-finance-committee";
 const { parishFinanceCommittee } = Astro.props;
 ---
 
-<div
-  class="grid-cols-1 mx-auto pt-6 grid w-full gap-x-20 gap-y-5 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
->
-  {
-    parishFinanceCommittee.map((member: ParishFinanceCommittee) => (
-      <ProfileCard
-        class="m-auto"
-        url={member.image?.url}
-        name={member.name}
-        subtitle={member.position}
-        width={member.image?.width || 300}
-        height={member.image?.height || 300}
-      />
-    ))
-  }
+<div class="grid-cols-1 mx-auto pt-6 grid w-full gap-x-20 gap-y-5 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  {parishFinanceCommittee.map((member: ParishFinanceCommittee) => (
+    <ProfileCard
+      class="m-auto"
+      url={member.image?.url}
+      name={member.name}
+      subtitle={member.position}
+      width={member.image?.width || 300}
+      height={member.image?.height || 300}
+    />
+  ))}
 </div>

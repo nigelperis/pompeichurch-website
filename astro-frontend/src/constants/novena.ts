@@ -7,7 +7,7 @@ const novenaPrayerEn = `O Immaculate Virgin and Queen of the Holy Rosary, in the
 <br><br>
 
 <span style="color: red;">L : Most Holy Queen of the Rosary, intercede for us.</span><br>
-<b>R: That we may be made worthy of the promises of Christ.‌.</b><br><br>
+<b>R: That we may be made worthy of the promises of Christ.</b><br><br>
 
 Let us pray : O God, whose Only Begotten Son, by His life, death, and resurrection, has obtained for us the reward of eternal salvation; grant, we pray, that as we meditate upon the Most Holy Mysteries of the Blessed Virgin Mary's Rosary, we may imitate what they contain and obtain what they promise. Through the same Christ our Lord. Amen.`;
 
