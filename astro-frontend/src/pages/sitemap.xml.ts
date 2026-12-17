@@ -4,6 +4,7 @@ import { listAssociations } from "../services/associations/list-associations";
 import { Locale } from "../enums/locale";
 import { sitemapUrl } from "~/helpers/sitemap-url";
 import { lastmod } from "../constants/last-modified-date";
+export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];

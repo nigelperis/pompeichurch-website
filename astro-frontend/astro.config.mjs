@@ -1,5 +1,4 @@
 import partytown from "@astrojs/partytown";
-import node from "@astrojs/node";
 import react from "@astrojs/react";
 import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
@@ -12,8 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
-  output: "server",
-  adapter: node({ mode: "standalone" }),
+  output: "static",
   prefetch: true,
   compressHTML: true,
   site: "https://pompeichurch.in",

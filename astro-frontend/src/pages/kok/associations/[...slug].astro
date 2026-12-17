@@ -6,6 +6,12 @@ import { getAssociation } from "~/services/associations/get-association";
 import { Locale } from "~/enums/locale";
 import type { Association } from "~/models/association";
 import { cn } from "~/helpers/cn";
+import { listAssociations } from "~/services/associations/list-associations";
+
+export async function getStaticPaths() {
+  const associations = await listAssociations({ locale: Locale.KOK });
+  return associations.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
 
 const lang = getLangFromUrl(Astro.url);
 
@@ -19,7 +25,7 @@ const [assocPrimary, assocFallback] = await Promise.all([
 const association: Association | null = assocPrimary || assocFallback;
 
 if (!association) {
-  return Astro.redirect("/404", 302);
+  throw new Error(`Association not found: ${slug}`);
 }
 
 const ogImage = association.groupImage?.url

@@ -1,4 +1,6 @@
 import { Locale } from "~/enums/locale";
+import { ITEMS_PER_PAGE } from "~/constants/index";
+import { listEvents } from "~/services/events/list-events";
 
 /**
  * Calls the `/api/events/find-page` endpoint to determine which paginated
@@ -23,21 +25,18 @@ async function getEventListPageUrl(
     : `${base}/events/`;
 
   try {
-    const apiUrl = associationSlug
-      ? `/api/events/find-page?id=${eventId}&association=${associationSlug}`
-      : `/api/events/find-page?id=${eventId}`;
-
-    const res = await fetch(apiUrl);
-
-    if (!res.ok) return fallback;
-
-    const json = (await res.json()) as { page?: number; slug?: string };
-
-    if (!json.page || json.page < 1) return fallback;
-
-    const hash = json.slug ? `#${json.slug}` : "";
-
-    return `${fallback}?p=${json.page}${hash}`;
+    const { events, pagination } = await listEvents({
+      page: 1,
+      pageSize: 500,
+      filters: associationSlug
+        ? { "association.slug": { $eq: associationSlug } }
+        : undefined,
+    });
+    const eventIndex = events.findIndex((event) => event.id === eventId);
+    if (eventIndex === -1 || pagination.total === 0) return fallback;
+    const page = Math.floor(eventIndex / ITEMS_PER_PAGE) + 1;
+    const slug = events[eventIndex]?.slug;
+    return `${fallback}?p=${page}${slug ? `#${slug}` : ""}`;
   } catch {
     return fallback;
   }

@@ -3,6 +3,7 @@ import type { Obituary } from "~/models/obituary";
 import { Locale } from "~/enums/locale";
 import { sitemapUrl } from "~/helpers/sitemap-url";
 import { listObituaries } from "~/services/obituaries/list-obituaries";
+export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];

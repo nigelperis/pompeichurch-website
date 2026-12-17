@@ -15,6 +15,11 @@ import { ITEMS_PER_PAGE } from "~/constants/index.ts";
 import SelectAssociationRedirect from "~/components/ui/SelectAssociationRedirect";
 import EventSearch from "~/components/EventSearch";
 
+export async function getStaticPaths() {
+  const associations = await listAssociations({ locale: Locale.EN });
+  return associations.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
+
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { slug } = Astro.params as { slug: string };

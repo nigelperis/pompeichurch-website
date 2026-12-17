@@ -12,6 +12,11 @@ import { cn } from "~/helpers/cn";
 import { getWardNameKok } from "~/helpers/get-ward-names-kok";
 import { wards as allWards } from "~/constants/wards";
 import { ITEMS_PER_PAGE } from "~/constants/index.ts";
+import { wards } from "~/constants/wards";
+
+export function getStaticPaths() {
+  return wards.map((item) => ({ params: { ward: item.wardName.toLowerCase().replaceAll(" ", "-") } }));
+}
 
 const url = new URL(Astro.url);
 const lang = getLangFromUrl(Astro.url) as Locale;

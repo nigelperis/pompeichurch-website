@@ -12,6 +12,12 @@ import WhatsAppShare from "~/components/ui/whatsapp-share";
 import { SITE_URL } from "~/constants/index";
 import { Icon } from "astro-icon/components";
 import { getAdjacentAchievements } from "~/services/parishioners-achievements/get-adjacent-achievements";
+import { listParishionersAchievements } from "~/services/parishioners-achievements/list-achievements";
+
+export async function getStaticPaths() {
+  const { parishionersAchievements } = await listParishionersAchievements({ page: 1, pageSize: 1000 });
+  return parishionersAchievements.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -21,7 +27,7 @@ const { slug } = Astro.params;
 const achiever = await getAchiever(slug ?? "");
 
 if (!achiever) {
-  return Astro.redirect("/404", 302);
+  throw new Error(`Achievement not found: ${slug}`);
 }
 
 const { prevAchievement, nextAchievement } =

@@ -5,6 +5,12 @@ import {
   getMagazineDisplayTitle,
 } from "~/helpers/magazine";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
+import { listMagazines } from "~/services/list-magazines";
+
+export async function getStaticPaths() {
+  const { magazines } = await listMagazines({ page: 1, pageSize: 1000 });
+  return magazines.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
+}
 
 const { slug } = Astro.params;
 const lang = getLangFromUrl(Astro.url);

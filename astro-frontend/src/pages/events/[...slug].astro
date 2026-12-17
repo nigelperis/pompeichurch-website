@@ -12,6 +12,12 @@ import { SITE_URL } from "~/constants/index";
 import WhatsAppShare from "~/components/ui/whatsapp-share";
 import { cn } from "~/helpers/cn";
 import { getAdjacentEvents } from "~/services/events/get-adjacent-events";
+import { listEvents } from "~/services/events/list-events";
+
+export async function getStaticPaths() {
+  const { events } = await listEvents({ page: 1, pageSize: 1000 });
+  return events.filter((event) => event.slug).map((event) => ({ params: { slug: event.slug } }));
+}
 
 const { slug } = Astro.params;
 const lang = getLangFromUrl(Astro.url);
@@ -20,7 +26,7 @@ const lang = getLangFromUrl(Astro.url);
 const event = await getEvent(slug ?? "");
 
 if (!event) {
-  return Astro.redirect("/404", 302);
+  throw new Error(`Event not found: ${slug}`);
 }
 
 // Centralized event URL generation

@@ -3,6 +3,7 @@ import type { Event } from "~/models/event";
 import { Locale } from "~/enums/locale";
 import { sitemapUrl } from "~/helpers/sitemap-url";
 import { listEvents } from "~/services/events/list-events";
+export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];
