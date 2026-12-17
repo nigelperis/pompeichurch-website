@@ -81,7 +81,12 @@ const showWebsiteAnniversary =
   isWebsiteAnniversaryWindow();
 ---
 
-<Layout title={pageTitle} image={pageImage} url={url.toString()}>
+<Layout
+  title={pageTitle}
+  image={pageImage}
+  url={url.toString()}
+  preloadHero
+>
   {showChristmasMessage && (
     <SeasonalPopup
       client:load

@@ -53,6 +53,30 @@ const ogImage = event.eventImage?.formats?.medium?.url
     ? new URL(event.eventImage.url, baseURL).toString()
     : eventImage.url;
 
+const eventSchema = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: event.englishTitle,
+  url: ogUrl,
+  image: ogImage,
+  description: event.shortDescriptionEn || event.englishTitle,
+  startDate: event.eventDate,
+  organizer: {
+    "@type": "Organization",
+    "@id": `${SITE_URL}#organization`,
+  },
+  location: {
+    "@type": "Place",
+    name: "Our Lady of Pompei Church",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Gurpur Kaikamba",
+      addressRegion: "Karnataka",
+      addressCountry: "IN",
+    },
+  },
+};
+
 const socialLinks = [
   { platform: "facebook", url: event.facebookLink },
   { platform: "instagram", url: event.instagramLink },
@@ -64,6 +88,7 @@ const socialLinks = [
   description={event.shortDescriptionEn ?? ""}
   image={ogImage}
   url={ogUrl}
+  extraSchemas={eventSchema}
 >
   <main class="mx-auto max-w-5xl overflow-hidden bg-white text-justify">
     <section class="flex flex-col p-6 lg:p-8">
