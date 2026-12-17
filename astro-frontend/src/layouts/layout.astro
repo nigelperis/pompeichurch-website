@@ -15,6 +15,9 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getLangFromUrl } from '~/i18n/utils';
 import { Locale } from '~/enums/locale';
 import { Hreflang } from "~/enums/hreflang";
+import { getImage } from "astro:assets";
+import churchHeroMobile from "~/assets/landing-page/church-hero.webp";
+import churchHeroDesktop from "~/assets/landing-page/church-improved.png";
 
 const lang = getLangFromUrl(Astro.url);
 const currentPath = Astro.url.pathname;
@@ -33,9 +36,17 @@ export interface Props {
   description?: string;
   image?: string;
   url?: string;
+  preloadHero?: boolean;
 }
 
-const { title, description, image, url } = Astro.props;
+const { title, description, image, url, preloadHero = false } = Astro.props;
+
+const mobileHeroPreload = preloadHero
+  ? await getImage({ src: churchHeroMobile, width: 1200, format: "webp" })
+  : null;
+const desktopHeroPreload = preloadHero
+  ? await getImage({ src: churchHeroDesktop, width: 1200, height: 932, format: "webp" })
+  : null;
 
 const defaultDescriptions = {
   [Locale.KOK]: "ಕೊಡ್ಯಾಳ್ ಥಾವ್ನ್ ಮೂಡಬಿದ್ರಿ ವೆಚ್ಯಾ ವಾಟೆರ್, ಲಗ್ಬಗ್ ೨೦ ಕಿ.ಮೀ ಪರಿಧಿ ಭಿತರ್ ಅಸ್ತಿತ್ವಾರ್ ಆಸ್ಚಿ ಪೊಂಪಯ್ ಮಾಯೆಕ್ ಸಮರ್ಪಿಲ್ಲಿ ಗುರ್ಪುರ್ ವ ಕೌಡೂರ್ ಫಿರ್ಗಜ್ ಆಪ್ಲ್ಯಾ ಗೂಂಡ್ ಐತಿಹಾಸಿಕ್ ಆನಿ ಆಧ್ಯಾತ್ಮಿಕ್ ಸಂಗ್ತಿನಿ ಭರೊನ್ ಜಿವಾಳ್ ಜಾವ್ನ್ ಆಸಾ",
@@ -53,6 +64,9 @@ const pageUrl = url || "https://pompeichurch.in/";
 <head>
 <GoogleAnalytics measurementId={'G-4HPXW69JQV'} />
 <meta charset="UTF-8" />
+{import.meta.env.PUBLIC_ENVIRONMENT !== "production" && (
+  <meta name="robots" content="noindex,nofollow" />
+)}
 <meta
   name="description"
   content={pageDescription}
@@ -92,6 +106,25 @@ const pageUrl = url || "https://pompeichurch.in/";
 <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
+
+{preloadHero && mobileHeroPreload && (
+  <link
+    rel="preload"
+    as="image"
+    href={mobileHeroPreload.src}
+    media="(max-width: 767px)"
+    fetchpriority="high"
+  />
+)}
+{preloadHero && desktopHeroPreload && (
+  <link
+    rel="preload"
+    as="image"
+    href={desktopHeroPreload.src}
+    media="(min-width: 768px)"
+    fetchpriority="high"
+  />
+)}
 
 <meta name="generator" content={Astro.generator} />
 <title>{title}</title>
