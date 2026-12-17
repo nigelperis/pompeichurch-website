@@ -37,9 +37,17 @@ export interface Props {
   image?: string;
   url?: string;
   preloadHero?: boolean;
+  extraSchemas?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, image, url, preloadHero = false } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  url,
+  preloadHero = false,
+  extraSchemas,
+} = Astro.props;
 
 const mobileHeroPreload = preloadHero
   ? await getImage({ src: churchHeroMobile, width: 1200, format: "webp" })
@@ -71,7 +79,6 @@ const pageUrl = url || "https://pompeichurch.in/";
   name="description"
   content={pageDescription}
 />
-<meta name="viewport" content="width=device-width" />
 <meta
   name="viewport"
   content="width=device-width, initial-scale=1.0"
@@ -128,6 +135,13 @@ const pageUrl = url || "https://pompeichurch.in/";
 
 <meta name="generator" content={Astro.generator} />
 <title>{title}</title>
+{extraSchemas && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(extraSchemas)}
+  />
+)}
 {
   import.meta.env.MODE === 'production' &&
   import.meta.env.PUBLIC_ENVIRONMENT === 'production' && (
