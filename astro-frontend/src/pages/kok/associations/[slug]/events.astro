@@ -59,7 +59,13 @@ const emptyStateMessage =
 
 <Layout title={pageTitle}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
-    <section id="events" class="flex flex-col p-6 lg:p-8">
+    <section
+      id="events"
+      class="flex flex-col p-6 lg:p-8"
+      data-static-events-pagination
+      data-locale="kok"
+      data-association-slug={slug}
+    >
       <PushNotification />
 
       <div class="flex flex-col gap-4 pb-6 lg:pb-8">
@@ -113,3 +119,7 @@ const emptyStateMessage =
     </section>
   </main>
 </Layout>
+
+<script>
+  import "~/scripts/static-events-pagination";
+</script>
