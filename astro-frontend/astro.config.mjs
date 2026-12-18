@@ -51,16 +51,9 @@ export default defineConfig({
       noExternal: ["aos"],
     },
     build: {
-      minify: "terser",
+      minify: false,
       rollupOptions: {},
       cssCodeSplit: true,
-      terserOptions: {
-        compress: {
-          drop_console: false,
-          drop_debugger: true,
-          ie8: false,
-        },
-      },
     },
   },
 });
