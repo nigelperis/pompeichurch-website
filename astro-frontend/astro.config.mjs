@@ -1,4 +1,5 @@
 import partytown from "@astrojs/partytown";
+import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
@@ -11,7 +12,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
-  output: "static",
+  output: "server",
+  adapter: cloudflare({
+    imageService: {
+      build: "compile",
+      runtime: "passthrough",
+    },
+    prerenderEnvironment: "node",
+  }),
   prefetch: true,
   compressHTML: true,
   site: "https://pompeichurch.in",
