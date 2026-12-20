@@ -42,6 +42,21 @@ const pageTitle = selectedObituary
     ? `${selectedObituary.englishName}`
     : `${selectedObituary.konkaniName}`
   : "Obituary";
+
+const obituarySchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: selectedObituary.konkaniName || selectedObituary.englishName,
+  image: obituaryImage,
+  url: obituaryUrl,
+  ...(selectedObituary.dateOfDeath
+    ? { deathDate: selectedObituary.dateOfDeath }
+    : {}),
+  affiliation: {
+    "@type": "Organization",
+    "@id": "https://pompeichurch.in/#organization",
+  },
+};
 ---
 
 <Layout
@@ -53,6 +68,7 @@ const pageTitle = selectedObituary
   }
   image={absoluteImage}
   url={obituaryUrl}
+  extraSchemas={obituarySchema}
 >
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section class="flex flex-col gap-6 p-6 lg:p-8">

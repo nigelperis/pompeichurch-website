@@ -14,7 +14,13 @@ import HoverableLink from "~/components/ui/hoverable-link.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const optimizedGrottoImage = await getImage({ src: maryGrotto });
+const optimizedGrottoImage = await getImage({
+  src: maryGrotto,
+  width: 1280,
+  height: 854,
+  format: "webp",
+  quality: 78,
+});
 const historyUrl =
   lang === Locale.EN ? "/parish-history" : "/kok/parish-history";
 ---

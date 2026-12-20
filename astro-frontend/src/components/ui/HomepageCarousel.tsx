@@ -9,6 +9,8 @@ interface CarouselSlide {
   id: number;
   title: string;
   image: string;
+  fullImage: string;
+  srcSet: string;
   alt?: string;
   width?: number;
   height?: number;
@@ -35,6 +37,8 @@ function CarouselSlideImage({
   return (
     <img
       src={slide.image}
+      srcSet={slide.srcSet || undefined}
+      sizes="(min-width: 1536px) 66.67vw, (min-width: 768px) 50vw, 80vw"
       alt={slide.alt || slide.title}
       className="h-full w-full object-cover"
       width={slide.width || 1200}
@@ -137,28 +141,20 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                 }}
               >
                 <a
-                  href={slide.image}
+                  href={slide.fullImage}
                   role="button"
                   aria-label={`View full-size image: ${
                     slide.alt || slide.title
                   }`}
-                  data-pswp-src={slide.image}
+                  data-pswp-src={slide.fullImage}
                   data-pswp-width={slide.width || 1200}
                   data-pswp-height={slide.height || 800}
                   className="relative block w-full h-full cursor-zoom-in"
                 >
                   <CarouselSlideImage
                     slide={slide}
-                    loading={
-                      index <= 1 || index === slides.length - 1
-                        ? "eager"
-                        : "lazy"
-                    }
-                    fetchPriority={
-                      index <= 1 || index === slides.length - 1
-                        ? "high"
-                        : "auto"
-                    }
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                   />
                 </a>
               </div>

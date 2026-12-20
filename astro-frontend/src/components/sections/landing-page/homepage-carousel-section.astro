@@ -9,7 +9,21 @@ const slides =
     item.carouselImage?.map((img, index) => ({
       id: item.id * 1000 + index,
       title: img.alternativeText || img.name || `Slide ${index + 1}`,
-      image: new URL(img.url, import.meta.env.PUBLIC_STRAPI_URL).toString(),
+      image: new URL(
+        img.formats?.medium?.url ?? img.url,
+        import.meta.env.PUBLIC_STRAPI_URL,
+      ).toString(),
+      fullImage: new URL(
+        img.url,
+        import.meta.env.PUBLIC_STRAPI_URL,
+      ).toString(),
+      srcSet: Object.values(img.formats ?? {})
+        .sort((a, b) => a.width - b.width)
+        .map(
+          (format) =>
+            `${new URL(format.url, import.meta.env.PUBLIC_STRAPI_URL).toString()} ${format.width}w`,
+        )
+        .join(", "),
       alt: img.alternativeText || img.name,
       link: item.link,
       width: img.width || 1920,
@@ -20,6 +34,6 @@ const slides =
 
 <section class="py-8 md:py-8">
   <div class="mx-auto w-full">
-    <HomepageCarousel slides={slides} className="w-full" client:load />
+    <HomepageCarousel slides={slides} className="w-full" client:visible />
   </div>
 </section>

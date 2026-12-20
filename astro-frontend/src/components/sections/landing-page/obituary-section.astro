@@ -53,6 +53,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
             <ObituaryCardMin
               client:load
               id={o.id}
+              locale={lang === "kok" ? Locale.KOK : Locale.EN}
               name={lang === "kok" ? o.konkaniName : o.englishName}
               imageUrl={o.imageUrl}
               dateOfDeath={o.dateOfDeath}
