@@ -126,7 +126,18 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
           {slides.map((slide, index) => (
             <div
               key={slide.id}
-              className="flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0"
+              className={cn(
+                "flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0",
+                !emblaApi &&
+                  slides.length > 2 &&
+                  index === slides.length - 1 &&
+                  "[transform:translateX(var(--initial-loop-offset))]",
+              )}
+              style={
+                {
+                  "--initial-loop-offset": `-${slides.length * 100}%`,
+                } as React.CSSProperties
+              }
             >
               <div
                 className={cn(
