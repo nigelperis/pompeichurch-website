@@ -121,7 +121,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       )}
     >
       {/* Carousel Container */}
-      <div className="overflow-hidden" ref={emblaRef}>
+      <div className="overflow-hidden pb-3" ref={emblaRef}>
         <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(25%)] 2xl:transform-[translateX(16.666667%)]">
           {slides.map((slide, index) => (
             <div
@@ -153,7 +153,11 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                 >
                   <CarouselSlideImage
                     slide={slide}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    loading={
+                      index <= 1 || index === slides.length - 1
+                        ? "eager"
+                        : "lazy"
+                    }
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
                 </a>
