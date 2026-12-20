@@ -179,7 +179,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       </div>
 
       {/* Dots Indicator */}
-      <div className="flex justify-center mt-6 md:mt-8 space-x-2">
+      <div className="flex justify-center mt-4 md:mt-8 space-x-2">
         {slides.map((_, index) => (
           <button
             key={index}

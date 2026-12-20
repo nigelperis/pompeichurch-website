@@ -90,3 +90,10 @@
     transition: none;
   }
 }
+
+@media (max-width: 767px) {
+  .snow-toggle {
+    bottom: 58px !important;
+    transform: translateY(50%);
+  }
+}
