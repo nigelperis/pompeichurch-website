@@ -39,7 +39,7 @@ export function LanguageSwitcher({ currentLocale, pathname, search }: Props) {
                 ? "bg-white text-black shadow-md"
                 : "text-black hover:text-black/90",
               language.code === Locale.KOK
-                ? "font-noto-sans-kannada pb-0.5"
+                ? "font-noto-sans-kannada pt-2.75 pb-1.25"
                 : "font-roboto",
             )}
             aria-label={language.label}
