@@ -1,4 +1,5 @@
 ---
+import { homepageSchema } from "~/helpers/homepage-schema";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
@@ -84,7 +85,8 @@ const showWebsiteAnniversary =
 <Layout
   title={pageTitle}
   image={pageImage}
-  url={url.toString()}
+  url={section === "upcoming-events" ? new URL("?section=upcoming-events", new URL(Astro.url.pathname, Astro.site)).href : undefined}
+  extraSchemas={homepageSchema(Astro.site!, t("landing.church-name"))}
   preloadHero
 >
   {showChristmasMessage && (

@@ -21,7 +21,7 @@ const { slug } = Astro.params;
 const achiever = await getAchiever(slug ?? "");
 
 if (!achiever) {
-  return Astro.redirect("/404", 302);
+  return Astro.rewrite("/404/");
 }
 
 const { prevAchievement, nextAchievement } =
@@ -54,6 +54,7 @@ const ogImage =
 ---
 
 <Layout
+  article={achiever}
   title={achiever.englishName}
   description={achiever.enAchievement}
   image={ogImage}
@@ -74,6 +75,7 @@ const ogImage =
 
       <div class="md:h-125 mt-6">
         <NetworkImage
+          alt={achiever.englishName ?? ""}
           src={achieverImage?.url}
           width={achieverImage?.width}
           height={achieverImage?.height}

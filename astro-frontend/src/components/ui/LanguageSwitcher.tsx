@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { localizedPath } from "~/helpers/page-urls";
 import { Locale } from "~/enums/locale";
 import { cn } from "~/helpers/cn";
 
@@ -17,31 +17,22 @@ const LANGUAGES: Language[] = [
 
 interface Props {
   currentLocale: Locale;
+  pathname: string;
+  search: string;
 }
 
-export function LanguageSwitcher({ currentLocale: initialLocale }: Props) {
-  const [currentLocale, setCurrentLocale] = useState<Locale>(initialLocale);
-
-  const handleLanguageChange = (newLocale: Locale) => {
-    setCurrentLocale(newLocale);
-    const { pathname, search, hash } = window.location;
-    const pathWithLocaleStripped = pathname.replace(/^\/kok\//, "/");
-    const newPath =
-      newLocale === "kok"
-        ? `/kok${pathWithLocaleStripped}`
-        : `${pathWithLocaleStripped}`;
-
-    window.location.href = `${newPath}${search}${hash}`;
-  };
-
+export function LanguageSwitcher({ currentLocale, pathname, search }: Props) {
   return (
     <div className="inline-flex rounded-full bg-yellow-400 p-0.5 shadow-sm">
       <div className="flex gap-0 rounded-full text-sm font-semibold">
         {LANGUAGES.map((language) => (
-          <button
+          <a
             key={language.code}
-            type="button"
-            onClick={() => handleLanguageChange(language.code)}
+            href={localizedPath(pathname, language.code) + search}
+            hrefLang={language.code}
+            onClick={(event) => {
+              event.currentTarget.hash = window.location.hash;
+            }}
             className={cn(
               "px-3 py-2 rounded-full transition-all duration-300 cursor-pointer font-medium",
               currentLocale === language.code
@@ -52,10 +43,10 @@ export function LanguageSwitcher({ currentLocale: initialLocale }: Props) {
                 : "font-roboto",
             )}
             aria-label={language.label}
-            aria-pressed={currentLocale === language.code}
+            aria-current={currentLocale === language.code ? "page" : undefined}
           >
             {language.name}
-          </button>
+          </a>
         ))}
       </div>
     </div>

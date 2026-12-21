@@ -44,14 +44,14 @@ const filteredEvents = upcomingEvents.filter((event) => {
   id="upcoming-events"
   class="mx-6 mb-6 mt-3 flex flex-col lg:mx-12 xl:mx-28"
 >
-  <h1
+  <h2
     class={cn(
       "font-black mb-4 inline-block border-l-4 border-natgeo-yellow pl-3 text-2xl lg:text-4xl",
       { "font-extrabold pt-2": lang === Locale.KOK },
     )}
   >
     {t("landing.upcoming-events")}
-  </h1>
+  </h2>
 
   {filteredEvents.length > 0 ? (
     <>
@@ -88,6 +88,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                 data-pswp-height={filteredEvents[0].eventImage?.height}
               >
                 <NetworkImage
+                  alt={filteredEvents[0].eventImage?.alternativeText || t("landing.upcoming-events")}
                   src={
                     filteredEvents[0].eventImage?.url
                       ? new URL(
@@ -139,6 +140,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                       data-pswp-height={event.eventImage?.height}
                     >
                       <NetworkImage
+                        alt={event.eventImage?.alternativeText || t("landing.upcoming-events")}
                         src={
                           event.eventImage?.url
                             ? new URL(
@@ -201,6 +203,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                   class="transition-transform duration-300 ease-in-out hover:transform-[scale(1.02)] max-h-100 flex items-center justify-center"
                 >
                   <NetworkImage
+                    alt={event.eventImage?.alternativeText || t("landing.upcoming-events")}
                     src={
                       event.eventImage?.url
                         ? new URL(
@@ -228,7 +231,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
       <div class="block lg:hidden">
         <Image
           src={lang === Locale.KOK ? stayTunedKok : stayTuned}
-          alt="Stay Tuned"
+          alt=""
           class="w-full"
         />
       </div>
@@ -236,7 +239,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
       <div class="hidden lg:flex justify-center">
         <Image
           src={lang === Locale.KOK ? stayTunedKok : stayTuned}
-          alt="Stay Tuned"
+          alt=""
           class="h-80 w-auto"
         />
       </div>

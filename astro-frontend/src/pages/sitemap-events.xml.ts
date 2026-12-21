@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import type { Event } from "~/models/event";
 import { Locale } from "~/enums/locale";
-import { sitemapUrl } from "~/helpers/sitemap-url";
+import { sitemapEntry } from "~/helpers/sitemap-url";
 import { listEvents } from "~/services/events/list-events";
 
 export const GET: APIRoute = async () => {
@@ -18,27 +18,13 @@ export const GET: APIRoute = async () => {
     totalPages = events.pagination.pageCount;
   } while (currentPage <= totalPages);
 
-  allEvents.forEach((event: Event) => {
+  for (const { slug, updatedAt } of allEvents) {
+    const path = `/events/${slug}`;
     entry.push(
-      `<url>
-            <loc>${sitemapUrl(`/events/${event.slug}`)}</loc>
-            <lastmod>${event.updatedAt}</lastmod>
-            <changefreq>weekly</changefreq>
-            <priority>0.8</priority>
-        </url>
-        `,
+      sitemapEntry(path, updatedAt),
+      sitemapEntry(`/${Locale.KOK}${path}`, updatedAt),
     );
-
-    entry.push(
-      `<url>
-            <loc>${sitemapUrl(`/${Locale.KOK}/events/${event.slug}`)}</loc>
-            <lastmod>${event.updatedAt}</lastmod>
-            <changefreq>weekly</changefreq>
-            <priority>0.8</priority>
-        </url>
-        `,
-    );
-  });
+  }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

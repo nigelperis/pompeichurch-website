@@ -11,8 +11,9 @@ import ScrollTop from '~/components/scroll-top.astro';
 import GoogleAnalytics from '~/components/google-analytics.astro';
 import "~/styles/global.css";
 import { cn } from "~/helpers/cn";
-import { getRelativeLocaleUrl } from "astro:i18n";
-import { getLangFromUrl } from '~/i18n/utils';
+import { pageSchema } from "~/helpers/page-schema";
+import { pageUrls } from "~/helpers/page-urls";
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { Locale } from '~/enums/locale';
 import { Hreflang } from "~/enums/hreflang";
 import { getImage } from "astro:assets";
@@ -26,12 +27,12 @@ const pathWithoutLocale = currentPath.startsWith(localePrefix)
   ? currentPath.slice(localePrefix.length)
   : currentPath;
 
-const hreflangEn = new URL(getRelativeLocaleUrl(Locale.EN, pathWithoutLocale), Astro.site).toString();
-const hreflangKok = new URL(getRelativeLocaleUrl(Locale.KOK, pathWithoutLocale), Astro.site).toString();
-const hreflangDefault = hreflangEn;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const { canonical: canonicalUrl, en: hreflangEn, kok: hreflangKok } =
+  pageUrls(Astro.site!, Astro.url, Astro.props.pagination);
 
 export interface Props {
+  article?: { publishedAt?: string; updatedAt?: string };
+  pagination?: Parameters<typeof pageUrls>[2];
   title: string;
   description?: string;
   image?: string;
@@ -45,6 +46,7 @@ const {
   description,
   image,
   url,
+  article,
   preloadHero = false,
   extraSchemas,
 } = Astro.props;
@@ -56,15 +58,26 @@ const desktopHeroPreload = preloadHero
   ? await getImage({ src: churchHeroDesktop, width: 1200, height: 932, format: "webp" })
   : null;
 
-const defaultDescriptions = {
-  [Locale.KOK]: "ಕೊಡ್ಯಾಳ್ ಥಾವ್ನ್ ಮೂಡಬಿದ್ರಿ ವೆಚ್ಯಾ ವಾಟೆರ್, ಲಗ್ಬಗ್ ೨೦ ಕಿ.ಮೀ ಪರಿಧಿ ಭಿತರ್ ಅಸ್ತಿತ್ವಾರ್ ಆಸ್ಚಿ ಪೊಂಪಯ್ ಮಾಯೆಕ್ ಸಮರ್ಪಿಲ್ಲಿ ಗುರ್ಪುರ್ ವ ಕೌಡೂರ್ ಫಿರ್ಗಜ್ ಆಪ್ಲ್ಯಾ ಗೂಂಡ್ ಐತಿಹಾಸಿಕ್ ಆನಿ ಆಧ್ಯಾತ್ಮಿಕ್ ಸಂಗ್ತಿನಿ ಭರೊನ್ ಜಿವಾಳ್ ಜಾವ್ನ್ ಆಸಾ",
-  [Locale.EN]: "Gurpur Parish, also known as Kowdur, is 19 km from Mangalore on the Moodbidri road, with deep historical and spiritual roots."
+const t = useTranslations(lang);
+const church = t("landing.church-name");
+const town = t("landing.town-name").trim();
+const path = pathWithoutLocale.replace(/\/$/, "") || "/";
+const isHome = path === "/";
+const subject = title.trim() || church;
+const pageTitle = isHome || subject.includes(church) || subject.includes(town) || path.split("/").length > 2 ? subject : `${subject} | ${church}, ${town}`;
+const descriptions: Record<string, string> = {
+  "/": t("seo.home.description"),
+  "/centenary-hall": t("seo.centenary-hall.description"),
+  "/pompei-sabha-bhavan": t("seo.pompei-sabha-bhavan.description"),
+  "/gallery": t("seo.gallery.description"),
 };
-
-
-const pageDescription = description || defaultDescriptions[lang] || defaultDescriptions[Locale.EN];
-const pageImage = image || "https://pompeichurch.in/church-hero.jpg";
-const pageUrl = url || "https://pompeichurch.in/";
+const pageDescription = description?.trim() || descriptions[path] || `${subject} – ${church}, ${town}`;
+const pageImage = new URL(image || "/church-hero.jpg", Astro.site).href;
+const pageUrl = url || canonicalUrl;
+const schema = extraSchemas ?? pageSchema({
+  path, url: canonicalUrl, site: Astro.site!, lang, title: subject,
+  description: pageDescription, image: pageImage, article,
+});
 ---
 
 <!doctype html>
@@ -84,25 +97,24 @@ const pageUrl = url || "https://pompeichurch.in/";
   content="width=device-width, initial-scale=1.0"
 />
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? "article" : "website"} />
 <meta property="og:url" content={pageUrl} />
-<meta property="og:title" content={title || "Our Lady of Pompei Church | Gurpur Kaikamba"} />
+<meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={pageDescription} />
 <meta property="og:image" content={pageImage} />
-<meta property="og:image:alt" content={title || "Image of Our Lady of Pompei Church, Gurpur Kaikamba"} />
+<meta property="og:image:alt" content={image ? subject : church} />
 
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={pageUrl} />
-<meta property="twitter:title" content={title || "Our Lady of Pompei Church | Gurpur Kaikamba"} />
+<meta property="twitter:title" content={pageTitle} />
 <meta property="twitter:description" content={pageDescription} />
 <meta property="twitter:image" content={pageImage} />
-<meta property="twitter:image:alt" content={title || "Image of Our Lady of Pompei Church, Gurpur Kaikamba"} />
+<meta property="twitter:image:alt" content={image ? subject : church} />
 
 <meta name="apple-mobile-web-app-title" content="PompeiChurch" />
 <meta name="msvalidate.01" content="BEA18465C48B90A839493EB6EE14A0BD" />
-<meta name="keywords" content="Gurpur Church, Pompei Church, Kaikamba Church" />
 
-<link rel="alternate" hreflang={Hreflang.X_DEFAULT} href={hreflangDefault} />
+<link rel="alternate" hreflang={Hreflang.X_DEFAULT} href={hreflangEn} />
 <link rel="alternate" hreflang={Hreflang.EN} href={hreflangEn} />
 <link rel="alternate" hreflang={Hreflang.KOK} href={hreflangKok} />
 <link rel="canonical" href={canonicalUrl} />
@@ -134,12 +146,12 @@ const pageUrl = url || "https://pompeichurch.in/";
 )}
 
 <meta name="generator" content={Astro.generator} />
-<title>{title}</title>
-{extraSchemas && (
+<title>{pageTitle}</title>
+{schema && (
   <script
     is:inline
     type="application/ld+json"
-    set:html={JSON.stringify(extraSchemas)}
+    set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
   />
 )}
 {
@@ -166,7 +178,7 @@ const pageUrl = url || "https://pompeichurch.in/";
   "font-noto-sans-kannada": lang === Locale.KOK,
 })}>
   <Navbar />
-  <Breadcrumbs/>
+  <Breadcrumbs canonicalUrl={canonicalUrl} pageTitle={pageTitle} pageImage={pageImage} />
   <slot />
   <Footer />
   <ScrollTop />

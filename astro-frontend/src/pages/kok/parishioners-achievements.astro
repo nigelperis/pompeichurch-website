@@ -1,4 +1,5 @@
 ---
+import { pageNumber } from "~/helpers/page-urls";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
@@ -15,7 +16,8 @@ import PushNotification from "~/components/push-notification.astro";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const currentPage = Number(Astro.url.searchParams.get("p")) || 1;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 
 const { parishionersAchievements, pagination } =
   await listParishionersAchievements({
@@ -30,9 +32,10 @@ const ogImage = rawImageUrl
   : blankImage.src;
 
 const totalPages = pagination.pageCount;
+if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
 ---
 
-<Layout
+<Layout pagination={{ currentPage, totalPages }}
   title={
     totalPages > 1
       ? `ಪಾನ್ ${currentPage} | ${t("nav.parishioners-achievements")}`
