@@ -7,6 +7,8 @@ export const defaultLang: keyof typeof languages = "en";
 
 export const ui = {
   en: {
+    "christmas.pause": "Stop snow",
+    "christmas.resume": "Start snow",
     "nav.home": "Home",
     "nav.about-us": "About Us",
     "nav.associations": "Associations",
@@ -272,6 +274,8 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "hall.pompei-sabha-bhavan-exterior": "Pompei Sabha Bhavan Exterior",
   },
   kok: {
+    "christmas.pause": "ಹಿಂವ್ ಬಂದ್",
+    "christmas.resume": "ಹಿಂವ್ ಸುರು",
     "nav.home": "ಹೋಮ್",
     "nav.about-us": "ಆಮ್ಚಿ ಫಿರ್ಗಜ್",
     "nav.institutions": "ಸಂಸ್ಥೆ",

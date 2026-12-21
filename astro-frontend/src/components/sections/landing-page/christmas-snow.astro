@@ -1,0 +1,124 @@
+---
+import { getLangFromUrl, useTranslations } from "~/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<div class="snow" aria-hidden="true">
+  {Array.from({ length: 56 }, (_, i) => (
+    <i
+      style={`left:${(i * 61.8) % 100}%;width:${1.6 + (i % 4) * 0.7}px;animation-duration:${14 + ((i * 7) % 17)}s;animation-delay:-${(i * 13.7) % 31}s;opacity:${0.35 + (i % 6) * 0.1}`}
+    />
+  ))}
+</div>
+
+<button
+  type="button"
+  class="snow-toggle"
+  aria-label={t("christmas.pause")}
+  title={t("christmas.pause")}
+  data-pause={t("christmas.pause")}
+  data-resume={t("christmas.resume")}
+  hidden
+>
+  <svg
+    width="56"
+    height="56"
+    viewBox="0 0 64 64"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  >
+    <circle
+      cx="32"
+      cy="32"
+      r="28"
+      fill="#ffdd00"
+      stroke="#ffae00"
+      stroke-width="4"
+    />
+    <svg x="16" y="16" width="32" height="32" viewBox="0 0 24 24">
+      {[0, 60, 120, 180, 240, 300].map((angle) => (
+        <path transform={`rotate(${angle} 12 12)`} d="M12 12V2 M9 4l3 3 3-3" />
+      ))}
+      <path class="slash" d="M3 3l18 18" stroke-width="2.5" />
+    </svg>
+  </svg>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>(".snow-toggle");
+  if (button) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const paused = button.classList.toggle("paused");
+      const label = paused ? button.dataset.resume : button.dataset.pause;
+      button.title = label!;
+      button.setAttribute("aria-label", label!);
+    });
+  }
+</script>
+
+<style>
+  .snow {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    overflow: hidden;
+    container-type: size;
+  }
+  .snow i {
+    position: absolute;
+    top: -5px;
+    background: white;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    box-shadow: 0 1px 3px #517da25c;
+    animation: drift linear infinite;
+  }
+  .snow-toggle {
+    position: fixed;
+    bottom: 30px;
+    left: 1.2rem;
+    z-index: 40;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: transparent;
+    color: #101828;
+    border: none;
+    cursor: pointer;
+  }
+  .snow-toggle.paused circle {
+    fill: white;
+  }
+  .snow-toggle:not(.paused) .slash,
+  .snow:has(+ .paused) {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .snow i:nth-child(n + 23) {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snow-toggle,
+    .snow {
+      display: none;
+    }
+  }
+  @keyframes drift {
+    0% {
+      transform: translate(0, 0);
+    }
+    45% {
+      transform: translate(2.5vw, 45cqh);
+    }
+    100% {
+      transform: translate(-1vw, calc(100cqh + 10px));
+    }
+  }
+</style>
