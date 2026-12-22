@@ -1,5 +1,4 @@
 ---
-import { isChristmasSeason } from "~/helpers/is-christmas";
 import { Icon } from "astro-icon/components";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 
@@ -9,18 +8,6 @@ const currentYear = new Date().getFullYear();
 ---
 
 <footer class="text-white border-natgeo-yellow-400 border-t-2 bg-gray-900 p-5 pb-8 text-sm xl:px-28">
-  {isChristmasSeason() && (
-    <img
-      class="nativity"
-      src="/nativity.webp"
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      decoding="async"
-      width="1680"
-      height="560"
-    />
-  )}
   <div class="flex flex-col-reverse items-center justify-between">
     <div class="mt-6 text-center">
       <p class="text-sm text-gray-100">
@@ -100,18 +87,3 @@ const currentYear = new Date().getFullYear();
     </div>
   </div>
 </footer>
-
-<style>
-  @media (max-width: 639px) {
-    footer:has(.nativity) { padding-bottom: 6rem; }
-  }
-  .nativity {
-    margin: 0 auto -1.25rem;
-    width: min(100%, 54rem);
-    height: clamp(10rem, 28vw, 18rem);
-    object-fit: cover;
-    mask-image: linear-gradient(to right, transparent, black 10% 90%, transparent),
-      linear-gradient(transparent, black 5% 86%, transparent);
-    mask-composite: intersect;
-  }
-</style>

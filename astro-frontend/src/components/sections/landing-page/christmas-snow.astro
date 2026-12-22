@@ -7,7 +7,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 <div class="snow" aria-hidden="true">
   {Array.from({ length: 56 }, (_, i) => (
     <i
-      style={`left:${(i * 61.8) % 100}%;width:${1.6 + (i % 4) * 0.7}px;animation-duration:${14 + ((i * 7) % 17)}s;animation-delay:-${(i * 13.7) % 31}s;opacity:${0.35 + (i % 6) * 0.1}`}
+      style={`left:${(i * 61.8) % 100}%;width:${2.4 + (i % 4) * 0.8}px;animation-duration:${14 + ((i * 7) % 17)}s;animation-delay:-${(i * 13.7) % 31}s;opacity:${0.55 + (i % 6) * 0.08}`}
     />
   ))}
 </div>
@@ -73,10 +73,10 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   .snow i {
     position: absolute;
     top: -5px;
-    background: white;
+    background: radial-gradient(circle, #fff 22%, #d7edff 53%, #89afce 75%);
     border-radius: 50%;
     aspect-ratio: 1;
-    box-shadow: 0 1px 3px #517da25c;
+    box-shadow: 0 0 2px 0.5px #527fa980;
     animation: drift linear infinite;
   }
   .snow-toggle {
@@ -98,6 +98,12 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   .snow-toggle:not(.paused) .slash,
   .snow:has(+ .paused) {
     display: none;
+  }
+  /* Keep the floating controls clear of the mobile footer credits. */
+  @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+    :global(body:has(.snow-toggle) footer) {
+      padding-bottom: 6rem;
+    }
   }
   @media (max-width: 767px) {
     .snow i:nth-child(n + 23) {
