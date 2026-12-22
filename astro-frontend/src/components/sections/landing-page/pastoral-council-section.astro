@@ -64,8 +64,8 @@ const financeCommitteeMember =
             src={member?.image?.url}
             name={member.name}
             position={member.position}
-            width={member.image.width}
-            height={member.image.height}
+            width={member.image?.width || 300}
+            height={member.image?.height || 300}
           />
         ))}
 

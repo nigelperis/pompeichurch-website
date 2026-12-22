@@ -56,12 +56,13 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
   className,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const slideCount = slides.length;
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
-      loop: true,
+      loop: slideCount > 1,
       align: "center",
-      containScroll: "trimSnaps",
+      containScroll: slideCount === 2 ? false : "trimSnaps",
     },
     [WheelGesturesPlugin()],
   );
@@ -121,12 +122,30 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       )}
     >
       {/* Carousel Container */}
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(25%)] 2xl:transform-[translateX(16.666667%)]">
+      <div className="overflow-hidden pb-3" ref={emblaRef}>
+        <div
+          className={cn(
+            "flex w-full",
+            slideCount === 1
+              ? "justify-center"
+              : "transform-[translateX(10%)] md:transform-[translateX(25%)] 2xl:transform-[translateX(16.666667%)]",
+          )}
+        >
           {slides.map((slide, index) => (
             <div
               key={slide.id}
-              className="flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0"
+              className={cn(
+                "flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0",
+                !emblaApi &&
+                  slideCount >= 2 &&
+                  index === slideCount - 1 &&
+                  "transform-[translateX(var(--initial-loop-offset))]",
+              )}
+              style={
+                {
+                  "--initial-loop-offset": `-${slideCount * 100}%`,
+                } as React.CSSProperties
+              }
             >
               <div
                 className={cn(
@@ -153,7 +172,11 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                 >
                   <CarouselSlideImage
                     slide={slide}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    loading={
+                      index <= 1 || index === slides.length - 1
+                        ? "eager"
+                        : "lazy"
+                    }
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
                 </a>
@@ -164,7 +187,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       </div>
 
       {/* Dots Indicator */}
-      <div className="flex justify-center mt-6 md:mt-8 space-x-2">
+      <div className="flex justify-center mt-4 md:mt-8 space-x-2">
         {slides.map((_, index) => (
           <button
             key={index}
