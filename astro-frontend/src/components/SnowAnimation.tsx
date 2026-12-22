@@ -124,6 +124,7 @@ export default function SnowEffect() {
       />
 
       <button
+        className="snow-toggle"
         onClick={toggleSnow}
         style={{
           position: "fixed",
