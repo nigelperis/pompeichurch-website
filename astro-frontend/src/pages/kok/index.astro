@@ -4,6 +4,7 @@ import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
 import { listUpcomingEvents } from "~/services/list-upcoming-events";
 import { parseISO, addDays } from "date-fns";
+import ChristmasSnow from "~/components/sections/landing-page/christmas-snow.astro";
 import HeroSection from "~/components/sections/landing-page/hero-section.astro";
 import ParishPriestSpeaks from "~/components/sections/landing-page/parish-priest-speaks-section.astro";
 import AboutChurch from "~/components/sections/landing-page/about-church-section.astro";
@@ -16,7 +17,6 @@ import stayTuned from "~/assets/static-assets/stay-tuned.png";
 import stayTunedKok from "~/assets/static-assets/stay-tuned-kok.png";
 import HomepageCarouselSection from "~/components/sections/landing-page/homepage-carousel-section.astro";
 import SeasonalPopup from "~/components/SeasonalPopup";
-import SnowWithPile from "~/components/SnowAnimation";
 import FestivePetals from "~/components/FestivePetals";
 import { isChristmasSeason, isChristmasWeek } from "~/helpers/is-christmas";
 import { isEasterSeason, isEasterWeek } from "~/helpers/is-easter";
@@ -84,7 +84,6 @@ const showWebsiteAnniversary =
   url={url.toString()}
   preloadHero
 >
-  {showChristmasSeason && <SnowWithPile client:load />}
   {showEasterPetals && <FestivePetals client:load variant="easter" />}
   {showChristmasMessage && (
     <SeasonalPopup
@@ -121,6 +120,7 @@ const showWebsiteAnniversary =
   )}
   {showMonthiFestPetals && <FestivePetals client:load variant="monthi" />}
   <main>
+    {showChristmasSeason && <ChristmasSnow />}
     <HeroSection />
     <HomepageCarouselSection />
     <ParishPriestSpeaks />
