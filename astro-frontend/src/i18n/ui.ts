@@ -16,6 +16,8 @@ export const ui = {
     "seo.gallery.description":
       "Browse photos of parish life and celebrations at Our Lady of Pompei Church in Gurpur Kaikamba.",
 
+    "christmas.pause": "Stop snow",
+    "christmas.resume": "Start snow",
     "nav.home": "Home",
     "nav.about-us": "About Us",
     "nav.associations": "Associations",
@@ -291,6 +293,8 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "seo.gallery.description":
       "ಪೊಂಪೈ ಮಾಯೆಚಿ ಫಿರ್ಗಜ್, ಗುರ್ಪುರ್ ಕೈಕಂಬ. ಆಮ್ಚ್ಯಾ ಫಿರ್ಗಜೆಂತ್ಲ್ಯಾ ಘಡಿತಾಂಚ್ಯೊ ತಸ್ವಿರೊ.",
 
+    "christmas.pause": "ಹಿಂವ್ ಬಂದ್",
+    "christmas.resume": "ಹಿಂವ್ ಸುರು",
     "nav.home": "ಹೋಮ್",
     "nav.about-us": "ಆಮ್ಚಿ ಫಿರ್ಗಜ್",
     "nav.institutions": "ಸಂಸ್ಥೆ",
