@@ -1,11 +1,12 @@
 ---
+import { pageNumber } from "~/helpers/page-urls";
 import PompeichemFalkemList from "~/components/sections/pompeichem-falkem/pompeichem-falkem-list.astro";
 import Layout from "~/layouts/layout.astro";
 import Pagination from "~/components/pagination.astro";
 import SelectYearRedirect from "~/components/ui/SelectYearRedirect";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
-import { listMagazines } from "~/services/list-magazines";
-import { getMagazineCoverImage, isCentenaryEdition } from "~/helpers/magazine";
+import { magazineArchive } from "~/services/list-magazines";
+import { getMagazineCoverImage, isCentenaryEdition, magazineListSchema } from "~/helpers/magazine";
 import { Message } from "~/constants/message.ts";
 import { cn } from "~/helpers/cn";
 import { Locale } from "~/enums/locale";
@@ -15,38 +16,29 @@ import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const currentPage = Number(Astro.url.searchParams.get("p")) || 1;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 const selectedYear = Astro.url.searchParams.get("year");
 
-const { magazines, pagination } = await listMagazines({
-  page: currentPage,
-  pageSize: ITEMS_PER_PAGE,
-  year: selectedYear ?? undefined,
-  sortBy: selectedYear ? "dateOfPublish:asc" : "dateOfPublish:desc",
-});
+if (selectedYear !== null && !/^\d{4}$/.test(selectedYear)) return Astro.rewrite("/404/");
 
-const { magazines: allMagazines } = await listMagazines({
-  page: 1,
-  pageSize: 1000,
-});
-const latestMagazineId = allMagazines?.[0]?.id;
-const uniqueYears = Array.from(
-  new Set(
-    allMagazines
-      .map((m) => new Date(m.dateOfPublish).getFullYear())
-      .filter((y): y is number => !isNaN(y)),
-  ),
-).sort((a, b) => a - b);
-
-const visibleMagazines = selectedYear
-  ? magazines
-  : isCentenaryEdition(allMagazines).slice(
-      (currentPage - 1) * ITEMS_PER_PAGE,
-      currentPage * ITEMS_PER_PAGE,
-    );
-
-const totalPages = pagination.pageCount;
-const pageTitle = t("nav.pompeichem-falkem");
+const allMagazines = await magazineArchive();
+const latestMagazineId = allMagazines[0]?.id;
+const uniqueYears = [...new Set(allMagazines.map((issue) =>
+  Number(issue.dateOfPublish.slice(0, 4))
+))].sort((a, b) => a - b);
+const ordered = selectedYear
+  ? allMagazines.filter((issue) => issue.dateOfPublish.startsWith(selectedYear)).reverse()
+  : isCentenaryEdition(allMagazines);
+const totalPages = Math.ceil(ordered.length / ITEMS_PER_PAGE);
+if ((selectedYear && !ordered.length) || currentPage > Math.max(1, totalPages)) {
+  return Astro.rewrite("/404/");
+}
+const visibleMagazines = ordered.slice(
+  (currentPage - 1) * ITEMS_PER_PAGE,
+  currentPage * ITEMS_PER_PAGE,
+);
+const pageTitle = [t("nav.pompeichem-falkem"), selectedYear].filter(Boolean).join(" ");
 const title =
   totalPages > 1
     ? `${t("pagination.page-placeholder")} ${currentPage} | ${pageTitle}`
@@ -67,7 +59,9 @@ const ogImageUrl = firstMagazineCover
     });
 ---
 
-<Layout title={title} image={ogImageUrl}>
+<Layout
+  extraSchemas={magazineListSchema(visibleMagazines, lang)}
+  pagination={{ currentPage, totalPages, year: selectedYear }} title={title} image={ogImageUrl}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section class="flex flex-col p-6 lg:p-8">
       <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between pb-6 lg:pb-8">

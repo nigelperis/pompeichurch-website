@@ -77,7 +77,7 @@ const formattedPublishDate = (() => {
   <div class="relative w-full" style={{ aspectRatio: `${containerRatio}` }}>
     <NetworkImage
       src={imageUrl}
-      alt={title}
+      alt={`${title} ${formattedPublishDate}`}
       width={imageWidth}
       height={imageHeight}
       class="absolute inset-0 w-full h-full object-cover object-top"
@@ -88,11 +88,11 @@ const formattedPublishDate = (() => {
   <div class="relative p-4 flex flex-col grow">
     <h3 class="text-lg font-semibold leading-snug mb-1">{title}</h3>
     {formattedPublishDate && (
-      <p class="text-sm text-slate-600 mb-3">{formattedPublishDate}</p>
+      <p class="text-sm text-slate-600 mb-3"><time datetime={dateOfPublish}>{formattedPublishDate}</time></p>
     )}
     <div class="bottom-4 left-4 right-4 flex justify-between items-center">
       <HoverableLink href={fileUrl} target="_blank">
-        {t("download")}
+        {t("download")}<span class="sr-only"> {title} {formattedPublishDate} (PDF)</span>
       </HoverableLink>
 
       <div class="flex items-center gap-2">

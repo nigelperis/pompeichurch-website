@@ -4,22 +4,17 @@ import { getLangFromUrl } from "~/i18n/utils";
 import AssociationDetails from "~/components/sections/associations/association-details.astro";
 import { getAssociation } from "~/services/associations/get-association";
 import { Locale } from "~/enums/locale";
-import type { Association } from "~/models/association";
 import { cn } from "~/helpers/cn";
 
 const lang = getLangFromUrl(Astro.url);
 
 const { slug } = Astro.params as { slug: string };
 
-const [assocPrimary, assocFallback] = await Promise.all([
-  getAssociation({ slug, locale: lang as Locale }),
-  getAssociation({ slug, locale: Locale.EN }),
-]);
-
-const association: Association | null = assocPrimary || assocFallback;
+const association = await getAssociation({ slug, locale: lang }) ??
+  (lang === Locale.KOK ? await getAssociation({ slug, locale: Locale.EN }) : null);
 
 if (!association) {
-  return Astro.redirect("/404", 302);
+  return Astro.rewrite("/404/");
 }
 
 const ogImage = association.groupImage?.url
@@ -69,7 +64,7 @@ const ogImageUrl = ogImage;
       >
         {ogTitle}
       </h1>
-      <AssociationDetails />
+      <AssociationDetails association={association} />
     </section>
   </main>
 </Layout>

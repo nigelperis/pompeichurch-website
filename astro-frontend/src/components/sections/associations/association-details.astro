@@ -4,7 +4,6 @@ import { cn } from "~/helpers/cn";
 import { Icon } from "astro-icon/components";
 import { Locale } from "~/enums/locale";
 import NetworkImage from "~/components/ui/network-image.astro";
-import { getAssociation } from "~/services/associations/get-association";
 import type { Association } from "~/models/association";
 import OfficeBearerCard from "~/components/sections/associations/office-bearer-card.astro";
 import { listEvents } from "~/services/events/list-events";
@@ -18,17 +17,10 @@ const t = useTranslations(lang);
 
 const { slug } = Astro.params as { slug: string };
 
-// Fetch association by locale with fallback
-const [assocPrimary, assocFallback] = await Promise.all([
-  getAssociation({ slug, locale: lang as Locale }),
-  getAssociation({ slug, locale: Locale.EN }),
-]);
-
-const association: Association | null = assocPrimary || assocFallback;
-
-if (!association) {
-  throw new Error(`Association not found for slug: ${slug}`);
+interface Props {
+  association: Association;
 }
+const { association } = Astro.props;
 
 const title = association.name;
 const description = association.description ?? [];
@@ -44,12 +36,12 @@ const eventsUrl =
 // Fetch recent events linked via relation
 const allEvents = await listEvents({
   page: 1,
-  pageSize: 6,
+  pageSize: 2,
   filters: { "association.slug": { $eq: slug } },
 });
 
-const recentEvents = allEvents.events?.slice(0, 2) || [];
-const totalEventCount = allEvents.events?.length ?? 0;
+const recentEvents = allEvents.events;
+const totalEventCount = allEvents.pagination.total;
 ---
 
 <div class="mx-auto">

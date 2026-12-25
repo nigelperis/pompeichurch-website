@@ -1,4 +1,5 @@
 ---
+import { pageNumber } from "~/helpers/page-urls";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { listEvents } from "~/services/events/list-events";
@@ -15,24 +16,20 @@ import { listPastoralCommissionsData } from "~/services/list-parish-pastoral-com
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const currentPage = Number(Astro.url.searchParams.get("p")) || 1;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 
 const commissionsData = await listPastoralCommissionsData();
 const pastoralCommissionsTitle =
   commissionsData[0].pastoralCommissionsTitle ?? "Parish Pastoral Commissions";
-const { events: filteredEvents } = await listEvents({
-  page: 1,
-  pageSize: 500,
+const { events: paginatedEvents, pagination } = await listEvents({
+  page: currentPage,
+  pageSize: ITEMS_PER_PAGE,
   filters: { pastoralCommissions: { $eq: pastoralCommissionsTitle } },
 });
 
-const totalEvents = filteredEvents.length;
-const totalPages = Math.ceil(totalEvents / ITEMS_PER_PAGE);
-
-const paginatedEvents = filteredEvents.slice(
-  (currentPage - 1) * ITEMS_PER_PAGE,
-  currentPage * ITEMS_PER_PAGE,
-);
+const totalPages = pagination.pageCount;
+if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
 
 const totalCommissions = commissionsData[0]?.totalCommissions;
 const title = totalCommissions
@@ -49,7 +46,7 @@ const emptyStateMessage =
   lang === Locale.KOK ? Message.EVENTS_NOT_FOUND_KOK : Message.EVENTS_NOT_FOUND;
 ---
 
-<Layout title={pageTitle}>
+<Layout pagination={{ currentPage, totalPages }} title={pageTitle}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section id="events" class="flex flex-col p-6 lg:p-8">
       <PushNotification />

@@ -34,7 +34,14 @@ export async function strapiFetch<T>({
   }
 
   const res = await fetch(url.toString());
-  const data = (await res.json()) as unknown as T;
-
-  return data as unknown as T;
+  if (!res.ok) {
+    throw new Error(
+      `Strapi request to ${endpoint} failed (HTTP ${res.status})`,
+    );
+  }
+  const payload = await res.json();
+  if (payload?.error) {
+    throw new Error(`Strapi returned an error for ${endpoint}`);
+  }
+  return payload as T;
 }

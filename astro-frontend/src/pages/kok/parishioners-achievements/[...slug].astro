@@ -21,7 +21,7 @@ const { slug } = Astro.params;
 const achiever = await getAchiever(slug ?? "");
 
 if (!achiever) {
-  return Astro.redirect("/404", 302);
+  return Astro.rewrite("/404/");
 }
 
 const { prevAchievement, nextAchievement } =
@@ -54,6 +54,7 @@ const ogImage =
 ---
 
 <Layout
+  article={achiever}
   title={achiever.konkaniName}
   description={achiever.kokAchievement}
   image={ogImage}
@@ -74,6 +75,7 @@ const ogImage =
 
       <div class="md:h-[500px] mt-6">
         <NetworkImage
+          alt={achiever.konkaniName ?? ""}
           src={achieverImage?.url}
           width={achieverImage?.width}
           height={achieverImage?.height}
@@ -126,7 +128,7 @@ const ogImage =
               <div class="shrink-0 text-3xl text-slate-900">
                 <Icon name="chevron-left" class="stroke-2" />
               </div>
-              <span class="flex-1 text-lg font-medium text-black">
+              <span class="pt-2 text-lg font-medium text-black">
                 {prevAchievement.konkaniName}
               </span>
             </a>
@@ -143,7 +145,7 @@ const ogImage =
               <div class="shrink-0 text-3xl text-slate-900">
                 <Icon name="chevron-right" class="stroke-2" />
               </div>
-              <span class="text-lg font-medium text-black">
+              <span class="pt-2 text-lg font-medium text-black">
                 {nextAchievement.konkaniName}
               </span>
             </a>

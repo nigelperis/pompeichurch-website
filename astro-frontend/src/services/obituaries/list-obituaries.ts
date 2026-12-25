@@ -29,6 +29,7 @@ async function listObituaries(args?: {
   const queryParams = new URLSearchParams({
     "populate[0]": "image",
     "sort[0]": sortBy,
+    "sort[1]": "id:desc",
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),
   });
