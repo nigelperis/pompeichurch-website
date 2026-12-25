@@ -19,7 +19,6 @@ interface CarouselSlide {
 interface CarouselSlideImageProps {
   slide: CarouselSlide;
   loading: "eager" | "lazy";
-  fetchPriority: "high" | "auto";
 }
 
 interface HomepageCarouselProps {
@@ -32,7 +31,6 @@ interface HomepageCarouselProps {
 function CarouselSlideImage({
   slide,
   loading,
-  fetchPriority,
 }: CarouselSlideImageProps) {
   return (
     <img
@@ -44,7 +42,6 @@ function CarouselSlideImage({
       width={slide.width || 1200}
       height={slide.height || 800}
       loading={loading}
-      fetchPriority={fetchPriority}
     />
   );
 }
@@ -172,12 +169,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                 >
                   <CarouselSlideImage
                     slide={slide}
-                    loading={
-                      index <= 1 || index === slides.length - 1
-                        ? "eager"
-                        : "lazy"
-                    }
-                    fetchPriority={index === 0 ? "high" : "auto"}
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </a>
               </div>
