@@ -224,13 +224,16 @@ export default function SeasonalPopup({
         <div className="overflow-hidden">
           {variant === "christmas" && (
             // Photo by Jeswin Thomas: https://www.pexels.com/photo/1652555/
-            <img
-              src="/christmas-nativity.jpg"
-              alt=""
-              width={900}
-              height={600}
-              className="h-[clamp(4rem,32dvh,16rem)] w-full object-cover object-[center_55%]"
-            />
+            <picture>
+              <source srcSet="/christmas-nativity.avif" type="image/avif" />
+              <img
+                src="/christmas-nativity.jpg"
+                alt=""
+                width={900}
+                height={600}
+                className="h-[clamp(4rem,32dvh,16rem)] w-full object-cover object-[center_55%]"
+              />
+            </picture>
           )}
           {(variant === "monthi" || variant === "anniversary") && (
             <div className="relative overflow-hidden">
