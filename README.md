@@ -99,6 +99,10 @@ This project utilizes the following technologies:
 - **Deployment**: [Hostinger](https://www.hostinger.com/) 🚀
 - **Analytics**: [Google Analytics](https://developers.google.com/analytics) + [Microsoft Clarity](https://clarity.microsoft.com/) 💡
 
+### Frontend security headers
+
+The Astro middleware sets clickjacking protection and a limited content security policy on server-rendered responses. The policy does not yet restrict scripts or enforce Trusted Types. Production responses for `pompeichurch.in` also set a one-year HSTS policy without subdomains; keep HTTPS available when deploying changes.
+
 ## 👀 Explore our site [pompeichurch.in](https://pompeichurch.in/)
 
 This website is more than just a digital presence; it’s a step towards making church life more accessible to everyone, everywhere. 😀
