@@ -46,4 +46,4 @@ jobs:
 
       - name: Upload migration Preview
         working-directory: astro-frontend
-        run: npx cf previews deploy --prebuilt --preview-name migration --worker pompei-church-hybrid
+        run: npx cf previews deploy --preview-name migration --worker pompei-church-hybrid
