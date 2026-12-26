@@ -40,10 +40,6 @@ jobs:
         working-directory: astro-frontend
         run: bun install --frozen-lockfile
 
-      - name: Build Worker
-        working-directory: astro-frontend
-        run: bun run build
-
       - name: Upload migration Preview
         working-directory: astro-frontend
         run: npx cf previews deploy --preview-name migration --worker pompei-church-hybrid
