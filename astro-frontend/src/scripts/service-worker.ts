@@ -8,17 +8,17 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
 }
 
-export async function registerPush() {
+export async function registerPush(): Promise<boolean> {
   const vapidPublicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;
 
   if (!vapidPublicKey) {
     console.error("VAPID public key is not set.");
-    return;
+    return false;
   }
 
   if (!("serviceWorker" in navigator)) {
     console.warn("Service workers are not supported.");
-    return;
+    return false;
   }
 
   try {
@@ -42,7 +42,9 @@ export async function registerPush() {
       endpoint: ROUTES.PUSH_NOTIFICATIONS,
       body: subscription,
     });
+    return true;
   } catch (error) {
     console.error("Failed to register push notifications:", error);
+    return false;
   }
 }

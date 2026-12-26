@@ -23,11 +23,9 @@ async function getEventListPageUrl(
     : `${base}/events/`;
 
   try {
-    const apiUrl = associationSlug
-      ? `/api/events/find-page?id=${eventId}&association=${associationSlug}`
-      : `/api/events/find-page?id=${eventId}`;
-
-    const res = await fetch(apiUrl);
+    const params = new URLSearchParams({ id: String(eventId) });
+    if (associationSlug) params.set("association", associationSlug);
+    const res = await fetch(`/api/events/find-page/?${params}`);
 
     if (!res.ok) return fallback;
 

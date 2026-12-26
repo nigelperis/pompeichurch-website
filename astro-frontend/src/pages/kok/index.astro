@@ -4,7 +4,6 @@ import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
 import { listUpcomingEvents } from "~/services/list-upcoming-events";
-import { parseISO, addDays } from "date-fns";
 import ChristmasSnow from "~/components/sections/landing-page/christmas-snow.astro";
 import HeroSection from "~/components/sections/landing-page/hero-section.astro";
 import ParishPriestSpeaks from "~/components/sections/landing-page/parish-priest-speaks-section.astro";
@@ -41,14 +40,7 @@ let pageImage = "https://pompeichurch.in/church-hero.jpg";
 
 if (section === "upcoming-events") {
   try {
-    const today = new Date();
-    const upcomingEvents = await listUpcomingEvents();
-    const filteredEvents = upcomingEvents.filter((event) => {
-      if (!event.eventDate) return false;
-      const eventDate = parseISO(event.eventDate);
-      const extendedDate = addDays(eventDate, 1);
-      return extendedDate > today;
-    });
+    const filteredEvents = await listUpcomingEvents();
 
     if (filteredEvents.length > 0 && filteredEvents[0].eventImage?.url) {
       pageImage = new URL(

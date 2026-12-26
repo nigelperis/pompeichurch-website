@@ -54,7 +54,26 @@ Now, you can run the project on your localhost. Use the following command:
 bun dev
 ```
 
-Once the development server starts, the application will typically be available at http://localhost:3000 (or another port if specified). You can Ctrl+click on the link to open it in your browser.
+Open the local URL printed by Astro (normally http://localhost:4321).
+
+### Cloudflare Workers
+
+Use `astro-frontend` as the project root, the Node version in `.nvmrc` and Bun with the committed lockfile. The Worker name is in `cloudflare.config.ts`. Leave `ASTRO_TARGET` unset for Cloudflare.
+
+Set `PUBLIC_STRAPI_URL` to the public Strapi origin without `/api`. Set `PUBLIC_ENVIRONMENT=production` only for production so previews keep their indexing restrictions. Set `PUBLIC_VAPID_PUBLIC_KEY` for push subscriptions and `PUBLIC_DECORATIVE_LIGHTS` for the lights. These variables are public build inputs. Keep private keys on the backend.
+
+```sh
+bun install --frozen-lockfile
+bun test tests/event-pagination.test.ts
+bun run build
+bun run preview
+```
+
+Use `bun run deploy --dry-run --prebuilt` to check the Worker bundle locally. For Workers Builds, the build command is `bun run build` and the production deploy command is `bun run deploy --prebuilt`. Confirm the preview targets the intended Worker before connecting the production domain.
+
+Strapi content is rendered on request. Successful public HTML and XML responses use a 60-second edge cache. Content changes do not require a Pages deploy webhook. The homepage evaluates seasonal dates on request. Static information pages, robots.txt and the sitemap index update on deployment.
+
+For the existing Coolify Docker service, the Dockerfile selects `ASTRO_TARGET=node` during the build and runs the standalone Node server. Keep this service available until the Worker has been verified.
 
 # For strapi - backend
 

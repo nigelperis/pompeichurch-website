@@ -1,0 +1,45 @@
+name: Deploy migration Worker preview
+
+on:
+  push:
+    branches:
+      - feat/cloudflare-pages-static-migration
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-migration-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.ref_name == 'feat/cloudflare-pages-static-migration'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ASTRO_TARGET: cloudflare
+      PUBLIC_STRAPI_URL: https://strapi.pompeichurch.in
+      PUBLIC_ENVIRONMENT: preview
+      PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PUBLIC_VAPID_PUBLIC_KEY }}
+
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.13.1"
+
+      - name: Install dependencies
+        working-directory: astro-frontend
+        run: bun install --frozen-lockfile
+
+      - name: Upload migration Preview
+        working-directory: astro-frontend
+        run: npx cf previews deploy --preview-name migration --worker pompei-church-hybrid
