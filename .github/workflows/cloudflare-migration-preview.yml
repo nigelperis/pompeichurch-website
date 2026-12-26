@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - feat/cloudflare-pages-static-migration
-  pull_request:
-    branches:
-      - master
 
 permissions:
   contents: read
@@ -17,7 +14,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.head_ref == 'feat/cloudflare-pages-static-migration' || github.ref_name == 'feat/cloudflare-pages-static-migration'
+    if: github.ref_name == 'feat/cloudflare-pages-static-migration'
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
