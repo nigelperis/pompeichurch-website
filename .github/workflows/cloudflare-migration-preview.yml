@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 15
     env:
       ASTRO_TARGET: cloudflare
-      PREVIEW_NAME: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'migration' }}
+      POMPEI_BRANCH_PREVIEW: ${{ github.ref == 'refs/heads/feat/cloudflare-pages-static-migration' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,19 +49,40 @@ jobs:
       - name: Build preview
         if: github.ref != 'refs/heads/master'
         env:
-          CLOUDFLARE_PREVIEW_BUILD: "true"
+          CLOUDFLARE_PREVIEW_BUILD: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           PUBLIC_ENVIRONMENT: preview
           PUBLIC_STRAPI_URL: ${{ vars.PREVIEW_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
           PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || 'false' }}
           PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PREVIEW_VAPID_PUBLIC_KEY || secrets.PUBLIC_VAPID_PUBLIC_KEY }}
         run: |
           bun run build
-          node -e "if (require('./.cloudflare/output/v1/config.json').buildContext?.isPreview !== true) throw Error('Expected a preview build')"
+          node <<'JS'
+          const { buildContext } = require('./.cloudflare/output/v1/config.json');
+          const worker = require('./.cloudflare/output/v1/workers/default/worker.config.json');
+          if (process.env.POMPEI_BRANCH_PREVIEW === 'true') {
+            if (worker.name !== 'pompei-preview-router' || worker.workersDev !== false ||
+                worker.previewUrls !== false || buildContext.isPreview === true) {
+              throw Error('Expected the dedicated custom-host preview Worker');
+            }
+          } else if (worker.name !== 'pompei-church-hybrid' || buildContext.isPreview !== true) {
+            throw Error('Expected a numbered PR preview');
+          }
+          JS
           grep -Fxq 'Disallow: /' .cloudflare/output/v1/workers/default/assets/robots.txt
 
-      - name: Upload preview
-        if: github.ref != 'refs/heads/master'
+      - name: Deploy dedicated branch preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-pages-static-migration'
         env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          ./node_modules/.bin/cf deploy --prebuilt --worker pompei-preview-router
+          echo "[English](https://preview.pompeichurch.in/) · [Konkani](https://preview.pompeichurch.in/kok/)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload numbered PR preview
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_NAME: pr-${{ github.event.number }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |

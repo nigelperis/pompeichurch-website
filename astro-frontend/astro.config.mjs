@@ -16,6 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const useNode = process.env.ASTRO_TARGET === "node";
 export default defineConfig({
   output: "server",
+  ...(process.env.POMPEI_BRANCH_PREVIEW === "true" && { session: false }),
   cache: useNode ? undefined : { provider: cacheCloudflare() },
   adapter: useNode
     ? node({ mode: "standalone" })
