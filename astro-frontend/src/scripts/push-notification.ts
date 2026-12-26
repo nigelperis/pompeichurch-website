@@ -68,9 +68,15 @@ export const pushNotification = async (): Promise<void> => {
       }
       const permission = await Notification.requestPermission();
       if (permission === "granted") {
-        await registerPush();
-        alert("Thanks for enabling notifications!");
-        hidePrompt();
+        const registered = await registerPush();
+        if (registered) {
+          alert("Thanks for enabling notifications!");
+          hidePrompt();
+        } else {
+          alert(
+            "Notifications could not be enabled. Please check browser and network settings.",
+          );
+        }
       } else {
         alert("Notifications permission denied.");
       }

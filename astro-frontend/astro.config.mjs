@@ -1,3 +1,4 @@
+import { prepareHomepageImages } from "./scripts/homepage-images.mjs";
 import partytown from "@astrojs/partytown";
 import node from "@astrojs/node";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
@@ -30,6 +31,10 @@ export default defineConfig({
   site: "https://pompeichurch.in",
   trailingSlash: "always",
   integrations: [
+    {
+      name: "homepage-images",
+      hooks: { "astro:config:setup": prepareHomepageImages },
+    },
     icon({
       iconDir: "src/assets/icons",
     }),

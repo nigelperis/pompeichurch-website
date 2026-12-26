@@ -3,11 +3,19 @@ import { defineMiddleware } from "astro:middleware";
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
 
+  const method = context.request.method;
+  const url = new URL(context.request.url);
+  const hasSensitiveQuery =
+    url.searchParams.has("code") ||
+    url.searchParams.has("token") ||
+    url.searchParams.has("authorization");
+
   // Only shared, successful pages. Never cache a missing slug before publication.
   if (
     !context.isPrerendered &&
     context.cache.enabled &&
-    context.request.method === "GET" &&
+    method === "GET" &&
+    !hasSensitiveQuery &&
     response.status === 200 &&
     /^(text\/html|text\/xml|application\/xml)\b/i.test(
       response.headers.get("Content-Type") ?? "",
@@ -16,8 +24,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
     !response.headers.has("set-cookie") &&
     !/private|no-store/i.test(response.headers.get("Cache-Control") ?? "")
   ) {
-    context.cache.set({ maxAge: 60 });
-    response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    context.cache.set({
+      maxAge: 300,
+      swr: 900,
+      tags: [url.pathname],
+    });
+    response.headers.set(
+      "Cache-Control",
+      "public, max-age=60, s-maxage=300, stale-while-revalidate=900",
+    );
   }
 
   response.headers.set(

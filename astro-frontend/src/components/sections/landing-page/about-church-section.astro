@@ -1,12 +1,11 @@
 ---
-import { getImage } from "astro:assets";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { cn } from "~/helpers/cn";
 import { historyExcerpt } from "~/constants/parish-history-excerpt";
 import { Locale } from "~/enums/locale";
 
 //Images
-import maryGrotto from "~/assets/landing-page/mary-grotto.webp";
+import maryGrotto from "~/assets/landing-page/optimized/grotto.webp";
 
 //Components
 import YoutubeVideo from "./youtube-video.astro";
@@ -14,19 +13,12 @@ import HoverableLink from "~/components/ui/hoverable-link.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const optimizedGrottoImage = await getImage({
-  src: maryGrotto,
-  width: 1280,
-  height: 854,
-  format: "webp",
-  quality: 78,
-});
 const historyUrl =
   lang === Locale.EN ? "/parish-history" : "/kok/parish-history";
 ---
 
 <div
-  style={{ backgroundImage: `url(${optimizedGrottoImage.src})` }}
+  style={{ backgroundImage: `url(${maryGrotto.src})` }}
   class="relative flex flex-col gap-y-8 bg-black/70 bg-cover bg-center py-8 text-white bg-blend-darken"
 >
   <section class="mx-6 mt-6 flex flex-col lg:mx-12 xl:mx-28 lg:mb-3 lg:mt-0">
