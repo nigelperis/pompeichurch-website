@@ -9,6 +9,7 @@ export async function getAdjacentEvents(currentEvent: Event) {
     // Previous: closest newer event
     listEvents({
       pageSize: 1,
+      fields: ["slug", "englishTitle", "konkaniTitle"],
       sortBy: ["eventDate:asc", "createdAt:asc", "id:asc"],
       filters: {
         $or: [
@@ -29,6 +30,7 @@ export async function getAdjacentEvents(currentEvent: Event) {
     // Next: closest older event
     listEvents({
       pageSize: 1,
+      fields: ["slug", "englishTitle", "konkaniTitle"],
       sortBy: EVENT_DEFAULT_SORT,
       filters: {
         $or: [

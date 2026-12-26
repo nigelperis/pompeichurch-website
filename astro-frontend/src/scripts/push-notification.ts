@@ -8,7 +8,8 @@ interface SubscriptionCheckResponse {
 
 const checkBackendSubscription = async (): Promise<boolean> => {
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    if (!registration) return false;
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return false;
     const response = await strapiPost<SubscriptionCheckResponse>({
@@ -24,6 +25,13 @@ const checkBackendSubscription = async (): Promise<boolean> => {
 };
 
 export const pushNotification = async (): Promise<void> => {
+  if (
+    !("Notification" in window) ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    Notification.permission === "denied"
+  )
+    return;
   const prompt = document.getElementById("notification-prompt");
   const enableBtn = document.getElementById("enable-notifications");
   const dismissBtn = document.getElementById("dismiss-notifications");
@@ -62,10 +70,6 @@ export const pushNotification = async (): Promise<void> => {
 
     showPrompt();
     enableBtn.addEventListener("click", async () => {
-      if (!("Notification" in window)) {
-        alert("This browser does not support desktop notification.");
-        return;
-      }
       const permission = await Notification.requestPermission();
       if (permission === "granted") {
         const registered = await registerPush();

@@ -1,13 +1,15 @@
 self.addEventListener("push", (event) => {
   const data = event.data.json();
-  self.registration.showNotification(data.title, {
-    body: data.body,
-    icon: data.icon || "/church-logo.webp",
-    image: data.image,
-    data: {
-      url: data.data?.url || "/", // store URL here to use on click
-    },
-  });
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon || "/church-logo.webp",
+      image: data.image,
+      data: {
+        url: data.data?.url || "/", // store URL here to use on click
+      },
+    }),
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {

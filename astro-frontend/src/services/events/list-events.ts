@@ -1,6 +1,6 @@
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { strapiFetch } from "~/helpers/strapi-fetch";
-import type { EventData, EventsPagination } from "~/models/event";
+import type { Event, EventData, EventsPagination } from "~/models/event";
 import { EVENT_DEFAULT_SORT } from "~/constants/index.ts";
 
 /**
@@ -13,12 +13,16 @@ import { EVENT_DEFAULT_SORT } from "~/constants/index.ts";
  * @param {Record<string, any>} [args.filters] - Filters to apply when fetching events.
  * @returns {Promise<EventsPagination>} A promise resolving to an object containing the events and pagination metadata.
  */
-async function listEvents(args?: {
+async function listEvents<K extends keyof Event = keyof Event>(args?: {
+  fields?: readonly K[];
   page?: number;
   pageSize?: number;
   sortBy?: string[];
   filters?: Record<string, any>;
-}): Promise<EventsPagination> {
+}): Promise<{
+  events: Pick<Event, K>[];
+  pagination: EventsPagination["pagination"];
+}> {
   const {
     page = 1,
     pageSize = 25,
@@ -27,10 +31,17 @@ async function listEvents(args?: {
   } = args ?? {};
 
   const queryParams = new URLSearchParams({
-    "populate[0]": "eventImage",
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),
   });
+
+  if (args?.fields) {
+    args.fields.forEach((field, i) =>
+      queryParams.append(`fields[${i}]`, field),
+    );
+  } else {
+    queryParams.append("populate[0]", "eventImage");
+  }
 
   sortBy.forEach((s, i) => queryParams.append(`sort[${i}]`, s));
 

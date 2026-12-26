@@ -21,12 +21,10 @@ const t = useTranslations(lang);
 const currentPage = pageNumber(Astro.url);
 if (currentPage === null) return Astro.rewrite("/404/");
 
-const { events, pagination } = await listEvents({
-  page: currentPage,
-  pageSize: ITEMS_PER_PAGE,
-});
-
-const associations = await listAssociations({ locale: lang as Locale });
+const [{ events, pagination }, associations] = await Promise.all([
+  listEvents({ page: currentPage, pageSize: ITEMS_PER_PAGE }),
+  listAssociations({ locale: lang as Locale }),
+]);
 
 const totalPages = pagination.pageCount;
 if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
