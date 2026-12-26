@@ -17,6 +17,36 @@ const useNode = process.env.ASTRO_TARGET === "node";
 export default defineConfig({
   output: "server",
   cache: useNode ? undefined : { provider: cacheCloudflare() },
+  routeRules: useNode
+    ? undefined
+    : {
+        "/": { maxAge: 300, swr: 900, tags: ["homepage"] },
+        "/kok": { maxAge: 300, swr: 900, tags: ["homepage"] },
+        "/events": { maxAge: 300, swr: 900, tags: ["events"] },
+        "/kok/events": { maxAge: 300, swr: 900, tags: ["events"] },
+        "/obituary": { maxAge: 300, swr: 900, tags: ["obituaries"] },
+        "/kok/obituary": { maxAge: 300, swr: 900, tags: ["obituaries"] },
+        "/parishioners-achievements": {
+          maxAge: 300,
+          swr: 900,
+          tags: ["achievements"],
+        },
+        "/kok/parishioners-achievements": {
+          maxAge: 300,
+          swr: 900,
+          tags: ["achievements"],
+        },
+        "/pompeichem-falkem": {
+          maxAge: 300,
+          swr: 900,
+          tags: ["magazines"],
+        },
+        "/kok/pompeichem-falkem": {
+          maxAge: 300,
+          swr: 900,
+          tags: ["magazines"],
+        },
+      },
   adapter: useNode
     ? node({ mode: "standalone" })
     : cloudflare({
