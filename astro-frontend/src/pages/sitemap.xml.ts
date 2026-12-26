@@ -2,81 +2,52 @@ import type { APIRoute } from "astro";
 import { navLinks } from "../constants/nav-links";
 import { listAssociations } from "../services/associations/list-associations";
 import { Locale } from "../enums/locale";
-import { sitemapUrl } from "~/helpers/sitemap-url";
-import { lastmod } from "../constants/last-modified-date";
-export const prerender = true;
+import { listParishionersAchievements } from "~/services/parishioners-achievements/list-achievements";
+import { sitemapEntry } from "~/helpers/sitemap-url";
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];
 
-  navLinks.forEach((navItem) => {
-    if (navItem.type === "expandable") {
-      navItem.expandedLinks.forEach((link) => {
-        entry.push(
-          `<url>
-              <loc>${sitemapUrl(`${link.href}`)}</loc>
-              <lastmod>${lastmod}</lastmod>
-              <changefreq>monthly</changefreq>
-              <priority>0.9</priority>
-          </url>
-      `,
-        );
+  for (const item of navLinks) {
+    const links = item.type === "expandable" ? item.expandedLinks : [item];
+    for (const { href } of links) {
+      entry.push(sitemapEntry(href), sitemapEntry(`/${Locale.KOK}${href}`));
+    }
+  }
 
-        entry.push(
-          `<url>
-              <loc>${sitemapUrl(`/${Locale.KOK}${link.href}`)}</loc>
-              <lastmod>${lastmod}</lastmod>
-              <changefreq>monthly</changefreq>
-              <priority>0.9</priority>
-          </url>
-      `,
-        );
-      });
-    } else {
-      entry.push(
-        `<url>
-            <loc>${sitemapUrl(`${navItem.href}`)}</loc>
-            <lastmod>${lastmod}</lastmod>
-            <changefreq>monthly</changefreq>
-            <priority>0.9</priority>
-        </url>
-    `,
-      );
+  const [english, konkani] = await Promise.all([
+    listAssociations({ locale: Locale.EN }),
+    listAssociations({ locale: Locale.KOK }),
+  ]);
 
+  // Match the Konkani page's fallback to English for missing translations.
+  const localized = new Map(english.map((a) => [a.slug, a]));
+  for (const association of konkani) {
+    localized.set(association.slug, association);
+  }
+  for (const { slug, updatedAt } of english) {
+    entry.push(sitemapEntry(`/associations/${slug}`, updatedAt));
+  }
+  for (const { slug, updatedAt } of localized.values()) {
+    entry.push(sitemapEntry(`/${Locale.KOK}/associations/${slug}`, updatedAt));
+  }
+
+  let page = 1;
+  let pageCount: number;
+  do {
+    const { parishionersAchievements, pagination } =
+      await listParishionersAchievements({ page, pageSize: 100 });
+    for (const { slug, updatedAt } of parishionersAchievements) {
+      if (!slug) continue;
+      const path = `/parishioners-achievements/${slug}`;
       entry.push(
-        `<url>
-            <loc>${sitemapUrl(`/${Locale.KOK}${navItem.href}`)}</loc>
-            <lastmod>${lastmod}</lastmod>
-            <changefreq>monthly</changefreq>
-            <priority>0.9</priority>
-        </url>
-        `,
+        sitemapEntry(path, updatedAt),
+        sitemapEntry(`/${Locale.KOK}${path}`, updatedAt),
       );
     }
-  });
-
-  // Dynamic associations routes
-  const assocs = await listAssociations();
-  assocs.forEach((a) => {
-    entry.push(
-      `<url>
-          <loc>${sitemapUrl(`/associations/${a.slug}`)}</loc>
-          <lastmod>${lastmod}</lastmod>
-          <changefreq>monthly</changefreq>
-          <priority>0.9</priority>
-      </url>
-    `,
-    );
-    entry.push(
-      `<url>
-          <loc>${sitemapUrl(`/${Locale.KOK}/associations/${a.slug}`)}</loc>
-          <lastmod>${lastmod}</lastmod>
-          <changefreq>monthly</changefreq>
-          <priority>0.9</priority>
-      </url>
-    `,
-    );
-  });
+    pageCount = pagination.pageCount;
+    page++;
+  } while (page <= pageCount);
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

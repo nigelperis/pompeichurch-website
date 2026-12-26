@@ -30,15 +30,9 @@ interface Props {
   youtubeLink: string | null;
   className?: string;
   autoFlip?: boolean;
+  locale?: Locale;
   children?: ReactNode;
 }
-
-// Simple lang detection from URL for label localization
-const lang =
-  typeof window !== "undefined" &&
-  window.location.pathname.startsWith(`/${Locale.KOK}`)
-    ? Locale.KOK
-    : Locale.EN;
 
 const activeLabels = {
   en: {
@@ -71,8 +65,10 @@ export default function ObituaryCardMin({
   className = "",
   funeralDetailsUpdatedOn,
   autoFlip = true,
+  locale = Locale.EN,
   children,
 }: Props) {
+  const lang = locale;
   const [flipped, setFlipped] = useState(false);
   const obituaryUrl =
     lang === Locale.EN ? `/obituary/${slug}/` : `/kok/obituary/${slug}/`;
@@ -136,6 +132,7 @@ export default function ObituaryCardMin({
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
+        timeZone: "UTC",
       })
         .format(dateObj)
         .replace(/\//g, "-");

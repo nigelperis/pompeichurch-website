@@ -9,6 +9,8 @@ interface CarouselSlide {
   id: number;
   title: string;
   image: string;
+  fullImage: string;
+  srcSet: string;
   alt?: string;
   width?: number;
   height?: number;
@@ -17,7 +19,6 @@ interface CarouselSlide {
 interface CarouselSlideImageProps {
   slide: CarouselSlide;
   loading: "eager" | "lazy";
-  fetchPriority: "high" | "auto";
 }
 
 interface HomepageCarouselProps {
@@ -30,17 +31,17 @@ interface HomepageCarouselProps {
 function CarouselSlideImage({
   slide,
   loading,
-  fetchPriority,
 }: CarouselSlideImageProps) {
   return (
     <img
       src={slide.image}
+      srcSet={slide.srcSet || undefined}
+      sizes="(min-width: 1536px) 66.67vw, (min-width: 768px) 50vw, 80vw"
       alt={slide.alt || slide.title}
       className="h-full w-full object-cover"
       width={slide.width || 1200}
       height={slide.height || 800}
       loading={loading}
-      fetchPriority={fetchPriority}
     />
   );
 }
@@ -52,12 +53,13 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
   className,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const slideCount = slides.length;
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
-      loop: true,
+      loop: slideCount > 1,
       align: "center",
-      containScroll: "trimSnaps",
+      containScroll: slideCount === 2 ? false : "trimSnaps",
     },
     [WheelGesturesPlugin()],
   );
@@ -117,12 +119,30 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       )}
     >
       {/* Carousel Container */}
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex w-full transform-[translateX(10%)] md:transform-[translateX(25%)] 2xl:transform-[translateX(16.666667%)]">
+      <div className="overflow-hidden pb-3" ref={emblaRef}>
+        <div
+          className={cn(
+            "flex w-full",
+            slideCount === 1
+              ? "justify-center"
+              : "transform-[translateX(10%)] md:transform-[translateX(25%)] 2xl:transform-[translateX(16.666667%)]",
+          )}
+        >
           {slides.map((slide, index) => (
             <div
               key={slide.id}
-              className="flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0"
+              className={cn(
+                "flex-[0_0_80%] md:flex-[0_0_50%] 2xl:flex-[0_0_66.666667%] min-w-0",
+                !emblaApi &&
+                  slideCount >= 2 &&
+                  index === slideCount - 1 &&
+                  "transform-[translateX(var(--initial-loop-offset))]",
+              )}
+              style={
+                {
+                  "--initial-loop-offset": `-${slideCount * 100}%`,
+                } as React.CSSProperties
+              }
             >
               <div
                 className={cn(
@@ -137,28 +157,19 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
                 }}
               >
                 <a
-                  href={slide.image}
+                  href={slide.fullImage}
                   role="button"
                   aria-label={`View full-size image: ${
                     slide.alt || slide.title
                   }`}
-                  data-pswp-src={slide.image}
+                  data-pswp-src={slide.fullImage}
                   data-pswp-width={slide.width || 1200}
                   data-pswp-height={slide.height || 800}
                   className="relative block w-full h-full cursor-zoom-in"
                 >
                   <CarouselSlideImage
                     slide={slide}
-                    loading={
-                      index <= 1 || index === slides.length - 1
-                        ? "eager"
-                        : "lazy"
-                    }
-                    fetchPriority={
-                      index <= 1 || index === slides.length - 1
-                        ? "high"
-                        : "auto"
-                    }
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </a>
               </div>
@@ -168,7 +179,7 @@ export const HomepageCarousel: React.FC<HomepageCarouselProps> = ({
       </div>
 
       {/* Dots Indicator */}
-      <div className="flex justify-center mt-6 md:mt-8 space-x-2">
+      <div className="flex justify-center mt-4 md:mt-8 space-x-2">
         {slides.map((_, index) => (
           <button
             key={index}

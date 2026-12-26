@@ -1,59 +1,47 @@
 ---
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import churchHeroMobile from "~/assets/landing-page/church-hero.webp";
 import churchHeroDesktop from "~/assets/landing-page/church-improved.png";
-import { cn } from "~/helpers/cn";
-import { Locale } from "~/enums/locale";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const mobileHeroImage = await getImage({
+  src: churchHeroMobile,
+  width: 1200,
+  format: "webp",
+});
+const desktopHeroImage = await getImage({
+  src: churchHeroDesktop,
+  width: 1200,
+  height: 932,
+  format: "webp",
+});
 ---
 
 <section class="relative w-full">
-  <!-- Mobile hero -->
-  <div class="relative h-[40vh] md:hidden overflow-hidden">
-    <Image
-      src={churchHeroMobile}
-      alt="Church hero"
-      class="absolute inset-0 w-full h-full object-cover hero-zoom"
-    />
+  <div class="relative h-[40vh] overflow-hidden md:h-[85vh]">
+    <picture class="absolute inset-0 block h-full w-full">
+      <source media="(max-width: 767px)" srcset={mobileHeroImage.src} />
+      <img
+        src={desktopHeroImage.src}
+        alt={`${t("landing.church-name")}, ${t("landing.town-name")}`}
+        width={1200}
+        height={932}
+        class="absolute inset-0 h-full w-full object-cover hero-zoom"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
 
     <div class="absolute inset-0 bg-linear-to-b from-transparent to-black/65"></div>
 
-    <div class="relative flex flex-col items-center justify-center h-full text-center px-4 pt-35">
-      <h1
-        class={cn(
-          "text-2xl font-semibold text-natgeo-yellow tracking-wide leading-[1.4] mb-2",
-          { "font-semibold tracking-wide": lang === Locale.KOK },
-        )}
-      >
+    <div class="relative z-10 flex h-full flex-col items-center justify-center px-4 pt-35 text-center md:pt-55">
+      <h1 class="mb-2 text-2xl font-semibold tracking-wide text-natgeo-yellow leading-[1.4] md:mb-4 md:text-6xl md:leading-[1.15]">
         {t("landing.church-name")}
       </h1>
-      <p class="text-md text-white">{t("landing.town-name")}</p>
-    </div>
-  </div>
-
-  <!-- Desktop hero -->
-  <div class="hidden md:block z-0 relative h-[85vh] overflow-hidden">
-    <Image
-      src={churchHeroDesktop}
-      alt="Church hero desktop"
-      class="absolute inset-0 w-full h-full object-cover hero-zoom"
-    />
-
-    <div class="absolute inset-0 bg-linear-to-b from-transparent to-black/65"></div>
-
-    <div class="relative z-10 flex flex-col items-center justify-center h-full text-center px-4 pt-55">
-      <h1
-        class={cn(
-          "text-6xl font-semibold text-natgeo-yellow tracking-wide leading-[1.15] mb-4",
-          { "font-semibold tracking-wide": lang === Locale.KOK },
-        )}
-      >
-        {t("landing.church-name")}
-      </h1>
-      <p class="text-4xl text-white">{t("landing.town-name")}</p>
+      <p class="text-md text-white md:text-4xl">{t("landing.town-name")}</p>
     </div>
   </div>
 </section>

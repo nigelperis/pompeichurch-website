@@ -5,7 +5,13 @@ import massInteriorImage from "~/assets/landing-page/mass-timings.jpg";
 import { cn } from "~/helpers/cn";
 import { Locale } from "~/enums/locale";
 
-const optimizedmassInteriorImage = await getImage({ src: massInteriorImage });
+const optimizedmassInteriorImage = await getImage({
+  src: massInteriorImage,
+  width: 1280,
+  height: 854,
+  format: "webp",
+  quality: 78,
+});
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
@@ -15,7 +21,7 @@ const t = useTranslations(lang);
   class="relative flex flex-col bg-black/68 bg-cover bg-center py-8 md:py-20 text-white bg-blend-darken"
 >
   <section class="mx-6 flex flex-col lg:mx-12 xl:mx-28 lg:mt-0">
-    <h1
+    <h2
       class={cn(
         "font-black mb-4 border-l-4 border-natgeo-yellow pl-3 text-2xl lg:text-4xl",
         {
@@ -24,7 +30,7 @@ const t = useTranslations(lang);
       )}
     >
       {t("landing.mass-timings")}
-    </h1>
+    </h2>
 
     <ul class="space-y-3 lg:space-y-4 text-sm lg:text-xl text-white leading-relaxed">
       <li>

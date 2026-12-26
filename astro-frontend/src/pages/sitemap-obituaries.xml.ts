@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
 import type { Obituary } from "~/models/obituary";
 import { Locale } from "~/enums/locale";
-import { sitemapUrl } from "~/helpers/sitemap-url";
+import { sitemapEntry } from "~/helpers/sitemap-url";
 import { listObituaries } from "~/services/obituaries/list-obituaries";
-export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];
@@ -22,27 +21,13 @@ export const GET: APIRoute = async () => {
     totalPages = obituaries.pagination.pageCount;
   } while (currentPage <= totalPages);
 
-  allObituaries.forEach((obituary: Obituary) => {
+  for (const { slug, updatedAt } of allObituaries) {
+    const path = `/obituary/${slug}`;
     entry.push(
-      `<url>
-            <loc>${sitemapUrl(`/obituary/${obituary.slug}`)}</loc>
-            <lastmod>${obituary.updatedAt}</lastmod>
-            <changefreq>weekly</changefreq>
-            <priority>0.8</priority>
-        </url>
-        `,
+      sitemapEntry(path, updatedAt),
+      sitemapEntry(`/${Locale.KOK}${path}`, updatedAt),
     );
-
-    entry.push(
-      `<url>
-                <loc>${sitemapUrl(`/${Locale.KOK}/obituary/${obituary.slug}`)}</loc>
-                <lastmod>${obituary.updatedAt}</lastmod>
-                <changefreq>weekly</changefreq>
-                <priority>0.8</priority>
-            </url>
-        `,
-    );
-  });
+  }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -1,4 +1,5 @@
 ---
+import { pageNumber } from "~/helpers/page-urls";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { getAssociation } from "~/services/associations/get-association";
@@ -15,42 +16,26 @@ import { ITEMS_PER_PAGE } from "~/constants/index.ts";
 import SelectAssociationRedirect from "~/components/ui/SelectAssociationRedirect";
 import EventSearch from "~/components/EventSearch";
 
-export async function getStaticPaths() {
-  const associations = await listAssociations({ locale: Locale.EN });
-  return associations.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
-}
-
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=60, s-maxage=300, stale-while-revalidate=900",
-);
 const { slug } = Astro.params as { slug: string };
 
-const [assocPrimary, assocFallback] = await Promise.all([
-  getAssociation({ slug, locale: lang as Locale }),
-  getAssociation({ slug, locale: Locale.EN }),
-]);
+const association = await getAssociation({ slug, locale: lang }) ??
+  (lang === Locale.KOK ? await getAssociation({ slug, locale: Locale.EN }) : null);
+if (!association) return Astro.rewrite("/404/");
+const title = association.name;
 
-const association = assocPrimary || assocFallback;
-const title = association?.name ?? slug;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 
-const currentPage = Number(Astro.url.searchParams.get("p")) || 1;
-
-const { events: filteredEvents } = await listEvents({
-  page: 1,
-  pageSize: 500,
+const { events: paginatedEvents, pagination } = await listEvents({
+  page: currentPage,
+  pageSize: ITEMS_PER_PAGE,
   filters: { "association.slug": { $eq: slug } },
 });
 
-const totalEvents = filteredEvents.length;
-const totalPages = Math.ceil(totalEvents / ITEMS_PER_PAGE);
-
-const paginatedEvents = filteredEvents.slice(
-  (currentPage - 1) * ITEMS_PER_PAGE,
-  currentPage * ITEMS_PER_PAGE,
-);
+const totalPages = pagination.pageCount;
+if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
 
 const pageTitle =
   totalPages > 1
@@ -63,7 +48,7 @@ const emptyStateMessage =
   lang === Locale.KOK ? Message.EVENTS_NOT_FOUND_KOK : Message.EVENTS_NOT_FOUND;
 ---
 
-<Layout title={pageTitle}>
+<Layout pagination={{ currentPage, totalPages }} title={pageTitle}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section id="events" class="flex flex-col p-6 lg:p-8">
       <PushNotification />
@@ -79,7 +64,7 @@ const emptyStateMessage =
         </h1>
 
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          {totalEvents > 6 && (
+          {pagination.total > 6 && (
             <div class="order-1 w-full md:order-1 md:max-w-md">
               <EventSearch
                 client:load

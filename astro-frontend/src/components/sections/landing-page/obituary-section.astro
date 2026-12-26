@@ -31,14 +31,14 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
 ---
 
 <section class="mt-1 flex flex-col lg:mx-12 xl:mx-28 mb-5">
-  <h1
+  <h2
     class={cn(
       "font-black mx-6 mb-4 inline-block border-l-4 border-natgeo-yellow pl-3 text-2xl lg:mx-0 lg:text-4xl",
       { "font-extrabold pt-2": lang === Locale.KOK },
     )}
   >
     {t("nav.obituary")}
-  </h1>
+  </h2>
 
   {obituaryDataFormatted.length > 0 ? (
     <>
@@ -53,6 +53,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
             <ObituaryCardMin
               client:load
               id={o.id}
+              locale={lang === "kok" ? Locale.KOK : Locale.EN}
               name={lang === "kok" ? o.konkaniName : o.englishName}
               imageUrl={o.imageUrl}
               dateOfDeath={o.dateOfDeath}
@@ -73,13 +74,13 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
                   src={o.image.url}
                   width={o.image.width}
                   height={o.image.height}
-                  alt={`Image of ${lang === Locale.EN ? o.englishName : o.konkaniName}`}
+                  alt={(lang === Locale.KOK && o.konkaniName) || o.englishName || ""}
                   class="h-75 w-full object-cover border-none"
                 />
               ) : (
                 <Image
                   src={placeholderImage}
-                  alt="Blank Obituary Image"
+                  alt=""
                   width={340}
                   height={400}
                   class="h-75 w-full object-cover border-none"

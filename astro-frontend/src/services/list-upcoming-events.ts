@@ -22,6 +22,10 @@ async function listUpcomingEvents(args?: {
   const { page = 1, pageSize = 25, sortBy = "eventDate:asc" } = args ?? {};
 
   const queryParams = new URLSearchParams({
+    // Filter before pagination, using the parish day even on UTC Workers.
+    "filters[eventDate][$gte]": new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Kolkata",
+    }).format(new Date()),
     "populate[0]": "eventImage",
     "sort[0]": sortBy,
     "pagination[page]": String(page),

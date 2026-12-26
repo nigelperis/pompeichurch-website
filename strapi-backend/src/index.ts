@@ -1,6 +1,5 @@
 import { createFirstPublishNotificationMiddleware } from "./services/first-publish-middleware";
 import { sendFirstPublishNotifications } from "./services/first-publish-notifications";
-import { createCloudflarePagesRebuildMiddleware } from "./services/cloudflare-pages-rebuild";
 
 export default {
   register({ strapi }) {
@@ -10,7 +9,6 @@ export default {
         sendFirstPublishNotifications,
       ),
     );
-    strapi.documents.use(createCloudflarePagesRebuildMiddleware(strapi));
   },
   bootstrap() {},
 };

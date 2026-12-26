@@ -1,5 +1,4 @@
 ---
-export const prerender = true;
 import { Image } from "astro:assets";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
@@ -11,20 +10,17 @@ import { cn } from "~/helpers/cn";
 import { getWardNameKok } from "~/helpers/get-ward-names-kok";
 import placeholderImage from "~/assets/static-assets/blank.jpeg";
 
-export async function getStaticPaths() {
-  const { obituaries } = await listObituaries({ pageSize: 1000 });
-  return obituaries.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
-}
-
 const { slug } = Astro.params; // Get the slug from the URL
 const lang = getLangFromUrl(Astro.url) as Locale;
 const t = useTranslations(lang);
 
-const { obituaries } = await listObituaries({ pageSize: 1000 });
-const selectedObituary = obituaries.find((item) => item.slug === slug);
+const { obituaries: [selectedObituary] } = await listObituaries({
+  pageSize: 1,
+  filters: { slug: { $eq: slug } },
+});
 
 if (!selectedObituary) {
-  throw new Error(`Obituary not found: ${slug}`);
+  return Astro.rewrite("/404/");
 }
 
 const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
@@ -48,6 +44,21 @@ const pageTitle = selectedObituary
     ? `${selectedObituary.englishName}`
     : `${selectedObituary.konkaniName}`
   : "Obituary";
+
+const obituarySchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: selectedObituary.konkaniName || selectedObituary.englishName,
+  image: obituaryImage,
+  url: obituaryUrl,
+  ...(selectedObituary.dateOfDeath
+    ? { deathDate: selectedObituary.dateOfDeath }
+    : {}),
+  affiliation: {
+    "@type": "Organization",
+    "@id": "https://pompeichurch.in/#organization",
+  },
+};
 ---
 
 <Layout
@@ -59,6 +70,7 @@ const pageTitle = selectedObituary
   }
   image={absoluteImage}
   url={obituaryUrl}
+  extraSchemas={obituarySchema}
 >
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section class="flex flex-col gap-6 p-6 lg:p-8">

@@ -11,28 +11,27 @@ import { LanguageSwitcher } from "~/components/ui/LanguageSwitcher";
 import DecorativeLights from "./ui/DecorativeLights";
 import "~/styles/navbar-styles.css";
 
-const currentLocale = Astro.currentLocale;
+const originalUrl = new URL(Astro.originPathname, Astro.url);
 const showDecorativeLights =
   import.meta.env.PUBLIC_DECORATIVE_LIGHTS === "true";
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(originalUrl);
 const t = useTranslations(lang);
 
 // Load dynamic associations for nav with locale fallback to EN
 let associations: { slug: string; name: string }[] = [];
 try {
-  const [localizedAssocs, englishAssocs] = await Promise.all([
-    listAssociations({ locale: lang as Locale }),
-    listAssociations({ locale: Locale.EN }),
-  ]);
-  associations = localizedAssocs.length ? localizedAssocs : englishAssocs;
+  associations = await listAssociations({ locale: lang });
+  if (!associations.length && lang === Locale.KOK) {
+    associations = await listAssociations({ locale: Locale.EN });
+  }
 } catch (e) {
   associations = [];
 }
 ---
 
 <ScrollProgress />
-<header class="sticky top-0 z-10 w-full shadow-sm bg-white p-3 xl:px-28">
+<header class="sticky top-0 z-30 w-full shadow-sm bg-white p-3 xl:px-28">
   {showDecorativeLights && <DecorativeLights client:load />}
   <section class="flex items-center justify-between">
     <a href={lang === Locale.KOK ? "/kok/" : "/"}>
@@ -124,7 +123,12 @@ try {
         <Icon name="menu" class="mt-1" size={35} />
       </div>
       <div class="ml-5">
-        <LanguageSwitcher currentLocale={currentLocale as Locale} client:load />
+        <LanguageSwitcher
+          currentLocale={lang}
+          pathname={originalUrl.pathname}
+          search={Astro.url.search}
+          client:load
+        />
       </div>
     </div>
   </section>

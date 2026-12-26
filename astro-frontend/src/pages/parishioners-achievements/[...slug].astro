@@ -1,5 +1,4 @@
 ---
-export const prerender = true;
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import NetworkImage from "~/components/ui/network-image.astro";
@@ -13,12 +12,6 @@ import WhatsAppShare from "~/components/ui/whatsapp-share";
 import { SITE_URL } from "~/constants/index";
 import { Icon } from "astro-icon/components";
 import { getAdjacentAchievements } from "~/services/parishioners-achievements/get-adjacent-achievements";
-import { listParishionersAchievements } from "~/services/parishioners-achievements/list-achievements";
-
-export async function getStaticPaths() {
-  const { parishionersAchievements } = await listParishionersAchievements({ page: 1, pageSize: 1000 });
-  return parishionersAchievements.filter((item) => item.slug).map((item) => ({ params: { slug: item.slug } }));
-}
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -28,7 +21,7 @@ const { slug } = Astro.params;
 const achiever = await getAchiever(slug ?? "");
 
 if (!achiever) {
-  throw new Error(`Achievement not found: ${slug}`);
+  return Astro.rewrite("/404/");
 }
 
 const { prevAchievement, nextAchievement } =
@@ -61,6 +54,7 @@ const ogImage =
 ---
 
 <Layout
+  article={achiever}
   title={achiever.englishName}
   description={achiever.enAchievement}
   image={ogImage}
@@ -81,6 +75,7 @@ const ogImage =
 
       <div class="md:h-125 mt-6">
         <NetworkImage
+          alt={achiever.englishName ?? ""}
           src={achieverImage?.url}
           width={achieverImage?.width}
           height={achieverImage?.height}

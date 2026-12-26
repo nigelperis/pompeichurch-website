@@ -1,5 +1,5 @@
 ---
-export const prerender = true;
+import { pageNumber } from "~/helpers/page-urls";
 import Layout from "~/layouts/layout.astro";
 import ObituaryList from "~/components/sections/obituary/obituary-list.astro";
 import PushNotification from "~/components/push-notification.astro";
@@ -13,50 +13,25 @@ import { cn } from "~/helpers/cn";
 import { getWardNameKok } from "~/helpers/get-ward-names-kok";
 import { wards as allWards } from "~/constants/wards";
 import { ITEMS_PER_PAGE } from "~/constants/index.ts";
-import { wards } from "~/constants/wards";
 
-export function getStaticPaths() {
-  return wards.map((item) => ({ params: { ward: item.wardName.toLowerCase().replaceAll(" ", "-") } }));
-}
-
-const url = new URL(Astro.url);
 const lang = getLangFromUrl(Astro.url) as Locale;
 const t = useTranslations(lang);
 const { ward } = Astro.params;
 
-const currentPage = Number(url.searchParams.get("p")) || 1;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 
-const { obituaries } = await listObituaries({ pageSize: 1000 });
-
-const normalizedWard = decodeURIComponent(ward ?? "")
-  .toLowerCase()
-  .replace(/-/g, " ");
-const filteredObituaries = obituaries.filter(
-  (item) => item.ward?.toLowerCase() === normalizedWard,
-);
-
-const formattedObituaries = filteredObituaries
-  .map((obit) => {
-    const rawDate = obit.dateOfDeath ? new Date(obit.dateOfDeath) : new Date(0);
-    return {
-      ...obit,
-      formattedDate: obit.dateOfDeath
-        ? rawDate.toLocaleDateString(lang === Locale.KOK ? "kok-IN" : "en-IN", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })
-        : "Unknown Date",
-      dateSort: rawDate,
-    };
-  })
-  .sort((a, b) => b.dateSort.getTime() - a.dateSort.getTime());
-
-const totalPages = Math.ceil(formattedObituaries.length / ITEMS_PER_PAGE);
-const paginatedObituaries = formattedObituaries.slice(
-  (currentPage - 1) * ITEMS_PER_PAGE,
-  currentPage * ITEMS_PER_PAGE,
-);
+const normalizedWard = (ward ?? "").toLowerCase().replace(/-/g, " ");
+if (normalizedWard && !allWards.some(({ wardName }) => wardName.toLowerCase() === normalizedWard)) {
+  return Astro.rewrite("/404/");
+}
+const { obituaries, pagination } = await listObituaries({
+  page: currentPage,
+  pageSize: ITEMS_PER_PAGE,
+  ward: normalizedWard || undefined,
+});
+const totalPages = pagination.pageCount;
+if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
 
 const pageTitle = lang === Locale.KOK ? `Obituary` : `Obituary`;
 
@@ -69,7 +44,7 @@ const uniqueWards = allWards.map((ward) => ({
 const basePath = `${Astro.url.pathname}?`;
 ---
 
-<Layout title={pageTitle}>
+<Layout pagination={{ currentPage, totalPages }} title={pageTitle}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section class="flex flex-col p-6 lg:p-8">
       <PushNotification />
@@ -92,9 +67,9 @@ const basePath = `${Astro.url.pathname}?`;
           />
         </div>
       </div>
-      {paginatedObituaries.length > 0 ? (
+      {obituaries.length > 0 ? (
         <>
-          <ObituaryList obituaries={paginatedObituaries} />
+          <ObituaryList obituaries={obituaries} />
 
           {totalPages > 1 && (
             <Pagination

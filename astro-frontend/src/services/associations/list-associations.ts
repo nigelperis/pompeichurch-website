@@ -8,11 +8,12 @@ import { Locale } from "~/enums/locale";
 
 async function listAssociations(args?: {
   locale?: Locale;
-}): Promise<Pick<Association, "slug" | "name">[]> {
+}): Promise<Pick<Association, "slug" | "name" | "updatedAt">[]> {
   const { locale } = args || {};
   const params = new URLSearchParams({
     "fields[0]": "slug",
     "fields[1]": "name",
+    "fields[2]": "updatedAt",
     "pagination[page]": "1",
     "pagination[pageSize]": "100",
     "sort[0]": "createdAt:asc",
@@ -24,7 +25,11 @@ async function listAssociations(args?: {
     queryParams: params,
   });
 
-  return (res?.data ?? []).map((a) => ({ slug: a.slug, name: a.name }));
+  return (res?.data ?? []).map(({ slug, name, updatedAt }) => ({
+    slug,
+    name,
+    updatedAt,
+  }));
 }
 
 export { listAssociations };

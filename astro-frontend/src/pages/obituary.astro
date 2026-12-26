@@ -1,4 +1,5 @@
 ---
+import { pageNumber } from "~/helpers/page-urls";
 import Layout from "~/layouts/layout.astro";
 import ObituaryList from "~/components/sections/obituary/obituary-list.astro";
 import PushNotification from "~/components/push-notification.astro";
@@ -21,37 +22,19 @@ const t = useTranslations(lang);
 
 const selectedWard = url.searchParams.get("ward");
 const normalizedWard = selectedWard?.toLowerCase().replace(/-/g, " ") ?? "";
-const currentPage = Number(url.searchParams.get("p")) || 1;
+const currentPage = pageNumber(Astro.url);
+if (currentPage === null) return Astro.rewrite("/404/");
 
-const { obituaries } = await listObituaries({ pageSize: 1000 });
-
-const filteredObituaries = normalizedWard
-  ? obituaries.filter((item) => item.ward?.toLowerCase() === normalizedWard)
-  : obituaries;
-
-const formattedObituaries = filteredObituaries
-  .map((obit) => {
-    const rawDate = obit.dateOfDeath ? new Date(obit.dateOfDeath) : new Date(0);
-    return {
-      ...obit,
-      formattedDate: obit.dateOfDeath
-        ? rawDate.toLocaleDateString(lang === Locale.KOK ? "kok-IN" : "en-IN", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })
-        : "Unknown Date",
-      dateSort: rawDate,
-    };
-  })
-  .sort((a, b) => b.dateSort.getTime() - a.dateSort.getTime());
-
-const totalPages = Math.ceil(formattedObituaries.length / ITEMS_PER_PAGE);
-
-const paginatedObituaries = formattedObituaries.slice(
-  (currentPage - 1) * ITEMS_PER_PAGE,
-  currentPage * ITEMS_PER_PAGE,
-);
+if (normalizedWard && !allWards.some(({ wardName }) => wardName.toLowerCase() === normalizedWard)) {
+  return Astro.rewrite("/404/");
+}
+const { obituaries, pagination } = await listObituaries({
+  page: currentPage,
+  pageSize: ITEMS_PER_PAGE,
+  ward: normalizedWard || undefined,
+});
+const totalPages = pagination.pageCount;
+if (currentPage > Math.max(1, totalPages)) return Astro.rewrite("/404/");
 
 const uniqueWards = allWards.map((ward) => ({
   name: ward.wardName,
@@ -65,7 +48,7 @@ const basePath = selectedWard
 
 const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
 
-const firstObituary = formattedObituaries?.[0];
+const firstObituary = obituaries[0];
 
 const ogTitle =
   totalPages > 1
@@ -88,11 +71,10 @@ const ogImageUrl = firstObituary?.image?.url
     });
 ---
 
-<Layout
+<Layout pagination={{ currentPage, totalPages, ward: selectedWard }}
   title={ogTitle}
   description={ogDescription}
   image={ogImageUrl}
-  url={Astro.url.toString()}
 >
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section id="obituary" class="flex flex-col p-6 lg:p-8">
@@ -109,7 +91,7 @@ const ogImageUrl = firstObituary?.image?.url
         </h1>
 
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          {obituaries.length > 0 && (
+          {(obituaries.length > 0 || selectedWard) && (
             <div class="order-1 w-full md:order-1 md:max-w-md">
               <ObituarySearch
                 client:load
@@ -129,9 +111,9 @@ const ogImageUrl = firstObituary?.image?.url
         </div>
       </div>
 
-      {paginatedObituaries.length > 0 ? (
+      {obituaries.length > 0 ? (
         <>
-          <ObituaryList obituaries={paginatedObituaries} />
+          <ObituaryList obituaries={obituaries} />
           {totalPages >= 1 && (
             <Pagination
               currentPage={currentPage}

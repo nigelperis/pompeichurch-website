@@ -10,79 +10,47 @@ export const GET: APIRoute = async ({ url }) => {
   const eventId = Number(rawId);
 
   if (!rawId) {
-    return new Response(JSON.stringify({ error: "Missing required param: id" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json(
+      { error: "Missing required param: id" },
+      { status: 400 },
+    );
   }
-  if (!Number.isInteger(eventId) || eventId <= 0) {
-    return new Response(JSON.stringify({ error: "Invalid event id" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+    return Response.json({ error: "Invalid event id" }, { status: 400 });
   }
 
-  const buildParams = (extra: Record<string, string>) => {
-    const params = new URLSearchParams(extra);
+  // Strapi caps page size at 100. Follow its pagination and count only
+  // preceding rows in the same order as the listing (including association filters).
+  let offset = 0;
+  let pageCount = 1;
+  for (let page = 1; page <= pageCount; page++) {
+    const params = new URLSearchParams({
+      "fields[0]": "slug",
+      "pagination[page]": String(page),
+      "pagination[pageSize]": "100",
+      "pagination[withCount]": "true",
+    });
     EVENT_DEFAULT_SORT.forEach((sort, index) =>
       params.append(`sort[${index}]`, sort),
     );
     if (associationSlug) {
       params.append("filters[association][slug][$eq]", associationSlug);
     }
-    return params;
-  };
-
-  const count = await strapiFetch<EventData>({
-    endpoint: ROUTES.EVENTS,
-    queryParams: buildParams({
-      "fields[0]": "id",
-      "pagination[page]": "1",
-      "pagination[pageSize]": "1",
-      "pagination[withCount]": "true",
-    }),
-  });
-  const total = count?.meta?.pagination?.total ?? 0;
-  if (!total) {
-    return new Response(JSON.stringify({ error: "Event not found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const ids: number[] = [];
-  let slug = "";
-  const pageSize = 100;
-  for (let page = 1; page <= Math.ceil(total / pageSize); page++) {
-    const data = await strapiFetch<EventData>({
+    const result = await strapiFetch<EventData>({
       endpoint: ROUTES.EVENTS,
-      queryParams: buildParams({
-        "fields[0]": "id",
-        "fields[1]": "slug",
-        "pagination[page]": String(page),
-        "pagination[pageSize]": String(pageSize),
-      }),
+      queryParams: params,
     });
-    for (const item of data?.data ?? []) {
-      ids.push(item.id);
-      if (item.id === eventId) slug = item.slug ?? "";
+    if (!result?.data.length) break;
+    const index = result.data.findIndex((event) => event.id === eventId);
+    if (index !== -1) {
+      return Response.json({
+        page: Math.floor((offset + index) / ITEMS_PER_PAGE) + 1,
+        slug: result.data[index].slug,
+      });
     }
-    if (slug) break;
+    offset += result.data.length;
+    pageCount = result.meta.pagination.pageCount;
   }
 
-  const index = ids.indexOf(eventId);
-  if (index === -1) {
-    return new Response(JSON.stringify({ error: "Event not found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  return new Response(
-    JSON.stringify({
-      page: Math.floor(index / ITEMS_PER_PAGE) + 1,
-      slug,
-    }),
-    { status: 200, headers: { "Content-Type": "application/json" } },
-  );
+  return Response.json({ error: "Event not found" }, { status: 404 });
 };

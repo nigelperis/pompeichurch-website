@@ -1,5 +1,4 @@
 ---
-export const prerender = true;
 import "@fontsource-variable/noto-sans-kannada";
 import "@fontsource-variable/roboto";
 import "~/styles/global.css";
@@ -10,7 +9,8 @@ import { cn } from "~/helpers/cn";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { Locale } from "~/enums/locale";
 
-const lang = getLangFromUrl(Astro.url);
+Astro.response.status = 404;
+const lang = getLangFromUrl(new URL(Astro.originPathname, Astro.url));
 const t = useTranslations(lang);
 const isKonkani = lang === Locale.KOK;
 const homeUrl = isKonkani ? "/kok/" : "/";
@@ -21,7 +21,8 @@ const homeUrl = isKonkani ? "/kok/" : "/";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>404 | Page Not Found</title>
+    <meta name="robots" content="noindex" />
+    <title>404 | {t("error.404-heading")}</title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />

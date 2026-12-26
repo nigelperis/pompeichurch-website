@@ -32,7 +32,7 @@ const themes: Record<
     panel: "bg-white",
     backdrop: "bg-black/40",
     overlay: "",
-    closeButton: "hover:text-red-700",
+    closeButton: "bg-white/90 shadow-sm hover:bg-white hover:text-red-700",
     message: "text-gray-800",
     title: "text-gray-900",
   },
@@ -112,7 +112,16 @@ export default function SeasonalPopup({
     const focusableSelector =
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-    const preventScroll = (event: Event) => event.preventDefault();
+    const preventScroll = (event: Event) => {
+      if (
+        variant === "christmas" &&
+        event.target instanceof Node &&
+        dialogRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -176,7 +185,7 @@ export default function SeasonalPopup({
       window.scrollTo(0, scrollPosition);
       previouslyFocusedElement?.focus();
     };
-  }, [isVisible]);
+  }, [isVisible, variant]);
 
   if (!isVisible) return null;
 
@@ -195,7 +204,7 @@ export default function SeasonalPopup({
         aria-label={title ? undefined : resolvedMessage}
         aria-describedby={title ? `seasonal-${variant}-message` : undefined}
         onClick={(e) => e.stopPropagation()}
-        className={`seasonal-popup-panel relative max-h-[calc(100dvh-2rem)] w-full ${variant === "anniversary" ? "overflow-y-auto" : "overflow-hidden"} rounded-3xl text-center shadow-2xl ${variant === "monthi" ? "max-w-lg" : variant === "anniversary" ? "max-w-2xl" : "max-w-md"} ${theme.border} ${theme.panel}`}
+        className={`seasonal-popup-panel relative max-h-[calc(100dvh-2rem)] w-full ${variant === "anniversary" || variant === "christmas" ? "overflow-y-auto overscroll-contain" : "overflow-hidden"} rounded-3xl text-center shadow-2xl ${variant === "monthi" ? "max-w-lg" : variant === "anniversary" ? "max-w-2xl" : "max-w-md"} ${theme.border} ${theme.panel}`}
         style={
           theme.backgroundImage
             ? { backgroundImage: theme.backgroundImage }
@@ -213,6 +222,19 @@ export default function SeasonalPopup({
         </button>
 
         <div className="overflow-hidden">
+          {variant === "christmas" && (
+            // Photo by Jeswin Thomas: https://www.pexels.com/photo/1652555/
+            <picture>
+              <source srcSet="/christmas-nativity.avif" type="image/avif" />
+              <img
+                src="/christmas-nativity.jpg"
+                alt=""
+                width={900}
+                height={600}
+                className="h-[clamp(4rem,32dvh,16rem)] w-full object-cover object-[center_55%]"
+              />
+            </picture>
+          )}
           {(variant === "monthi" || variant === "anniversary") && (
             <div className="relative overflow-hidden">
               <img
@@ -248,7 +270,7 @@ export default function SeasonalPopup({
           )}
 
           <div
-            className={`relative ${variant === "monthi" ? "px-[clamp(0.75rem,2.5dvh,1.75rem)] py-[clamp(1.5rem,4dvh,2.25rem)]" : variant === "anniversary" ? "px-6 pb-6 pt-2 sm:p-8" : "p-8"} ${theme.overlay}`}
+            className={`relative ${variant === "monthi" ? "px-[clamp(0.75rem,2.5dvh,1.75rem)] py-[clamp(1.5rem,4dvh,2.25rem)]" : variant === "anniversary" ? "px-6 pb-6 pt-2 sm:p-8" : variant === "christmas" ? "px-5 py-[clamp(0.75rem,4dvh,2rem)] sm:px-8" : "p-8"} ${theme.overlay}`}
           >
             {title && (
               <h2
@@ -260,7 +282,7 @@ export default function SeasonalPopup({
             )}
             <p
               id={`seasonal-${variant}-message`}
-              className={`${variant === "monthi" ? "text-[clamp(0.75rem,2.2dvh,1.125rem)] leading-[1.45]" : variant === "anniversary" ? "whitespace-pre-line text-justify text-sm leading-relaxed sm:text-base" : "leading-relaxed sm:text-lg"} font-medium ${title ? (variant === "monthi" ? "mt-[clamp(0.375rem,1.5dvh,1rem)]" : "mt-3 sm:mt-4") : "pt-3 sm:pt-4"} ${theme.message}`}
+              className={`${variant === "monthi" ? "text-[clamp(0.75rem,2.2dvh,1.125rem)] leading-[1.45]" : variant === "anniversary" ? "whitespace-pre-line text-justify text-sm leading-relaxed sm:text-base" : "leading-relaxed sm:text-lg"} font-medium ${title ? (variant === "monthi" ? "mt-[clamp(0.375rem,1.5dvh,1rem)]" : "mt-3 sm:mt-4") : variant === "christmas" ? "" : "pt-3 sm:pt-4"} ${theme.message}`}
             >
               {resolvedMessage}
             </p>

@@ -1,4 +1,6 @@
 import partytown from "@astrojs/partytown";
+import node from "@astrojs/node";
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import icon from "astro-icon";
@@ -10,16 +12,19 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// https://astro.build/config
+const useNode = process.env.ASTRO_TARGET === "node";
 export default defineConfig({
   output: "server",
-  adapter: cloudflare({
-    imageService: {
-      build: "compile",
-      runtime: "passthrough",
-    },
-    prerenderEnvironment: "node",
-  }),
+  cache: useNode ? undefined : { provider: cacheCloudflare() },
+  adapter: useNode
+    ? node({ mode: "standalone" })
+    : cloudflare({
+        imageService: {
+          build: "compile",
+          runtime: "passthrough",
+        },
+        prerenderEnvironment: "node",
+      }),
   prefetch: true,
   compressHTML: true,
   site: "https://pompeichurch.in",
@@ -59,9 +64,16 @@ export default defineConfig({
       noExternal: ["aos"],
     },
     build: {
-      minify: false,
+      minify: "terser",
       rollupOptions: {},
       cssCodeSplit: true,
+      terserOptions: {
+        compress: {
+          drop_console: false,
+          drop_debugger: true,
+          ie8: false,
+        },
+      },
     },
   },
 });

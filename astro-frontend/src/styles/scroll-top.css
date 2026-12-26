@@ -7,49 +7,93 @@
   justify-content: center;
   width: 56px;
   height: 56px;
-  border: none;
-  outline: none;
-  cursor: pointer;
-  background: transparent;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
+  background: #fffdf4;
+  box-shadow:
+    0 6px 18px rgba(69, 53, 0, 0.18),
+    0 1px 4px rgba(69, 53, 0, 0.1);
+  cursor: pointer;
   z-index: 100;
-
-  transition: opacity 0.2s;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 .scroll-to-top.visible {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transform: translateY(0);
 }
-
+.scroll-to-top:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 9px 22px rgba(69, 53, 0, 0.23),
+    0 2px 5px rgba(69, 53, 0, 0.12);
+}
+.scroll-to-top:active {
+  transform: translateY(0);
+}
+.scroll-to-top:focus-visible {
+  outline: 3px solid #171717;
+  outline-offset: 3px;
+}
 .scroll-progress-icon {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
+.scroll-progress-icon > svg:first-child circle:first-child {
+  fill: #fffdf4;
+  stroke: #e8e8e8;
+  stroke-width: 2;
+}
 .progress-ring {
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
   transition: stroke-dashoffset 0.2s linear;
+  stroke: var(--color-natgeo-yellow, #ffdd00);
+  stroke-width: 3;
 }
-
 .arrow-icon {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 1;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #30260e;
+  transition: transform 0.25s ease;
+}
+.scroll-to-top:hover .arrow-icon {
+  transform: translate(-50%, -58%);
+}
+.arrow-icon path {
+  stroke-width: 3;
+  stroke: #30260e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top,
+  .arrow-icon,
+  .progress-ring {
+    transition: none;
+  }
 }
 
-.arrow-icon path {
-  stroke-width: 4;
-  stroke: #fff;
+@media (max-width: 767px) {
+  .snow-toggle {
+    bottom: 58px !important;
+    transform: translateY(50%);
+  }
 }

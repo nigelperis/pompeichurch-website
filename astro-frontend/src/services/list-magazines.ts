@@ -65,6 +65,23 @@ async function getMagazineBySlug(
   return magazines[0];
 }
 
+// The year selector and pinned centenary issue both need the full issue order.
+export async function magazineArchive() {
+  const issues: PompeichemFalkem[] = [];
+  let page = 1;
+  let pageCount: number;
+  do {
+    const { magazines, pagination } = await listMagazines({
+      page,
+      pageSize: 100,
+    });
+    issues.push(...magazines);
+    pageCount = pagination.pageCount;
+    page++;
+  } while (page <= pageCount);
+  return issues;
+}
+
 export { getMagazineBySlug, listMagazines };
 
 function buildMagazineQueryParams({
@@ -76,9 +93,13 @@ function buildMagazineQueryParams({
 }: Required<Pick<ListMagazinesArgs, "page" | "pageSize" | "sortBy">> &
   Pick<ListMagazinesArgs, "slug" | "year">): URLSearchParams {
   const queryParams = new URLSearchParams({
-    "populate[0]": "coverImage",
-    "populate[1]": "pdfFile",
+    "populate[coverImage][fields][0]": "url",
+    "populate[coverImage][fields][1]": "width",
+    "populate[coverImage][fields][2]": "height",
+    "populate[coverImage][fields][3]": "formats",
+    "populate[pdfFile][fields][0]": "url",
     "sort[0]": sortBy,
+    "sort[1]": "id:desc",
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),
   });

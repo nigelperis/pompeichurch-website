@@ -1,5 +1,4 @@
 ---
-export const prerender = true;
 import Layout from "~/layouts/layout.astro";
 import { Icon } from "astro-icon/components";
 import { getLangFromUrl } from "~/i18n/utils";
@@ -13,12 +12,6 @@ import { SITE_URL } from "~/constants/index";
 import WhatsAppShare from "~/components/ui/whatsapp-share";
 import { cn } from "~/helpers/cn";
 import { getAdjacentEvents } from "~/services/events/get-adjacent-events";
-import { listEvents } from "~/services/events/list-events";
-
-export async function getStaticPaths() {
-  const { events } = await listEvents({ page: 1, pageSize: 1000 });
-  return events.filter((event) => event.slug).map((event) => ({ params: { slug: event.slug } }));
-}
 
 const { slug } = Astro.params;
 const lang = getLangFromUrl(Astro.url);
@@ -27,7 +20,7 @@ const lang = getLangFromUrl(Astro.url);
 const event = await getEvent(slug ?? "");
 
 if (!event) {
-  throw new Error(`Event not found: ${slug}`);
+  return Astro.rewrite("/404/");
 }
 
 // Centralized event URL generation
@@ -67,6 +60,7 @@ const socialLinks = [
 ---
 
 <Layout
+  article={event}
   title={event.englishTitle}
   description={event.shortDescriptionEn ?? ""}
   image={ogImage}
@@ -87,6 +81,7 @@ const socialLinks = [
 
       <div class="flex items-center justify-center py-6 lg:py-8">
         <NetworkImage
+          alt={event.englishTitle ?? ""}
           src={eventImage.url}
           width={eventImage.width}
           height={eventImage.height}

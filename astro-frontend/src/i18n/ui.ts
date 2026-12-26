@@ -7,6 +7,17 @@ export const defaultLang: keyof typeof languages = "en";
 
 export const ui = {
   en: {
+    "seo.home.description":
+      "Find Sunday and weekday Mass timings, upcoming events, parish news and contact details for Our Lady of Pompei Church in Gurpur Kaikamba, near Mangalore.",
+    "seo.centenary-hall.description":
+      "View photos and details of Centenary Memorial Hall at Our Lady of Pompei Church in Gurpur Kaikamba. The hall accommodates 200 guests.",
+    "seo.pompei-sabha-bhavan.description":
+      "Explore Pompei Sabha Bhavan at Our Lady of Pompei Church in Gurpur Kaikamba. View photos and details of the hall, which accommodates 500 guests.",
+    "seo.gallery.description":
+      "Browse photos of parish life and celebrations at Our Lady of Pompei Church in Gurpur Kaikamba.",
+
+    "christmas.pause": "Stop snow",
+    "christmas.resume": "Start snow",
     "nav.home": "Home",
     "nav.about-us": "About Us",
     "nav.associations": "Associations",
@@ -138,6 +149,7 @@ export const ui = {
     "rosamysticaconvent.title": "Rosa Mystica Convent",
     "hall.title": "Pompei Sabha Bhavan",
     "centenaryhall.title": "Centenary Memorial Hall",
+    "centenaryhall.exterior": "Centenary Memorial Hall exterior",
     "church.patron": "Vailankani Mai",
     "parishioners-achievements.subtitle":
       "Celebrating the excellence of our parishioners and giving glory to God through their gifts, efforts, and achievements.",
@@ -272,6 +284,17 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "hall.pompei-sabha-bhavan-exterior": "Pompei Sabha Bhavan Exterior",
   },
   kok: {
+    "seo.home.description":
+      "ಪೊಂಪೈ ಮಾಯೆಚಿ ಫಿರ್ಗಜ್, ಗುರ್ಪುರ್ ಕೈಕಂಬ. ಮಿಸಾಚೊ ವೇಳ್, ಫುಡ್ಲಿಂ ಕಾರ್ಯಿಂ ಆನಿ ಫಿರ್ಗಜೆಂತ್ಲ್ಯಾ ಘಡಿತಾಂಚಿ ಝಳಕ್.",
+    "seo.centenary-hall.description":
+      "ಶತಾಬ್ದಿ ಸ್ಮಾರಕ್ ಭವನ್, ಗುರ್ಪುರ್ ಕೈಕಂಬ. ಕ್ಷಮತಾ: 200. ಭವನಾಚ್ಯೊ ತಸ್ವಿರೊ ಆನಿ ವೇಳಾಚಿ ಮಾಹೆತ್.",
+    "seo.pompei-sabha-bhavan.description":
+      "ಪೊಂಪೈ ಸಭಾ ಭವನ್, ಗುರ್ಪುರ್ ಕೈಕಂಬ. ಕ್ಷಮತಾ: 500. ಭವನಾಚ್ಯೊ ತಸ್ವಿರೊ ಆನಿ ವೇಳಾಚಿ ಮಾಹೆತ್.",
+    "seo.gallery.description":
+      "ಪೊಂಪೈ ಮಾಯೆಚಿ ಫಿರ್ಗಜ್, ಗುರ್ಪುರ್ ಕೈಕಂಬ. ಆಮ್ಚ್ಯಾ ಫಿರ್ಗಜೆಂತ್ಲ್ಯಾ ಘಡಿತಾಂಚ್ಯೊ ತಸ್ವಿರೊ.",
+
+    "christmas.pause": "ಹಿಂವ್ ಬಂದ್",
+    "christmas.resume": "ಹಿಂವ್ ಸುರು",
     "nav.home": "ಹೋಮ್",
     "nav.about-us": "ಆಮ್ಚಿ ಫಿರ್ಗಜ್",
     "nav.institutions": "ಸಂಸ್ಥೆ",
@@ -399,6 +422,7 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "rosamysticaconvent.title": "ರೋಸಾ ಮಿಸ್ತಿಕಾ ಕೊವೆಂತ್",
     "hall.title": "ಪೊಂಪೈ ಸಭಾ ಭವನ್",
     "centenaryhall.title": "ಶತಾಬ್ದಿ ಸ್ಮಾರಕ್ ಭವನ್",
+    "centenaryhall.exterior": "ಶತಾಬ್ದಿ ಸ್ಮಾರಕ್ ಭವನ್ ಭಾಯ್ಲ್ಯಾನ್",
     "church.patron": "ವೈಲಂಕಣಿ ಮಾಯ್",
     "parishioners-achievements.subtitle":
       "ಫಿರ್ಗಜ್‌ಗಾರಾಂನಿ ದೆವಾ ಥಾವ್ನ್ ಲಾಬ್ಲೆಲ್ಯಾ ದೆಣ್ಯಾವರ್ವಿಂ ಆನಿ ಪರಿಶ್ರಮಾದ್ವಾರಿಂ ಕೆಲ್ಲ್ಯಾ ಸಾಧನಾಕ್ ಉಲ್ಲಾಸ್ ಪಾಟವ್ನ್ ಬರೆಂ ಮಾಗ್ಚೆಂ ಪಾನ್.",

@@ -36,7 +36,7 @@ export function getMagazinePagePath(
   lang: Locale = Locale.EN,
 ): string {
   const prefix = lang === Locale.KOK ? "/kok" : "";
-  return `${prefix}/pompeichem-falkem/${magazine.slug}`;
+  return `${prefix}/pompeichem-falkem/${magazine.slug}/`;
 }
 
 export function getMagazineCoverImage(magazine: PompeichemFalkem) {
@@ -72,4 +72,28 @@ export function isCentenaryEdition(
   if (!centenary) return input;
 
   return [latest, centenary, ...rest.filter((m) => m.id !== centenary.id)];
+}
+
+export function magazineListSchema(issues: PompeichemFalkem[], lang: Locale) {
+  if (!issues.length) return undefined;
+  const base = import.meta.env.PUBLIC_STRAPI_URL;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: issues.map((issue, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "PublicationIssue",
+        name: getMagazineDisplayTitle(issue, lang),
+        datePublished: issue.dateOfPublish,
+        image: new URL(getMagazineCoverImage(issue).url, base).href,
+        url: new URL(issue.pdfFile.url, base).href,
+        isPartOf: {
+          "@type": "Periodical",
+          name: ui[lang]["nav.pompeichem-falkem"],
+        },
+      },
+    })),
+  };
 }

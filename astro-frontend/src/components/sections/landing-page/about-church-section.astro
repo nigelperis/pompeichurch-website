@@ -14,7 +14,13 @@ import HoverableLink from "~/components/ui/hoverable-link.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const optimizedGrottoImage = await getImage({ src: maryGrotto });
+const optimizedGrottoImage = await getImage({
+  src: maryGrotto,
+  width: 1280,
+  height: 854,
+  format: "webp",
+  quality: 78,
+});
 const historyUrl =
   lang === Locale.EN ? "/parish-history" : "/kok/parish-history";
 ---
@@ -24,14 +30,14 @@ const historyUrl =
   class="relative flex flex-col gap-y-8 bg-black/70 bg-cover bg-center py-8 text-white bg-blend-darken"
 >
   <section class="mx-6 mt-6 flex flex-col lg:mx-12 xl:mx-28 lg:mb-3 lg:mt-0">
-    <h1
+    <h2
       data-aos="fade-right"
       class={cn("font-black text-5xl leading-tight tracking-wider pb-2", {
         "font-bold": lang === Locale.KOK,
       })}
     >
       {t("landing.about-church")}
-    </h1>
+    </h2>
     <div class="flex flex-col items-center gap-x-10 xl:flex-row-reverse">
       <div class="lg:gap-12 relative flex w-full min-w-0 flex-col gap-1 bg-cover bg-center pb-2 xl:flex-1 xl:gap-14">
         <p class="max-w-2xl text-justify text-base leading-7 drop-shadow-xl lg:max-w-fit">
