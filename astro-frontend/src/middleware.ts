@@ -1,5 +1,16 @@
 import { defineMiddleware } from "astro:middleware";
 
+// Apply cache policy after rendering so redirects, errors and private responses
+// never inherit a public lifetime from a route rule.
+const contentTTL = 60;
+const sectionTags: Record<string, string> = {
+  "/": "homepage",
+  "/events": "events",
+  "/obituary": "obituaries",
+  "/parishioners-achievements": "achievements",
+  "/pompeichem-falkem": "magazines",
+};
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
 
@@ -24,14 +35,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
     !response.headers.has("set-cookie") &&
     !/private|no-store/i.test(response.headers.get("Cache-Control") ?? "")
   ) {
+    const path =
+      url.pathname.replace(/^\/kok(?=\/|$)/, "").replace(/\/$/, "") || "/";
+    const tag = sectionTags[path];
     context.cache.set({
-      maxAge: 300,
-      swr: 900,
-      tags: [url.pathname],
+      maxAge: contentTTL,
+      tags: tag ? [url.pathname, tag] : [url.pathname],
     });
     response.headers.set(
       "Cache-Control",
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=900",
+      `public, max-age=0, s-maxage=${contentTTL}, must-revalidate`,
     );
   }
 
