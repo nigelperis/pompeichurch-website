@@ -1,13 +1,13 @@
 import { defineConfig } from "cf/config";
 
-// The dedicated branch Worker is served only by its dashboard-managed
-// preview.pompeichurch.in/* route. PR previews use the hybrid Worker.
+// Each branch preview has its own dashboard-managed hostname.
+const cmsPreview = process.env.POMPEI_CMS_PREVIEW === "true";
 const branchPreview = process.env.POMPEI_BRANCH_PREVIEW === "true";
 
 export default defineConfig({
   worker: {
-    name: branchPreview ? "pompei-preview-router" : "pompei-church-hybrid",
-    ...(branchPreview && { workersDev: false, previewUrls: false }),
+    name: cmsPreview ? "pompei-cms-preview" : branchPreview ? "pompei-preview-router" : "pompei-church-hybrid",
+    ...((branchPreview || cmsPreview) && { workersDev: false, previewUrls: false }),
     compatibilityDate: "2026-12-18",
     observability: {
       enabled: true,
