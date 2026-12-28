@@ -23,7 +23,7 @@ if (!selectedObituary) {
   return Astro.rewrite("/404/");
 }
 
-const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
+const baseURL = import.meta.env.PUBLIC_PAGES_OBITUARIES === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL;
 const absoluteImage = selectedObituary.image?.formats?.medium?.url
   ? new URL(selectedObituary.image.formats.medium.url, baseURL).toString()
   : selectedObituary.image?.url

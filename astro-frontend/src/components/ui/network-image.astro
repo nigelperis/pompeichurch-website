@@ -28,8 +28,8 @@ const urlToUse = baseUrl
   : new URL(src, import.meta.env.PUBLIC_STRAPI_URL);
 ---
 
-{urlToUse.pathname.startsWith("/event-media/") &&
-import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? (
+{(urlToUse.pathname.startsWith("/event-media/") && import.meta.env.PUBLIC_PAGES_EVENTS === "true") ||
+(urlToUse.pathname.startsWith("/obituary-media/") && import.meta.env.PUBLIC_PAGES_OBITUARIES === "true") ? (
   <img
     src={urlToUse.pathname}
     {width}

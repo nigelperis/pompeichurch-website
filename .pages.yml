@@ -1,7 +1,14 @@
 media:
-  input: astro-frontend/public/event-media
-  output: /event-media
-  extensions: [jpg, jpeg, webp, png, avif]
+  - name: events
+    label: Event photos
+    input: astro-frontend/public/event-media
+    output: /event-media
+    extensions: [jpg, jpeg, webp, png, avif]
+  - name: portraits
+    label: Obituary photos
+    input: astro-frontend/public/obituary-media
+    output: /obituary-media
+    extensions: [jpg, jpeg, webp, png, avif]
 content:
   - name: events
     label: Parish events
@@ -31,3 +38,44 @@ content:
       - { name: updatedAt, type: string, hidden: true }
       - { name: coverWidth, type: number, hidden: true }
       - { name: coverHeight, type: number, hidden: true }
+  - name: obituaries
+    label: Obituaries
+    type: collection
+    path: astro-frontend/src/content/obituaries
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: englishName
+      fields: [portrait, englishName, konkaniName, ward, dateOfDeath]
+      sort: [dateOfDeath, englishName]
+      default: { sort: dateOfDeath, order: desc }
+    fields:
+      - { name: englishName, label: English name, type: string, required: true }
+      - { name: konkaniName, label: Konkani name, type: string, required: true }
+      - { name: portrait, label: Photo, type: image, options: { media: portraits } }
+      - { name: age, label: Age, type: number, options: { min: 0, step: 1 } }
+      - { name: dateOfDeath, label: Date of death, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: ward
+        label: Ward
+        type: select
+        options:
+          values: [Addoor, Church, Gurpur, Kandar A, Kandar B, Kowdoor A, Kowdoor B, Monel, Pompei A, Pompei B]
+      - name: relationType
+        label: Relationship
+        type: select
+        options:
+          values: [H/O, W/O, S/O, D/O, Brother of, Sister of]
+      - { name: relationNameEn, label: Relative’s name (English), type: string }
+      - { name: relationNameKok, label: Relative’s name (Konkani), type: string }
+      - { name: funeralDate, label: Funeral date, type: date, options: { format: yyyy-MM-dd } }
+      - { name: startsFromChurch, label: Starts from church, type: boolean, default: false }
+      - { name: homeTime, label: Departure time, type: string, description: 'Local time in 24-hour format, e.g. 14:30' }
+      - { name: massTime, label: Mass time, type: string, description: 'Local time in 24-hour format, e.g. 15:00' }
+      - { name: funeralDetailsUpdatedOn, label: Funeral details updated on, type: date, options: { format: yyyy-MM-dd } }
+      - { name: youtubeLink, label: YouTube link, type: string }
+      - { name: id, type: number, hidden: true }
+      - { name: createdAt, type: string, hidden: true }
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: publishedAt, type: string, hidden: true }
+      - { name: portraitWidth, type: number, hidden: true }
+      - { name: portraitHeight, type: number, hidden: true }

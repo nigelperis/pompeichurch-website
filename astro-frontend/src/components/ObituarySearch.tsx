@@ -208,7 +208,7 @@ export default function ObituarySearch({ locale, ward }: Props) {
                   const obituaryImage = obituary.image?.formats?.thumbnail?.url
                     ? new URL(
                         obituary.image.formats.thumbnail.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
+                        import.meta.env.PUBLIC_PAGES_OBITUARIES === "true" ? window.location.origin : import.meta.env.PUBLIC_STRAPI_URL,
                       ).toString()
                     : placeholderImage?.src;
 

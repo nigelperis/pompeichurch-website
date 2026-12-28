@@ -21,7 +21,7 @@ const obituaryDataFormatted = obituaries
     const imageUrl = obituary.image?.url
       ? new URL(
           obituary.image.url,
-          import.meta.env.PUBLIC_STRAPI_URL,
+          import.meta.env.PUBLIC_PAGES_OBITUARIES === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
         ).toString()
       : placeholderImage?.src; // Fallback to a single placeholder image
 

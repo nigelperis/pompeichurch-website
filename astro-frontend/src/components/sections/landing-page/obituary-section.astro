@@ -25,7 +25,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
     obituary.slug ??
     `${(obituary.englishName ?? "").replace(/\s+/g, "-").toLowerCase()}-${obituary.id}`,
   imageUrl: obituary.image?.url
-    ? new URL(obituary.image.url, import.meta.env.PUBLIC_STRAPI_URL).toString()
+    ? new URL(obituary.image.url, import.meta.env.PUBLIC_PAGES_OBITUARIES === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL).toString()
     : placeholderImage?.src,
 }));
 ---
