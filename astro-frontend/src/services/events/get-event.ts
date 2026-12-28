@@ -9,6 +9,10 @@ import { ROUTES } from "~/constants/strapi-endpoints";
  * @returns {Promise<Event | undefined>} A promise resolving to the event object if found, or `undefined` if not.
  */
 async function getEvent(slug: string): Promise<Event | undefined> {
+  if (import.meta.env.PUBLIC_PAGES_EVENTS === "true") {
+    const { pagesEvents } = await import("./pages-events");
+    return (await pagesEvents()).find((event) => event.slug === slug);
+  }
   const queryParams = new URLSearchParams({
     "populate[0]": "eventImage",
     "filters[slug][$eq]": slug,

@@ -3,6 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
+    "dev:events": "ASTRO_TARGET=node PUBLIC_PAGES_EVENTS=true PUBLIC_ENVIRONMENT=preview astro dev --host 127.0.0.1",
     "dev": "astro dev --host",
     "start": "node ./dist/server/entry.mjs",
     "build": "astro check && astro build",
@@ -37,6 +38,7 @@
     "fuse.js": "7.5.0",
     "imagesloaded": "5.0.0",
     "masonry-layout": "4.2.2",
+    "micromark": "4.0.2",
     "photoswipe": "5.4.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",

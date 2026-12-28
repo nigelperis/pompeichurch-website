@@ -99,7 +99,11 @@ interface Event {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
-  eventImage?: EventImage;
+  markdown?: { en: string; kok: string };
+  associationSlug?: string;
+  eventImage?:
+    | EventImage
+    | { url: string; width: number; height: number; formats?: undefined };
   associationName?: string;
   association?: {
     id: number;

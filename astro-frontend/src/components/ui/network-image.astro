@@ -28,12 +28,26 @@ const urlToUse = baseUrl
   : new URL(src, import.meta.env.PUBLIC_STRAPI_URL);
 ---
 
-<Image
-  src={urlToUse.toString()}
-  width={width}
-  height={height}
-  sizes={sizes}
-  alt={alt ?? "no alternative  text found"}
-  class={cn("", className)}
-  {...rest}
-/>
+{urlToUse.pathname.startsWith("/event-media/") &&
+import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? (
+  <img
+    src={urlToUse.pathname}
+    {width}
+    {height}
+    {sizes}
+    {alt}
+    loading="lazy"
+    class={className}
+    {...rest}
+  />
+) : (
+  <Image
+    src={urlToUse.toString()}
+    width={width}
+    height={height}
+    sizes={sizes}
+    alt={alt ?? "no alternative  text found"}
+    class={cn("", className)}
+    {...rest}
+  />
+)}

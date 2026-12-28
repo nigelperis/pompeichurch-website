@@ -19,6 +19,20 @@ export const GET: APIRoute = async ({ url }) => {
     return Response.json({ error: "Invalid event id" }, { status: 400 });
   }
 
+  if (import.meta.env.PUBLIC_PAGES_EVENTS === "true") {
+    const { pagesEvents } = await import("~/services/events/pages-events");
+    const events = (await pagesEvents()).filter(
+      (e) => !associationSlug || e.associationSlug === associationSlug,
+    );
+    const index = events.findIndex((e) => e.id === eventId);
+    if (index < 0)
+      return Response.json({ error: "Event not found" }, { status: 404 });
+    return Response.json({
+      page: Math.floor(index / ITEMS_PER_PAGE) + 1,
+      slug: events[index].slug,
+    });
+  }
+
   // Strapi caps page size at 100. Follow its pagination and count only
   // preceding rows in the same order as the listing (including association filters).
   let offset = 0;

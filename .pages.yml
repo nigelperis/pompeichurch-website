@@ -1,0 +1,33 @@
+media:
+  input: astro-frontend/public/event-media
+  output: /event-media
+  extensions: [jpg, jpeg, webp, png, avif]
+content:
+  - name: events
+    label: Parish events
+    type: collection
+    path: astro-frontend/src/content/events
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: englishTitle
+      fields: [cover, englishTitle, konkaniTitle, eventDate]
+      sort: [eventDate, englishTitle]
+      default: { sort: eventDate, order: desc }
+    fields:
+      - { name: eventDate, label: Event date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: cover, label: Cover photo, type: image, required: true }
+      - { name: englishTitle, label: English title, type: string, required: true }
+      - { name: shortDescriptionEn, label: English summary, type: text }
+      - { name: bodyEn, label: English article, type: rich-text, required: true }
+      - { name: konkaniTitle, label: Konkani title, type: string, required: true }
+      - { name: shortDescriptionKok, label: Konkani summary, type: text }
+      - { name: bodyKok, label: Konkani article, type: rich-text, required: true }
+      - { name: associationSlug, label: Association slug, type: string, description: 'For example, icym-pyc' }
+      - { name: pastoralCommissions, label: Pastoral commission, type: string }
+      - { name: facebookLink, label: Facebook link, type: string }
+      - { name: instagramLink, label: Instagram link, type: string }
+      - { name: createdAt, type: string, hidden: true }
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: coverWidth, type: number, hidden: true }
+      - { name: coverHeight, type: number, hidden: true }

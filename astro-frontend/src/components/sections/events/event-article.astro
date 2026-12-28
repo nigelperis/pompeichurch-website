@@ -1,0 +1,17 @@
+---
+import { micromark } from "micromark";
+import type { BlocksContent } from "@strapi/blocks-react-renderer";
+import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
+
+interface Props {
+  markdown?: string;
+  blocks: BlocksContent | null;
+}
+const { markdown, blocks } = Astro.props;
+---
+{markdown ? (
+  <div class="leading-7 text-slate-900 [&_a]:underline [&_ul]:list-disc [&_ol]:list-decimal"
+    set:html={micromark(markdown)} />
+) : (
+  <StrapiBlocksRenderer content={blocks ?? []} />
+)}

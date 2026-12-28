@@ -217,16 +217,20 @@ export default function EventSearch({
                       ? event.shortDescriptionKok
                       : event.shortDescriptionEn;
 
-                  const eventImage = event.eventImage?.formats?.thumbnail?.url
-                    ? new URL(
-                        event.eventImage.formats.thumbnail.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
-                      ).toString()
-                    : getPlaceholderImage({
-                        text: event.englishTitle,
-                        width: 48,
-                        height: 48,
-                      });
+                  const eventImage = event.eventImage?.url.startsWith(
+                    "/event-media/",
+                  )
+                    ? event.eventImage.url
+                    : event.eventImage?.formats?.thumbnail?.url
+                      ? new URL(
+                          event.eventImage.formats.thumbnail.url,
+                          import.meta.env.PUBLIC_STRAPI_URL,
+                        ).toString()
+                      : getPlaceholderImage({
+                          text: event.englishTitle,
+                          width: 48,
+                          height: 48,
+                        });
 
                   return (
                     <li
