@@ -5,7 +5,7 @@ import NetworkImage from "~/components/ui/network-image.astro";
 import { Locale } from "~/enums/locale";
 import { cn } from "~/helpers/cn";
 import { getAchiever } from "~/services/parishioners-achievements/get-achiever";
-import { micromark } from "micromark";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 import ShareLink from "~/components/ui/share-link.astro";
@@ -90,7 +90,7 @@ const ogImage =
 
       <div class="leading-7">
         {achiever.markdown ? (
-          <div class="space-y-3 text-slate-800 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5 [&_a]:underline" set:html={micromark(achiever.markdown.en)} />
+          <ParishArticle markdown={achiever.markdown.en} />
         ) : (
           <StrapiBlocksRenderer
             content={achiever.enDescription ?? []}

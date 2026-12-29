@@ -1,5 +1,5 @@
 ---
-import { micromark } from "micromark";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import type { BlocksContent } from "@strapi/blocks-react-renderer";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
 
@@ -10,8 +10,7 @@ interface Props {
 const { markdown, blocks } = Astro.props;
 ---
 {markdown ? (
-  <div class="leading-7 text-slate-900 [&_a]:underline [&_ul]:list-disc [&_ol]:list-decimal"
-    set:html={micromark(markdown)} />
+  <ParishArticle markdown={markdown} />
 ) : (
   <StrapiBlocksRenderer content={blocks ?? []} />
 )}
