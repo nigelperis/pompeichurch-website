@@ -38,6 +38,8 @@ jobs:
         with:
           node-version-file: astro-frontend/.nvmrc
       - run: bun install --frozen-lockfile
+      - name: Optimize CMS images in the temporary checkout
+        run: node scripts/optimize-cms-images.mjs
 
       - name: Build preview
         env:

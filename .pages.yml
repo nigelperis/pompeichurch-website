@@ -34,6 +34,26 @@ media:
     extensions: [pdf]
     maxsize: 20MB
 content:
+  - name: event-commissions
+    label: Event commissions
+    type: file
+    path: astro-frontend/src/data/event-commissions.json
+    format: json
+    list: true
+    operations: false
+    fields:
+      - { name: id, label: Permanent key, type: string, required: true }
+      - { name: name, label: Display name, type: string, required: true }
+  - name: event-associations
+    label: Event associations
+    type: file
+    path: astro-frontend/src/data/event-associations.json
+    format: json
+    list: true
+    operations: false
+    fields:
+      - { name: id, label: Permanent key, type: string, required: true }
+      - { name: name, label: Display name, type: string, required: true }
   - name: events
     label: Parish events
     type: collection
@@ -54,8 +74,22 @@ content:
       - { name: konkaniTitle, label: Konkani title, type: string, required: true }
       - { name: shortDescriptionKok, label: Konkani summary, type: text }
       - { name: bodyKok, label: Konkani article, type: rich-text, required: true }
-      - { name: associationSlug, label: Association slug, type: string, description: 'For example, icym-pyc' }
-      - { name: pastoralCommissions, label: Pastoral commission, type: string }
+      - name: associationSlug
+        label: Association
+        type: reference
+        options:
+          collection: event-associations
+          value: '{id}'
+          label: '{name}'
+          search: name
+      - name: pastoralCommissions
+        label: Pastoral commission
+        type: reference
+        options:
+          collection: event-commissions
+          value: '{id}'
+          label: '{name}'
+          search: name
       - { name: facebookLink, label: Facebook link, type: string }
       - { name: instagramLink, label: Instagram link, type: string }
       - { name: createdAt, type: string, hidden: true }

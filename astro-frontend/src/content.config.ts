@@ -1,3 +1,5 @@
+import associations from "./data/event-associations.json";
+import commissions from "./data/event-commissions.json";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -24,8 +26,8 @@ const events = defineCollection({
     shortDescriptionKok: z.string().nullish(),
     bodyEn: text,
     bodyKok: text,
-    associationSlug: z.string().nullish(),
-    pastoralCommissions: z.string().nullish(),
+    associationSlug: z.enum(associations.map((a) => a.id)).nullish(),
+    pastoralCommissions: z.enum(commissions.map((c) => c.id)).nullish(),
     facebookLink: link,
     instagramLink: link,
     createdAt: z.iso.datetime().nullish(),

@@ -1,0 +1,72 @@
+// Only rewrite the disposable build checkout, never the editor's originals.
+import { createHash } from "node:crypto";
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import sharp from "sharp";
+
+if (
+  process.env.GITHUB_ACTIONS !== "true" ||
+  process.env.POMPEI_CMS_PREVIEW !== "true"
+)
+  throw new Error("Run only in a disposable CMS preview checkout");
+
+const images = new Map();
+let saved = 0;
+async function optimize(path, max) {
+  const input = await readFile("public" + path);
+  const image = sharp(input, { limitInputPixels: 64000000 });
+  const meta = await image.metadata();
+  const original = { path, width: meta.width, height: meta.height };
+  if (meta.pages > 1) return original;
+  const { data, info } = await image
+    .autoOrient()
+    .resize({
+      width: max,
+      height: max,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 84 })
+    .toBuffer({ resolveWithObject: true });
+  if (data.length >= input.length) return original;
+  const hash = createHash("sha256").update(data).digest("hex");
+  const url = path.slice(0, path.lastIndexOf("/") + 1) + hash + ".webp";
+  await writeFile("public" + url, data);
+  saved += input.length - data.length;
+  return { path: url, width: info.width, height: info.height };
+}
+
+for (const [folder, media, field, prefix, max] of [
+  ["events", "event-media", "cover", "cover", 1920],
+  ["obituaries", "obituary-media", "portrait", "portrait", 960],
+  ["achievements", "achievements-media", "cover", "", 1600],
+  ["pompeichem-falkem", "pompeichem-falkem-media", "cover", "", 1600],
+  ["upcoming-events", "upcoming-media", "media", null, 2400],
+]) {
+  const dir = "src/content/" + folder;
+  for (const file of await readdir(dir)) {
+    if (!file.endsWith(".json")) continue;
+    const filename = dir + "/" + file;
+    const entry = JSON.parse(await readFile(filename, "utf8"));
+    const path = entry[field];
+    if (!path || !/\.(jpe?g|png|webp|avif)$/i.test(path)) continue;
+    if (
+      !path.startsWith("/" + media + "/") ||
+      /[/\\]/.test(path.slice(media.length + 2))
+    )
+      throw new Error("Invalid media path in " + filename);
+    if (!images.has(path)) images.set(path, await optimize(path, max));
+    const result = images.get(path);
+    entry[field] = result.path;
+    if (prefix !== null) {
+      entry[prefix ? prefix + "Width" : "width"] = result.width;
+      entry[prefix ? prefix + "Height" : "height"] = result.height;
+    }
+    await writeFile(filename, JSON.stringify(entry, null, 2) + "\n");
+  }
+}
+console.log(
+  images.size,
+  "images checked,",
+  saved,
+  "bytes saved across unique image downloads",
+);
