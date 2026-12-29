@@ -74,9 +74,12 @@ export function isCentenaryEdition(
   return [latest, centenary, ...rest.filter((m) => m.id !== centenary.id)];
 }
 
-export function magazineListSchema(issues: PompeichemFalkem[], lang: Locale) {
+export function magazineListSchema(
+  issues: PompeichemFalkem[],
+  lang: Locale,
+  base: string | URL,
+) {
   if (!issues.length) return undefined;
-  const base = import.meta.env.PUBLIC_STRAPI_URL;
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",

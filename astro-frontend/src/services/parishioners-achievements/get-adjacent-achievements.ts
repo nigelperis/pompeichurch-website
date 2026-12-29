@@ -4,6 +4,18 @@ import { listParishionersAchievements } from "~/services/parishioners-achievemen
 export async function getAdjacentAchievements(
   currentAchievement: ParishionersAchievement,
 ) {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesAchievements } = await import("../pages-parish");
+    const rows = await pagesAchievements();
+    const index = rows.findIndex(
+      (item) => item.slug === currentAchievement.slug,
+    );
+    return {
+      prevAchievement: rows[index - 1],
+      nextAchievement: index < 0 ? undefined : rows[index + 1],
+    };
+  }
+
   const { createdAt, id } = currentAchievement;
 
   const [prevResult, nextResult] = await Promise.all([

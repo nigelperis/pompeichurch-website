@@ -9,6 +9,30 @@ media:
     input: astro-frontend/public/obituary-media
     output: /obituary-media
     extensions: [jpg, jpeg, webp, png, avif]
+  - name: achievements-media
+    label: Achievement photos
+    input: astro-frontend/public/achievements-media
+    output: /achievements-media
+    extensions: [jpg, jpeg, png, webp, avif]
+    maxsize: 20MB
+  - name: upcoming-media
+    label: Upcoming posters and videos
+    input: astro-frontend/public/upcoming-media
+    output: /upcoming-media
+    extensions: [jpg, jpeg, png, webp, avif, mp4, webm]
+    maxsize: 20MB
+  - name: pompeichem-falkem-media
+    label: Falkem covers
+    input: astro-frontend/public/pompeichem-falkem-media
+    output: /pompeichem-falkem-media
+    extensions: [jpg, jpeg, png, webp, avif]
+    maxsize: 20MB
+  - name: falkem-pdfs
+    label: Falkem PDFs
+    input: astro-frontend/public/falkem-pdfs
+    output: /falkem-pdfs
+    extensions: [pdf]
+    maxsize: 20MB
 content:
   - name: events
     label: Parish events
@@ -79,3 +103,68 @@ content:
       - { name: publishedAt, type: string, hidden: true }
       - { name: portraitWidth, type: number, hidden: true }
       - { name: portraitHeight, type: number, hidden: true }
+  - name: achievements
+    label: Parishioners Achievements
+    type: collection
+    path: astro-frontend/src/content/achievements
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: englishName
+      fields: [cover, englishName, enAchievement, date]
+      sort: [date, englishName]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: englishName, label: English name, type: string, required: true }
+      - { name: konkaniName, label: Konkani name, type: string, required: true }
+      - { name: date, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: cover, label: Photo, type: image, required: true, options: { media: achievements-media } }
+      - { name: enAchievement, label: English achievement, type: string, required: true }
+      - { name: bodyEn, label: English description, type: rich-text, required: true, options: { media: achievements-media } }
+      - { name: kokAchievement, label: Konkani achievement, type: string, required: true }
+      - { name: bodyKok, label: Konkani description, type: rich-text, required: true, options: { media: achievements-media } }
+      - { name: id, type: number, hidden: true }
+      - { name: createdAt, type: string, hidden: true }
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: width, type: number, hidden: true }
+      - { name: height, type: number, hidden: true }
+  - name: upcoming-events
+    label: Upcoming Events
+    type: collection
+    path: astro-frontend/src/content/upcoming-events
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: title
+      fields: [title, eventDate]
+      sort: [eventDate, title]
+      default: { sort: eventDate, order: desc }
+    fields:
+      - { name: title, label: Event name, type: string, required: true }
+      - { name: eventDate, label: Last day to display (India), type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: media, label: Poster or video, type: file, required: true, options: { media: upcoming-media }, description: 'Image, MP4 or WebM up to 20 MB.' }
+  - name: pompeichem-falkem
+    label: Pompeichem Falkem
+    type: collection
+    path: astro-frontend/src/content/pompeichem-falkem
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: issueName
+      fields: [cover, issueName, dateOfPublish]
+      sort: [dateOfPublish, issueName]
+      default: { sort: dateOfPublish, order: desc }
+    fields:
+      - { name: issueName, label: Issue name including year, type: string, required: true }
+      - { name: dateOfPublish, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: cover, label: Cover, type: image, required: true, options: { media: pompeichem-falkem-media } }
+      - { name: magazineTitle, label: Regular edition, type: select, options: { values: [Christmas Edition, Easter Edition, Monti Feast Edition, Christmas Issue] } }
+      - { name: specialEditionTitle, label: Special edition title (English), type: string }
+      - { name: specialEditionTitleKok, label: Special edition title (Konkani), type: string }
+      - { name: pdf, label: Upload PDF, type: file, options: { media: falkem-pdfs }, description: 'Up to 20 MB. Upload takes priority over the link below.' }
+      - { name: pdfUrl, label: External PDF link, type: string, description: 'Provide an HTTPS link if no PDF is uploaded.' }
+      - { name: id, type: number, hidden: true }
+      - { name: createdAt, type: string, hidden: true }
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: width, type: number, hidden: true }
+      - { name: height, type: number, hidden: true }

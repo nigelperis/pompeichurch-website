@@ -26,6 +26,7 @@ jobs:
       POMPEI_CMS_PREVIEW: 'true'
       PUBLIC_PAGES_EVENTS: 'true'
       PUBLIC_PAGES_OBITUARIES: 'true'
+      PUBLIC_PAGES_PARISH_CONTENT: 'true'
     steps:
       - uses: actions/checkout@v4
         with:

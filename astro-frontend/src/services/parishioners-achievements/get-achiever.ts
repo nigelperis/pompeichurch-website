@@ -16,6 +16,11 @@ import { ROUTES } from "~/constants/strapi-endpoints";
 async function getAchiever(
   slug: string,
 ): Promise<ParishionersAchievement | undefined> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesAchievements } = await import("../pages-parish");
+    return (await pagesAchievements()).find((item) => item.slug === slug);
+  }
+
   const queryParams = new URLSearchParams({
     "populate[0]": "achieverImage",
     "filters[slug][$eq]": slug,

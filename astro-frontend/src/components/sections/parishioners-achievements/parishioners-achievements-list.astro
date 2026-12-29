@@ -19,7 +19,7 @@ const { achievementsList } = Astro.props as {
         item.achieverImage?.url &&
         new URL(
           item.achieverImage?.url,
-          import.meta.env.PUBLIC_STRAPI_URL,
+          import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
         ).toString()
       }
       imageWidth={item.achieverImage?.width || 600}

@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { RelationType } from "./enums/obituary";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
@@ -62,4 +63,80 @@ const obituaries = defineCollection({
     publishedAt: z.iso.datetime().optional(),
   }),
 });
-export const collections = { events, obituaries };
+
+const imported = {
+  id: z.number().optional(),
+  createdAt: z.iso.datetime().optional(),
+  updatedAt: z.iso.datetime().optional(),
+  width: z.number().optional(),
+  height: z.number().optional(),
+};
+
+const achievements = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/achievements" }),
+  schema: z.object({
+    ...imported,
+    date: z.iso.date(),
+    englishName: text,
+    konkaniName: text,
+    enAchievement: text,
+    kokAchievement: text,
+    bodyEn: text,
+    bodyKok: text,
+    cover: z
+      .string()
+      .regex(/^\/achievements-media\/[^/]+\.(jpe?g|webp|png|avif)$/i),
+  }),
+});
+
+const magazines = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/pompeichem-falkem" }),
+  schema: z
+    .object({
+      ...imported,
+      issueName: text,
+      dateOfPublish: z.iso.date(),
+      magazineTitle: z.string().nullish(),
+      specialEditionTitle: z.string().nullish(),
+      specialEditionTitleKok: z.string().nullish(),
+      cover: z
+        .string()
+        .regex(/^\/pompeichem-falkem-media\/[^/]+\.(jpe?g|webp|png|avif)$/i),
+      pdf: z
+        .string()
+        .regex(/^\/falkem-pdfs\/[^/]+\.pdf$/i)
+        .nullish(),
+      pdfUrl: z
+        .url({ protocol: /^https$/ })
+        .or(z.literal(""))
+        .nullish(),
+    })
+    .refine((d) => d.pdf || d.pdfUrl, "Provide a PDF upload or HTTPS link"),
+});
+
+const upcoming = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/upcoming-events" }),
+  schema: z
+    .object({
+      title: text,
+      eventDate: z.iso.date(),
+      media: z
+        .string()
+        .regex(/^\/upcoming-media\/[^/]+\.(jpe?g|webp|png|avif|mp4|webm)$/i),
+    })
+    .transform(async (data) => {
+      // PhotoSwipe needs real poster dimensions before opening.
+      const video = /\.(mp4|webm)$/i.test(data.media);
+      const { width, height } = video
+        ? { width: 1280, height: 720 }
+        : await sharp("public" + data.media).metadata();
+      return { ...data, width, height, video };
+    }),
+});
+export const collections = {
+  events,
+  obituaries,
+  achievements,
+  magazines,
+  upcoming,
+};

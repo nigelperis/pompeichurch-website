@@ -59,7 +59,7 @@ const filteredEvents = await listUpcomingEvents();
                   filteredEvents[0].eventImage?.url
                     ? new URL(
                         filteredEvents[0].eventImage.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
+                        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                       ).toString()
                     : getPlaceholderImage({
                         text: filteredEvents[0].eventImage?.name,
@@ -74,7 +74,7 @@ const filteredEvents = await listUpcomingEvents();
                     filteredEvents[0].eventImage?.url
                       ? new URL(
                           filteredEvents[0].eventImage.url,
-                          import.meta.env.PUBLIC_STRAPI_URL,
+                          import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                         ).toString()
                       : getPlaceholderImage({
                           text: filteredEvents[0].eventImage?.name,
@@ -111,7 +111,7 @@ const filteredEvents = await listUpcomingEvents();
                         event.eventImage?.url
                           ? new URL(
                               event.eventImage.url,
-                              import.meta.env.PUBLIC_STRAPI_URL,
+                              import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                             ).toString()
                           : getPlaceholderImage({
                               text: event.eventImage?.name,
@@ -126,7 +126,7 @@ const filteredEvents = await listUpcomingEvents();
                           event.eventImage?.url
                             ? new URL(
                                 event.eventImage.url,
-                                import.meta.env.PUBLIC_STRAPI_URL,
+                                import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                               ).toString()
                             : getPlaceholderImage({
                                 text: event.eventImage?.name,
@@ -175,7 +175,7 @@ const filteredEvents = await listUpcomingEvents();
                     event.eventImage?.url
                       ? new URL(
                           event.eventImage.url,
-                          import.meta.env.PUBLIC_STRAPI_URL,
+                          import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                         ).toString()
                       : getPlaceholderImage({ text: event.eventImage?.name })
                   }
@@ -189,7 +189,7 @@ const filteredEvents = await listUpcomingEvents();
                       event.eventImage?.url
                         ? new URL(
                             event.eventImage.url,
-                            import.meta.env.PUBLIC_STRAPI_URL,
+                            import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                           ).toString()
                         : getPlaceholderImage({
                             text: event.eventImage?.name,

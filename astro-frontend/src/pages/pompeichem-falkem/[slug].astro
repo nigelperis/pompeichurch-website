@@ -18,13 +18,13 @@ if (!magazine) {
 
 const fileUrl = new URL(
   magazine.pdfFile.url,
-  import.meta.env.PUBLIC_STRAPI_URL,
+  import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
 ).toString();
 
 const coverImage = getMagazineCoverImage(magazine);
 const imageUrl = new URL(
   coverImage.url,
-  import.meta.env.PUBLIC_STRAPI_URL,
+  import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
 ).toString();
 
 const displayTitle = [
