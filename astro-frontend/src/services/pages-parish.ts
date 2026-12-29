@@ -69,7 +69,11 @@ export async function pagesMagazines(): Promise<PompeichemFalkem[]> {
         width: d.width ?? 600,
         height: d.height ?? 800,
       },
-      pdfFile: { url: d.pdf || d.pdfUrl! },
+      pdfFile: {
+        url: d.uploadHash
+          ? "/falkem/" + d.uploadHash + ".pdf"
+          : d.pdfUrl || "/falkem/" + d.archivePdf + ".pdf",
+      },
     }))
     .sort(
       (a, b) => b.dateOfPublish.localeCompare(a.dateOfPublish) || b.id - a.id,

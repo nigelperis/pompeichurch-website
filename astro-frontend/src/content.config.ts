@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { RelationType } from "./enums/obituary";
 import { defineCollection } from "astro:content";
@@ -106,12 +108,32 @@ const magazines = defineCollection({
         .string()
         .regex(/^\/falkem-pdfs\/[^/]+\.pdf$/i)
         .nullish(),
+      archivePdf: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
       pdfUrl: z
         .url({ protocol: /^https$/ })
         .or(z.literal(""))
         .nullish(),
     })
-    .refine((d) => d.pdf || d.pdfUrl, "Provide a PDF upload or HTTPS link"),
+    .refine(
+      (d) => d.pdf || d.pdfUrl || d.archivePdf,
+      "Provide a PDF upload or HTTPS link",
+    )
+    .transform(async (data) => {
+      if (!data.pdf) return { ...data, uploadHash: undefined };
+      const bytes = await readFile("public" + data.pdf);
+      if (
+        bytes.length > 20_000_000 ||
+        bytes.subarray(0, 5).toString() !== "%PDF-"
+      )
+        throw new Error("Expected a PDF up to 20 MB");
+      return {
+        ...data,
+        uploadHash: createHash("sha256").update(bytes).digest("hex"),
+      };
+    }),
 });
 
 const upcoming = defineCollection({

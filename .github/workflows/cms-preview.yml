@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: pompei-cms-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -47,11 +47,15 @@ jobs:
           PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || 'false' }}
           PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PREVIEW_VAPID_PUBLIC_KEY || secrets.PUBLIC_VAPID_PUBLIC_KEY }}
         run: |
+          token=$(openssl rand -hex 32)
+          echo "::add-mask::$token"
+          echo "FALKEM_SYNC_TOKEN=$token" >> "$GITHUB_ENV"
+          export PUBLIC_FALKEM_SYNC_HASH=$(printf '%s' "$token" | sha256sum | cut -d' ' -f1)
           bun run build
           node <<'JS'
           const { buildContext } = require('./.cloudflare/output/v1/config.json');
           const worker = require('./.cloudflare/output/v1/workers/default/worker.config.json');
-          if (worker.name !== 'pompei-cms-preview' || worker.workersDev !== false ||
+          if (worker.env?.FALKEM?.name !== 'pompei-cms-preview-media' || worker.name !== 'pompei-cms-preview' || worker.workersDev !== false ||
               worker.previewUrls !== false || buildContext.isPreview === true) {
             throw Error('Unexpected CMS preview target');
           }
@@ -65,3 +69,6 @@ jobs:
         run: |
           ./node_modules/.bin/cf deploy --prebuilt --worker pompei-cms-preview
           echo "[English](https://cms-preview.pompeichurch.in/events/) · [Konkani](https://cms-preview.pompeichurch.in/kok/events/)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync published magazine uploads to R2
+        run: node scripts/falkem-r2.mjs

@@ -162,7 +162,8 @@ content:
       - { name: specialEditionTitle, label: Special edition title (English), type: string }
       - { name: specialEditionTitleKok, label: Special edition title (Konkani), type: string }
       - { name: pdf, label: Upload PDF, type: file, options: { media: falkem-pdfs }, description: 'Up to 20 MB. Upload takes priority over the link below.' }
-      - { name: pdfUrl, label: External PDF link, type: string, description: 'Provide an HTTPS link if no PDF is uploaded.' }
+      - { name: archivePdf, type: string, hidden: true }
+      - { name: pdfUrl, label: External PDF link, type: string, description: 'Optional override for archived issues. New issues need an upload or HTTPS link.' }
       - { name: id, type: number, hidden: true }
       - { name: createdAt, type: string, hidden: true }
       - { name: updatedAt, type: string, hidden: true }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 
@@ -47,8 +48,13 @@ for (const lang of ["", "/kok"]) {
       assert.ok(
         page.includes(
           issue.pdf
-            ? encodeURI(issue.pdf)
-            : issue.pdfUrl.replaceAll("&", "&amp;"),
+            ? "/falkem/" +
+                createHash("sha256")
+                  .update(await readFile("public" + issue.pdf))
+                  .digest("hex") +
+                ".pdf"
+            : issue.pdfUrl?.replaceAll("&", "&amp;") ||
+                "/falkem/" + issue.archivePdf + ".pdf",
         ),
         path,
       );
