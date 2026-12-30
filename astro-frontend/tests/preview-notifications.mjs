@@ -1,0 +1,113 @@
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { createHash, createECDH, randomBytes } from "node:crypto";
+import assert from "node:assert/strict";
+import {
+  deliverPreview,
+  origin,
+} from "../src/services/preview-notifications.ts";
+const sql = new DatabaseSync(":memory:");
+sql.exec(readFileSync("migrations/cms-preview-notifications.sql", "utf8"));
+const db = {
+  prepare(query) {
+    const stmt = sql.prepare(query);
+    let params = [];
+    return {
+      bind(...args) {
+        params = args;
+        return this;
+      },
+      first(key) {
+        const row = stmt.get(...params);
+        return key ? (row?.[key] ?? null) : row;
+      },
+      all() {
+        return { results: stmt.all(...params) };
+      },
+      run() {
+        return { meta: stmt.run(...params) };
+      },
+    };
+  },
+  batch(list) {
+    return list.map((q) => q.run());
+  },
+};
+const vapid = createECDH("prime256v1");
+const publicKey = vapid.generateKeys().toString("base64url");
+const cfg = {
+  admin: "a".repeat(48),
+  invite: "b".repeat(48),
+  email: "test@example.invalid",
+  publicKey,
+  privateKey: vapid.getPrivateKey().toString("base64url"),
+};
+const token = "c".repeat(48);
+const call = async (body, key = token) =>
+  deliverPreview(
+    new Request(origin, {
+      method: "POST",
+      headers: { authorization: "Bearer " + key },
+      body: JSON.stringify(body),
+    }),
+    db,
+    JSON.stringify(cfg),
+    createHash("sha256").update(token).digest("hex"),
+  );
+const calls = [];
+let fail = false;
+globalThis.fetch = async (url, opts) => {
+  calls.push(url);
+  if (url.includes("resend.com"))
+    assert.deepEqual(JSON.parse(opts.body).to, [cfg.email]);
+  if (fail) {
+    fail = false;
+    throw Error("transient failure");
+  }
+  return new Response(null, { status: 201 });
+};
+const n = {
+  item: "events/old",
+  title: "Test",
+  kind: "Event",
+  path: "/events/old/",
+  send: true,
+};
+assert.equal((await call({ catalog: [n] }, "wrong")).status, 403);
+const publish = async (...catalog) => (await call({ catalog })).json();
+assert.equal((await publish(n)).seed, true);
+assert.equal((await publish({ ...n, title: "Edit" })).sent, 0);
+assert.equal(
+  (await publish({ ...n, item: "events/off", send: false })).sent,
+  0,
+);
+assert.equal((await publish({ ...n, item: "events/off" })).sent, 0);
+assert.equal(calls.length, 0);
+const subscription = {
+  endpoint: "https://fcm.googleapis.com/fcm/send/example",
+  keys: {
+    p256dh: createECDH("prime256v1").generateKeys().toString("base64url"),
+    auth: randomBytes(16).toString("base64url"),
+  },
+};
+assert.equal(
+  (
+    await call(
+      { subscription: { ...subscription, endpoint: "https://example.org/" } },
+      cfg.invite,
+    )
+  ).status,
+  400,
+);
+assert.equal((await (await call({ subscription }, cfg.invite)).json()).sent, 1);
+assert.equal((await (await call({ subscription }, cfg.invite)).json()).sent, 0);
+const next = { ...n, item: "events/new" };
+assert.equal((await publish(next)).sent, 2);
+assert.equal((await publish(next)).sent, 0);
+fail = true;
+const retry = { ...n, item: "events/retry" };
+assert.equal((await publish(retry)).failed, 1);
+assert.equal((await publish(retry)).sent, 1);
+assert.equal((await publish(retry)).sent, 0);
+assert.equal(calls.length, 6);
+console.log("Preview delivery tests passed with mocked providers");

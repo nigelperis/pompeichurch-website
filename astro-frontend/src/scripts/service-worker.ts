@@ -9,6 +9,11 @@ function urlBase64ToUint8Array(base64String: string) {
 }
 
 export async function registerPush(): Promise<boolean> {
+  if (
+    location.hostname === "cms-preview.pompeichurch.in" ||
+    import.meta.env.PUBLIC_CMS_NOTIFICATIONS === "true"
+  )
+    return false;
   const vapidPublicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;
 
   if (!vapidPublicKey) {

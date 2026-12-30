@@ -25,6 +25,12 @@ const checkBackendSubscription = async (): Promise<boolean> => {
 };
 
 export const pushNotification = async (): Promise<void> => {
+  // Test devices pair separately. Never query Strapi from CMS preview.
+  if (
+    location.hostname === "cms-preview.pompeichurch.in" ||
+    import.meta.env.PUBLIC_CMS_NOTIFICATIONS === "true"
+  )
+    return;
   if (
     !("Notification" in window) ||
     !("serviceWorker" in navigator) ||

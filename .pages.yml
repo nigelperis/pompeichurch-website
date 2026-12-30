@@ -152,6 +152,11 @@ content:
       sort: [eventDate, englishTitle]
       default: { sort: eventDate, order: desc }
     fields:
+      - name: notifyPreview
+        label: Send preview email and push
+        type: boolean
+        default: false
+        description: Only on first publication. Sends to the test inbox and paired device only. Leave off for imports.
       - { name: eventDate, label: Event date, type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: cover, label: Cover photo, type: image, required: true }
       - { name: englishTitle, label: English title, type: string, required: true }
@@ -194,6 +199,11 @@ content:
       sort: [dateOfDeath, englishName]
       default: { sort: dateOfDeath, order: desc }
     fields:
+      - name: notifyPreview
+        label: Send preview email and push
+        type: boolean
+        default: false
+        description: Only on first publication. Sends to the test inbox and paired device only. Leave off for imports.
       - { name: englishName, label: English name, type: string, required: true }
       - { name: konkaniName, label: Konkani name, type: string, required: true }
       - { name: portrait, label: Photo, type: image, options: { media: portraits } }
@@ -235,6 +245,11 @@ content:
       sort: [date, englishName]
       default: { sort: date, order: desc }
     fields:
+      - name: notifyPreview
+        label: Send preview email and push
+        type: boolean
+        default: false
+        description: Only on first publication. Sends to the test inbox and paired device only. Leave off for imports.
       - { name: englishName, label: English name, type: string, required: true }
       - { name: konkaniName, label: Konkani name, type: string, required: true }
       - { name: date, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
@@ -260,6 +275,11 @@ content:
       sort: [eventDate, title]
       default: { sort: eventDate, order: desc }
     fields:
+      - name: notifyPreview
+        label: Send preview email and push
+        type: boolean
+        default: false
+        description: Only on first publication. Sends to the test inbox and paired device only. Leave off for imports.
       - { name: title, label: Event name, type: string, required: true }
       - { name: eventDate, label: Last day to display (India), type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: media, label: Poster or video, type: file, required: true, options: { media: upcoming-media }, description: 'Image, MP4 or WebM up to 20 MB.' }
@@ -275,6 +295,11 @@ content:
       sort: [dateOfPublish, issueName]
       default: { sort: dateOfPublish, order: desc }
     fields:
+      - name: notifyPreview
+        label: Send preview email and push
+        type: boolean
+        default: false
+        description: Only on first publication. Sends to the test inbox and paired device only. Leave off for imports.
       - { name: issueName, label: Issue name including year, type: string, required: true }
       - { name: dateOfPublish, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: cover, label: Cover, type: image, required: true, options: { media: pompeichem-falkem-media } }

@@ -47,17 +47,23 @@ jobs:
           PUBLIC_ENVIRONMENT: preview
           PUBLIC_STRAPI_URL: ${{ vars.PREVIEW_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
           PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || 'false' }}
-          PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PREVIEW_VAPID_PUBLIC_KEY || secrets.PUBLIC_VAPID_PUBLIC_KEY }}
+          PUBLIC_CMS_NOTIFICATIONS: 'true'
         run: |
           token=$(openssl rand -hex 32)
           echo "::add-mask::$token"
           echo "FALKEM_SYNC_TOKEN=$token" >> "$GITHUB_ENV"
           export PUBLIC_FALKEM_SYNC_HASH=$(printf '%s' "$token" | sha256sum | cut -d' ' -f1)
+          notify=$(openssl rand -hex 32)
+          echo "::add-mask::$notify"
+          echo "CMS_NOTIFY_TOKEN=$notify" >> "$GITHUB_ENV"
+          export PUBLIC_CMS_NOTIFY_HASH=$(printf '%s' "$notify" | sha256sum | cut -d' ' -f1)
           bun run build
           node <<'JS'
           const { buildContext } = require('./.cloudflare/output/v1/config.json');
           const worker = require('./.cloudflare/output/v1/workers/default/worker.config.json');
-          if (worker.env?.FALKEM?.name !== 'pompei-cms-preview-media' || worker.name !== 'pompei-cms-preview' || worker.workersDev !== false ||
+          if (worker.env?.CMS_NOTIFY?.id !== '7cc8b5bb-61e1-46fd-9ab4-c5c15a749b33' ||
+              worker.env?.CMS_TEST_CONFIG?.type !== 'secret' ||
+              worker.env?.FALKEM?.name !== 'pompei-cms-preview-media' || worker.name !== 'pompei-cms-preview' || worker.workersDev !== false ||
               worker.previewUrls !== false || buildContext.isPreview === true) {
             throw Error('Unexpected CMS preview target');
           }
@@ -74,3 +80,6 @@ jobs:
 
       - name: Sync published magazine uploads to R2
         run: node scripts/falkem-r2.mjs
+
+      - name: Notify paired CMS testers after successful deployment
+        run: node scripts/notify-preview.mjs

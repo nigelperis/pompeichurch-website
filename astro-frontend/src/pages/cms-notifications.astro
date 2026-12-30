@@ -1,0 +1,56 @@
+---
+if(Astro.url.origin!=="https://cms-preview.pompeichurch.in"||import.meta.env.PUBLIC_CMS_NOTIFICATIONS!=="true")return new Response(null,{status:404});
+Astro.response.headers.set("Cache-Control","private, no-store");
+Astro.response.headers.set("Referrer-Policy","no-referrer");
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Test notifications · Pompei Church</title></head>
+<body><main><small>POMPEI CHURCH / CMS PREVIEW</small><h1>Test notifications</h1>
+<p>Pair one browser to receive a test push and alerts for new preview posts marked for notification.</p>
+<button id="pair" disabled>Enable test notifications</button>
+<button id="remove" disabled>Unpair this browser</button>
+<p role="status" id="status">Checking browser support…</p></main></body></html>
+<style>
+body{font:17px/1.6 system-ui;color:#16243c;background:#f1f4f8;margin:0}main{max-width:32rem;background:white;border-top:5px solid #ffdc24;margin:10vh auto;padding:2rem}small{font-weight:700;letter-spacing:.07em}h1{line-height:1.2}button{font:inherit;font-weight:600;border:none;border-radius:.4rem;padding:.55rem .9rem;margin:.3rem .3rem 0 0;background:#ffdc24;cursor:pointer}#remove{background:#edf1f7}button:disabled{opacity:.5;cursor:default}
+</style>
+<script>
+const status=document.querySelector("#status")!;
+const pair=document.querySelector<HTMLButtonElement>("#pair")!;
+const remove=document.querySelector<HTMLButtonElement>("#remove")!;
+const invite=location.hash.slice(1);
+history.replaceState(null,"",location.pathname);
+const send=async(payload:object)=>{
+ const res=await fetch("/api/cms-notify/",{method:"POST",headers:{Authorization:"Bearer "+invite,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||"Could not complete pairing. Reopen the private email link and try again.");
+ return data;
+};
+async function init(){
+ if(!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window))throw Error("This browser does not support Web Push. Open your invitation in Safari or Chrome.");
+ if(!invite)throw Error("Open the private link in your CMS test email.");
+ const {key}=await send({action:"key"});
+ await navigator.serviceWorker.register("/sw.js");
+ const reg=await navigator.serviceWorker.ready;
+ const existing=await reg.pushManager.getSubscription();
+ remove.disabled=!existing;
+ pair.disabled=false;
+ status.textContent="Ready to pair this browser.";
+ pair.onclick=async()=>{
+ pair.disabled=true;
+ try{
+ if(await Notification.requestPermission()!=="granted")throw Error("Allow notifications for CMS preview in your browser settings.");
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({applicationServerKey:key,userVisibleOnly:true});
+ remove.disabled=false;
+ const result=await send({subscription:sub});
+ status.textContent=result.sent?"Paired. The push service accepted the test notification.":"Already paired. No repeat test sent.";
+ }catch(err){status.textContent=String(err);pair.disabled=false;}
+ };
+ remove.onclick=async()=>{
+ try{
+ const sub=await reg.pushManager.getSubscription();
+ if(sub){await send({action:"remove",endpoint:sub.endpoint});await sub.unsubscribe();}
+ status.textContent="This browser has been unpaired.";remove.disabled=true;pair.disabled=false;
+ }catch(err){status.textContent=String(err)}
+ };
+}
+init().catch(err=>status.textContent=String(err));
+</script>

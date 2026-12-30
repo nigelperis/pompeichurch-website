@@ -16,7 +16,11 @@ export default defineConfig({
       previewUrls: false,
     }),
     ...(cmsPreview && {
-      env: { FALKEM: bindings.r2({ name: "pompei-cms-preview-media" }) },
+      env: {
+        CMS_TEST_CONFIG: bindings.secret(),
+        CMS_NOTIFY: bindings.d1({ id: "7cc8b5bb-61e1-46fd-9ab4-c5c15a749b33" }),
+        FALKEM: bindings.r2({ name: "pompei-cms-preview-media" }),
+      },
     }),
     compatibilityDate: "2026-12-18",
     observability: {
