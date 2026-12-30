@@ -20,8 +20,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
       <small>POMPEI CHURCH / CMS PREVIEW</small>
       <h1>Test notifications</h1>
       <p>
-        Pair one browser to receive a test push and alerts for new preview posts
-        marked for notification.
+        Pair one browser to receive a test push and alerts for new posts when they first appear on CMS preview. Edits won’t send another alert.
       </p>
       <button id="pair" disabled>
         Enable test notifications
@@ -128,7 +127,10 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
             userVisibleOnly: true,
           }));
         remove.disabled = false;
-        const result = await send({ subscription: sub });
+        const subscription = sub.toJSON();
+        const result = await send({ subscription }).catch(error=>{
+          throw Error(error.message + " (" + new URL(sub.endpoint).hostname + ").");
+        });
         status.textContent = result.sent
           ? "Paired. The push service accepted the test notification."
           : "Already paired. No repeat test sent.";

@@ -72,17 +72,11 @@ const n = {
   title: "Test",
   kind: "Event",
   path: "/events/old/",
-  send: true,
 };
 assert.equal((await call({ catalog: [n] }, "wrong")).status, 403);
 const publish = async (...catalog) => (await call({ catalog })).json();
 assert.equal((await publish(n)).seed, true);
 assert.equal((await publish({ ...n, title: "Edit" })).sent, 0);
-assert.equal(
-  (await publish({ ...n, item: "events/off", send: false })).sent,
-  0,
-);
-assert.equal((await publish({ ...n, item: "events/off" })).sent, 0);
 assert.equal(calls.length, 0);
 const subscription = {
   endpoint: "https://fcm.googleapis.com/fcm/send/example",

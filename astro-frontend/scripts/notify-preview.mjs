@@ -7,11 +7,11 @@ assert(
 );
 const catalog = [];
 for (const [folder, route, kind] of [
-  ["events", "events", "Event"],
-  ["obituaries", "obituary", "Obituary"],
-  ["achievements", "parishioners-achievements", "Achievement"],
-  ["upcoming-events", null, "Upcoming event"],
-  ["pompeichem-falkem", "pompeichem-falkem", "Pompeichem Falkem"],
+  ["events", "events", "📅 New Event Added"],
+  ["obituaries", "obituary", "🕊️ Obituary Added"],
+  ["achievements", "parishioners-achievements", "🏆 New Achievement Added"],
+  ["upcoming-events", null, "📢 New Upcoming Event Added"],
+  ["pompeichem-falkem", "pompeichem-falkem", "📖 New Pompeichem Falkem Added"],
 ]) {
   const dir = "src/content/" + folder;
   for (const file of await readdir(dir)) {
@@ -33,7 +33,33 @@ for (const [folder, route, kind] of [
       kind,
       title,
       path,
-      send: d.notifyPreview === true,
+      pushBody: d.konkaniTitle || d.konkaniName || title,
+      image:
+        d.cover ||
+        d.portrait ||
+        (/\.(png|jpe?g|webp|avif)$/i.test(d.media || "") ? d.media : undefined),
+      details: Object.entries({
+        "Konkani title": d.konkaniTitle,
+        "Event date": d.eventDate,
+        "English summary": d.shortDescriptionEn,
+        "Konkani summary": d.shortDescriptionKok,
+        Facebook: d.facebookLink,
+        Instagram: d.instagramLink,
+        "Konkani name": d.konkaniName,
+        Age: d.age,
+        "Date of death": d.dateOfDeath,
+        Relation: [d.relationType, d.relationNameEn, d.relationNameKok]
+          .filter(Boolean)
+          .join(" "),
+        Ward: d.ward,
+        "English achievement": d.enAchievement,
+        "Konkani achievement": d.kokAchievement,
+        Published: d.dateOfPublish,
+        "Published by": process.env.GITHUB_ACTOR,
+      })
+        .filter(([, v]) => v != null && v !== "")
+        .map(([k, v]) => k + ": " + v)
+        .join("\n"),
     });
   }
 }

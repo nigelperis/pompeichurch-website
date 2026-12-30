@@ -12,19 +12,27 @@ const notice = z.object({
     .string()
     .startsWith("/")
     .refine((p) => new URL(p, origin).origin === origin),
-  send: z.boolean(),
+  pushBody: z.string().optional(),
+  image: z.string().optional(),
+  details: z.string().optional(),
 });
 const device = z.object({
   endpoint: z
     .url()
     .refine((s) =>
-      /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(
+      /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(
         s,
       ),
     ),
   keys: z.object({
-    auth: z.string().regex(/^[\w-]{22}$/),
-    p256dh: z.string().regex(/^[\w-]{87}$/),
+    auth: z
+      .string()
+      .transform((v) => v.replace(/=+$/, ""))
+      .pipe(z.string().regex(/^[\w-]{22}$/)),
+    p256dh: z
+      .string()
+      .transform((v) => v.replace(/=+$/, ""))
+      .pipe(z.string().regex(/^[\w-]{87}$/)),
   }),
   expirationTime: z.number().nullable().default(null),
 });
@@ -68,7 +76,14 @@ export async function deliverPreview(
     }
     const parsed = device.safeParse(body.subscription);
     if (!parsed.success)
-      return reply({ error: "Unsupported push subscription" }, 400);
+      return reply(
+        {
+          error:
+            "Unsupported push subscription field: " +
+            parsed.error.issues.map((e) => e.path.join(".")).join(", "),
+        },
+        400,
+      );
     const serialized = JSON.stringify(parsed.data);
     await db
       .prepare(
@@ -88,7 +103,6 @@ export async function deliverPreview(
     kind: "Delivery test",
     title: "Pompei Church notifications are ready",
     path: "/events/",
-    send: true,
   };
   const result = z
     .array(notice)
@@ -96,9 +110,7 @@ export async function deliverPreview(
     .safeParse(test ? [testNotice] : body.catalog);
   if (!result.success) return reply({}, 400);
   const catalog = result.data;
-  const records = JSON.stringify(
-    catalog.map((n) => ({ id: n.item, send: n.send })),
-  );
+  const records = JSON.stringify(catalog.map((n) => ({ id: n.item })));
   // First deployment records the archive without contacting any recipients.
   const seed =
     !test &&
@@ -118,8 +130,7 @@ export async function deliverPreview(
         db
           .prepare(
             `INSERT OR IGNORE INTO preview_delivery(item,channel)
- SELECT json_extract(value,'$.id'),? FROM json_each(?) WHERE json_extract(value,'$.send')=1
- AND NOT EXISTS(SELECT 1 FROM preview_publications WHERE item=json_extract(value,'$.id'))`,
+ SELECT json_extract(value,'$.id'),? FROM json_each(?) WHERE NOT EXISTS(SELECT 1 FROM preview_publications WHERE item=json_extract(value,'$.id'))`,
           )
           .bind(channel, records),
       );
@@ -162,8 +173,7 @@ export async function deliverPreview(
     const link = origin + n.path;
     const token = await hash(item);
     try {
-      if (!n.send) state = "skipped";
-      else if (channel === "email") {
+      if (channel === "email") {
         const invitation = admin
           ? "\n\nTo pair your test browser, open this private link on your device. Please do not forward it.\n" +
             origin +
@@ -186,6 +196,8 @@ export async function deliverPreview(
             text:
               n.title +
               "\n" +
+              (n.details || "") +
+              "\n" +
               link +
               invitation +
               "\n\nCMS preview only. No parish mailing list was contacted.",
@@ -197,7 +209,12 @@ export async function deliverPreview(
         const subscription: PushSubscription = JSON.parse(sub);
         const payload = await buildPushPayload(
           {
-            data: { title, body: n.title.slice(0, 160), data: { url: link } },
+            data: {
+              title,
+              body: (n.pushBody || n.title).slice(0, 160),
+              ...(n.image ? { image: origin + n.image } : {}),
+              data: { url: link },
+            },
             options: { ttl: 600, topic: token.slice(0, 32) },
           },
           subscription,
