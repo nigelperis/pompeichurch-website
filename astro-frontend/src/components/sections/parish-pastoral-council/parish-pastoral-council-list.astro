@@ -23,7 +23,7 @@ const parishPastoralCouncilImage = councilImage?.pastoralCouncilImage;
         parishPastoralCouncilImage?.url
           ? new URL(
               parishPastoralCouncilImage?.url,
-              import.meta.env.PUBLIC_STRAPI_URL,
+              import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
             ).toString()
           : getPlaceholderImage({ text: "Parish Pastoral Council" })
       }

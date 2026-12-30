@@ -626,3 +626,13 @@ content:
           { name: updatedAt, type: string, hidden: true },
         ],
     }
+  - name: pastoral-council-image
+    label: Parish Pastoral Council Image
+    type: file
+    path: astro-frontend/src/content/pastoral-council-image/current.json
+    format: json
+    fields:
+      - name: pastoralCouncilImage
+        label: Pastoral Council Image
+        type: image
+        options: { media: directory }

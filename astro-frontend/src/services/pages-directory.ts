@@ -1,3 +1,4 @@
+import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
 import type { PastoralCoreCommittee } from "~/models/parish-pastoral-council";
 import { getCollection } from "astro:content";
 import { Locale } from "~/enums/locale";
@@ -141,4 +142,14 @@ export async function pagesPastoralCouncil(locale: Locale) {
       (locale === Locale.KOK ? d.associationKok : d.associationEn) ?? "",
     position: (locale === Locale.KOK ? d.positionKok : d.positionEn) ?? "",
   }));
+}
+
+export async function pagesPastoralCouncilImage(): Promise<ParishPastoralCouncilImage | null> {
+  const entry = (await getCollection("pastoralCouncilImage")).find(({ id }) => id === "current");
+  if (!entry) return null;
+  const image = entry.data.pastoralCouncilImage;
+  return {
+    ...metadata(entry.id, 1),
+    pastoralCouncilImage: image ? { url: image.url, width: image.width ?? 600, height: image.height ?? 400 } : null,
+  };
 }

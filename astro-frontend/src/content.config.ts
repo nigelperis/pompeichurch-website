@@ -294,6 +294,11 @@ const pastoralCouncil = defineCollection({
     updatedAt,
   }),
 });
+const pastoralCouncilImage = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/pastoral-council-image" }),
+  schema: z.object({ pastoralCouncilImage: photo.nullish() }),
+});
+
 export const collections = {
   associations,
   wards,
@@ -307,4 +312,5 @@ export const collections = {
   financeCommittee,
   pastoralCoreCommittee,
   pastoralCouncil,
+  pastoralCouncilImage,
 };
