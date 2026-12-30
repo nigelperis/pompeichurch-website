@@ -3,6 +3,7 @@ import { Locale } from "~/enums/locale";
 import type { Association } from "~/models/association";
 import type { WardDetails } from "~/models/ward-details";
 import type { CarouselItem } from "~/models/landing-page-carousel";
+import type { ParishPriestMessage } from "~/models/parish-priest-message";
 
 function metadata(documentId: string, id: number, updatedAt?: string) {
   const date = updatedAt ?? "";
@@ -59,4 +60,29 @@ export async function pagesSlides(): Promise<CarouselItem[]> {
       ...metadata(id, i + 1, d.updatedAt),
       carouselImage: [{ ...d.image, name: d.title, alternativeText: d.title }],
     }));
+}
+export async function pagesParishPriestMessage(
+  locale: Locale,
+): Promise<ParishPriestMessage | null> {
+  const entry = (await getCollection("parishPriestMessage")).find(
+    ({ id }) => id === "current",
+  );
+  if (!entry) return null;
+  const d = entry.data;
+  const kok = locale === Locale.KOK;
+  const image = kok ? d.parishPriestImageKok : d.parishPriestImageEn;
+  return {
+    ...metadata(entry.id, 1),
+    locale,
+    parishPriestName:
+      (kok ? d.parishPriestNameKok : d.parishPriestNameEn) || null,
+    message: (kok ? d.messageKok : d.messageEn) || null,
+    parishPriestImage: image
+      ? {
+          url: image.url,
+          width: image.width ?? 300,
+          height: image.height ?? 300,
+        }
+      : null,
+  };
 }

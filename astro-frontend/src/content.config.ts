@@ -240,6 +240,20 @@ const wards = defineCollection({
     wardRepresentative2Kok: optional,
   }),
 });
+const parishPriestMessage = defineCollection({
+  loader: glob({
+    pattern: "*.json",
+    base: "./src/content/parish-priest-message",
+  }),
+  schema: z.object({
+    parishPriestNameEn: optional,
+    parishPriestNameKok: optional,
+    messageEn: optional,
+    messageKok: optional,
+    parishPriestImageEn: photo.nullish(),
+    parishPriestImageKok: photo.nullish(),
+  }),
+});
 
 export const collections = {
   associations,
@@ -250,4 +264,5 @@ export const collections = {
   achievements,
   magazines,
   upcoming,
+  parishPriestMessage,
 };

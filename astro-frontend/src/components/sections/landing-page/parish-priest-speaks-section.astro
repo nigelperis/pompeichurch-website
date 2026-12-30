@@ -56,7 +56,7 @@ const parishPriestName =
           <NetworkImage
             src={
               parishPriestImage?.url
-                ? new URL(
+                ? import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? parishPriestImage.url : new URL(
                     parishPriestImage?.url,
                     import.meta.env.PUBLIC_STRAPI_URL,
                   ).toString()

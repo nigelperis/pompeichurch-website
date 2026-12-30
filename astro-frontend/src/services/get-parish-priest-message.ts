@@ -15,6 +15,12 @@ import {
 async function fetchParishPriestMessage(
   locale: Locale = Locale.EN,
 ): Promise<ParishPriestMessage | null> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesParishPriestMessage } =
+      await import("~/services/pages-directory");
+    return pagesParishPriestMessage(locale);
+  }
+
   const queryParams = new URLSearchParams({
     "populate[0]": "parishPriestImage",
     locale: locale,

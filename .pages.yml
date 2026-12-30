@@ -289,3 +289,25 @@ content:
       - { name: updatedAt, type: string, hidden: true }
       - { name: width, type: number, hidden: true }
       - { name: height, type: number, hidden: true }
+  - name: parish-priest-message
+    label: Parish Priest's Message
+    type: file
+    path: astro-frontend/src/content/parish-priest-message/current.json
+    format: json
+    fields:
+      - { name: parishPriestNameEn, label: Name (English), type: string }
+      - { name: parishPriestNameKok, label: Name (Konkani), type: string }
+      - { name: messageEn, label: Message (English), type: text }
+      - { name: messageKok, label: Message (Konkani), type: text }
+      - {
+          name: parishPriestImageEn,
+          label: Image (English),
+          type: image,
+          options: { media: directory },
+        }
+      - {
+          name: parishPriestImageKok,
+          label: Image (Konkani),
+          type: image,
+          options: { media: directory },
+        }
