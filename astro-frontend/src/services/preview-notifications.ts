@@ -20,7 +20,7 @@ const device = z.object({
   endpoint: z
     .url()
     .refine((s) =>
-      /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(
+      /^https:\/\/(jmt17\.google\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(
         s,
       ),
     ),
@@ -99,7 +99,9 @@ export async function deliverPreview(
   }
   const test = setup || admin;
   const testNotice = {
-    item: setup ? "test/device" : "test/email",
+    item: setup
+      ? "test/device/" + (await hash(sub!)).slice(0, 24)
+      : "test/email",
     kind: "Delivery test",
     title: "Pompei Church notifications are ready",
     path: "/events/",
@@ -157,6 +159,7 @@ export async function deliverPreview(
     )
     .bind(records)
     .all<{ item: string; channel: string }>();
+  let providerStatus: number | undefined;
   let sent = 0,
     failed = 0;
   for (const { item, channel } of pending.results) {
@@ -228,6 +231,7 @@ export async function deliverPreview(
           ...payload,
           redirect: "manual",
         });
+        providerStatus = res.status;
         if (res.ok) state = "sent";
         else if ([404, 410].includes(res.status)) {
           await db
@@ -249,6 +253,33 @@ export async function deliverPreview(
       )
       .bind(state, item, channel)
       .run();
+  }
+  if (
+    setup &&
+    (failed ||
+      !sub ||
+      (!sent &&
+        !(await db
+          .prepare(
+            "SELECT 1 FROM preview_delivery WHERE item=? AND channel='push' AND state='sent'",
+          )
+          .bind(testNotice.item)
+          .first())))
+  ) {
+    if (sub)
+      await db
+        .prepare("DELETE FROM preview_device WHERE subscription=?")
+        .bind(sub)
+        .run();
+    return reply(
+      {
+        error:
+          "Test push failed (" +
+          (providerStatus ?? "provider unavailable") +
+          "). Open the invitation in Safari or Chrome.",
+      },
+      502,
+    );
   }
   return reply(
     { seed, checked: catalog.length, paired: !!sub, sent, failed },
