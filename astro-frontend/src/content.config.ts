@@ -281,6 +281,19 @@ const pastoralCoreCommittee = defineCollection({
     updatedAt,
   }),
 });
+const pastoralCouncil = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/pastoral-council" }),
+  schema: z.object({
+    sNo: z.number().int().positive(),
+    nameEn: optional,
+    nameKok: optional,
+    associationEn: optional,
+    associationKok: optional,
+    positionEn: optional,
+    positionKok: optional,
+    updatedAt,
+  }),
+});
 export const collections = {
   associations,
   wards,
@@ -293,4 +306,5 @@ export const collections = {
   parishPriestMessage,
   financeCommittee,
   pastoralCoreCommittee,
+  pastoralCouncil,
 };

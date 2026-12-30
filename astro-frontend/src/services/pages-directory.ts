@@ -131,3 +131,14 @@ export async function pagesPastoralCoreCommittee(
         : null,
     }));
 }
+export async function pagesPastoralCouncil(locale: Locale) {
+  return (await getCollection("pastoralCouncil")).map(({ id, data: d }, i) => ({
+    ...metadata(id, i + 1, d.updatedAt),
+    locale,
+    sNo: d.sNo,
+    name: (locale === Locale.KOK ? d.nameKok : d.nameEn) ?? "",
+    association:
+      (locale === Locale.KOK ? d.associationKok : d.associationEn) ?? "",
+    position: (locale === Locale.KOK ? d.positionKok : d.positionEn) ?? "",
+  }));
+}

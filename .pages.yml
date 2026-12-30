@@ -55,7 +55,7 @@ content:
     type: collection
     path: astro-frontend/src/content/associations
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: nameEn
       fields: [groupImage, nameEn, nameKok, position]
@@ -65,16 +65,33 @@ content:
     fields:
       - { name: updatedAt, type: string, hidden: true }
       - { name: nameEn, label: Name (English), type: string, required: true }
-      - { name: position, label: Display order, type: number, required: true, options: { min: 1, step: 1 } }
+      - {
+          name: position,
+          label: Display order,
+          type: number,
+          required: true,
+          options: { min: 1, step: 1 },
+        }
       - { name: nameKok, label: Name (Konkani), type: string, required: true }
-      - { name: groupImage, label: Group photo, type: image, options: { media: directory } }
+      - {
+          name: groupImage,
+          label: Group photo,
+          type: image,
+          options: { media: directory },
+        }
       - { name: logo, type: image, options: { media: directory } }
       - name: socialLinks
         label: Social links
         type: object
         list: true
         fields:
-          - { name: platform, type: select, required: true, options: { values: [facebook, instagram, whatsapp, website, other] } }
+          - {
+              name: platform,
+              type: select,
+              required: true,
+              options:
+                { values: [facebook, instagram, whatsapp, website, other] },
+            }
           - { name: url, type: string, required: true }
           - { name: label, type: string }
       - { name: summaryEn, label: Summary (English), type: text }
@@ -104,7 +121,7 @@ content:
     type: collection
     path: astro-frontend/src/content/carousel
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: title
       fields: [image, title, position]
@@ -113,15 +130,26 @@ content:
     operations: { rename: false }
     fields:
       - { name: updatedAt, type: string, hidden: true }
-      - { name: position, label: Display order, type: number, required: true, options: { min: 1, step: 1 } }
+      - {
+          name: position,
+          label: Display order,
+          type: number,
+          required: true,
+          options: { min: 1, step: 1 },
+        }
       - { name: title, label: Image description, type: string, required: true }
-      - { name: image, type: image, required: true, options: { media: directory } }
+      - {
+          name: image,
+          type: image,
+          required: true,
+          options: { media: directory },
+        }
   - name: wards
     label: Wards
     type: collection
     path: astro-frontend/src/content/wards
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: wardName
       fields: [wardLeaderImage, wardName, wardLeaderEn, familyCount]
@@ -131,50 +159,108 @@ content:
     fields:
       - { name: updatedAt, type: string, hidden: true }
       - { name: wardName, label: Ward, type: string, hidden: true }
-      - { name: familyCount, label: Families, type: number, required: true, options: { min: 0, step: 1 } }
-      - { name: wardLeaderImage, label: Leader photo, type: image, options: { media: directory } }
-      - { name: wardLeaderSex, label: Leader gender, type: select, options: { values: [Male, Female] } }
+      - {
+          name: familyCount,
+          label: Families,
+          type: number,
+          required: true,
+          options: { min: 0, step: 1 },
+        }
+      - {
+          name: wardLeaderImage,
+          label: Leader photo,
+          type: image,
+          options: { media: directory },
+        }
+      - {
+          name: wardLeaderSex,
+          label: Leader gender,
+          type: select,
+          options: { values: [Male, Female] },
+        }
       - { name: wardLeaderEn, label: Leader (English), type: string }
-      - { name: wardRepresentative1En, label: First representative (English), type: string }
-      - { name: wardRepresentative2En, label: Second representative (English), type: string }
+      - {
+          name: wardRepresentative1En,
+          label: First representative (English),
+          type: string,
+        }
+      - {
+          name: wardRepresentative2En,
+          label: Second representative (English),
+          type: string,
+        }
       - { name: wardLeaderKok, label: Leader (Konkani), type: string }
-      - { name: wardRepresentative1Kok, label: First representative (Konkani), type: string }
-      - { name: wardRepresentative2Kok, label: Second representative (Konkani), type: string }
+      - {
+          name: wardRepresentative1Kok,
+          label: First representative (Konkani),
+          type: string,
+        }
+      - {
+          name: wardRepresentative2Kok,
+          label: Second representative (Konkani),
+          type: string,
+        }
   - name: events
     label: Parish events
     type: collection
     path: astro-frontend/src/content/events
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: englishTitle
       fields: [cover, englishTitle, associationSlug, eventDate]
       sort: [eventDate, englishTitle]
       default: { sort: eventDate, order: desc }
     fields:
-      - { name: eventDate, label: Event date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - {
+          name: eventDate,
+          label: Event date,
+          type: date,
+          required: true,
+          options: { format: yyyy-MM-dd },
+        }
       - { name: cover, label: Cover photo, type: image, required: true }
-      - { name: englishTitle, label: English title, type: string, required: true }
+      - {
+          name: englishTitle,
+          label: English title,
+          type: string,
+          required: true,
+        }
       - { name: shortDescriptionEn, label: English summary, type: text }
-      - { name: bodyEn, label: English article, type: rich-text, required: true }
-      - { name: konkaniTitle, label: Konkani title, type: string, required: true }
+      - {
+          name: bodyEn,
+          label: English article,
+          type: rich-text,
+          required: true,
+        }
+      - {
+          name: konkaniTitle,
+          label: Konkani title,
+          type: string,
+          required: true,
+        }
       - { name: shortDescriptionKok, label: Konkani summary, type: text }
-      - { name: bodyKok, label: Konkani article, type: rich-text, required: true }
+      - {
+          name: bodyKok,
+          label: Konkani article,
+          type: rich-text,
+          required: true,
+        }
       - name: associationSlug
         label: Association
         type: reference
         options:
           collection: associations
-          value: '{basename}'
-          label: '{primary}'
+          value: "{basename}"
+          label: "{primary}"
           search: fields.nameEn,fields.nameKok
       - name: pastoralCommissions
         label: Pastoral commission
         type: reference
         options:
           collection: event-commissions
-          value: '{id}'
-          label: '{name}'
+          value: "{id}"
+          label: "{name}"
           search: name
       - { name: facebookLink, label: Facebook link, type: string }
       - { name: instagramLink, label: Instagram link, type: string }
@@ -187,7 +273,7 @@ content:
     type: collection
     path: astro-frontend/src/content/obituaries
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: englishName
       fields: [portrait, englishName, konkaniName, ward, dateOfDeath]
@@ -196,26 +282,78 @@ content:
     fields:
       - { name: englishName, label: English name, type: string, required: true }
       - { name: konkaniName, label: Konkani name, type: string, required: true }
-      - { name: portrait, label: Photo, type: image, options: { media: portraits } }
+      - {
+          name: portrait,
+          label: Photo,
+          type: image,
+          options: { media: portraits },
+        }
       - { name: age, label: Age, type: number, options: { min: 0, step: 1 } }
-      - { name: dateOfDeath, label: Date of death, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - {
+          name: dateOfDeath,
+          label: Date of death,
+          type: date,
+          required: true,
+          options: { format: yyyy-MM-dd },
+        }
       - name: ward
         label: Ward
         type: select
         options:
-          values: [Addoor, Church, Gurpur, Kandar A, Kandar B, Kowdoor A, Kowdoor B, Monel, Pompei A, Pompei B]
+          values:
+            [
+              Addoor,
+              Church,
+              Gurpur,
+              Kandar A,
+              Kandar B,
+              Kowdoor A,
+              Kowdoor B,
+              Monel,
+              Pompei A,
+              Pompei B,
+            ]
       - name: relationType
         label: Relationship
         type: select
         options:
           values: [H/O, W/O, S/O, D/O, Brother of, Sister of]
       - { name: relationNameEn, label: Relative’s name (English), type: string }
-      - { name: relationNameKok, label: Relative’s name (Konkani), type: string }
-      - { name: funeralDate, label: Funeral date, type: date, options: { format: yyyy-MM-dd } }
-      - { name: startsFromChurch, label: Starts from church, type: boolean, default: false }
-      - { name: homeTime, label: Departure time, type: string, description: 'Local time in 24-hour format, e.g. 14:30' }
-      - { name: massTime, label: Mass time, type: string, description: 'Local time in 24-hour format, e.g. 15:00' }
-      - { name: funeralDetailsUpdatedOn, label: Funeral details updated on, type: date, options: { format: yyyy-MM-dd } }
+      - {
+          name: relationNameKok,
+          label: Relative’s name (Konkani),
+          type: string,
+        }
+      - {
+          name: funeralDate,
+          label: Funeral date,
+          type: date,
+          options: { format: yyyy-MM-dd },
+        }
+      - {
+          name: startsFromChurch,
+          label: Starts from church,
+          type: boolean,
+          default: false,
+        }
+      - {
+          name: homeTime,
+          label: Departure time,
+          type: string,
+          description: "Local time in 24-hour format, e.g. 14:30",
+        }
+      - {
+          name: massTime,
+          label: Mass time,
+          type: string,
+          description: "Local time in 24-hour format, e.g. 15:00",
+        }
+      - {
+          name: funeralDetailsUpdatedOn,
+          label: Funeral details updated on,
+          type: date,
+          options: { format: yyyy-MM-dd },
+        }
       - { name: youtubeLink, label: YouTube link, type: string }
       - { name: id, type: number, hidden: true }
       - { name: createdAt, type: string, hidden: true }
@@ -228,7 +366,7 @@ content:
     type: collection
     path: astro-frontend/src/content/achievements
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: englishName
       fields: [cover, englishName, enAchievement, date]
@@ -237,12 +375,46 @@ content:
     fields:
       - { name: englishName, label: English name, type: string, required: true }
       - { name: konkaniName, label: Konkani name, type: string, required: true }
-      - { name: date, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
-      - { name: cover, label: Photo, type: image, required: true, options: { media: achievements-media } }
-      - { name: enAchievement, label: English achievement, type: string, required: true }
-      - { name: bodyEn, label: English description, type: rich-text, required: true, options: { media: achievements-media } }
-      - { name: kokAchievement, label: Konkani achievement, type: string, required: true }
-      - { name: bodyKok, label: Konkani description, type: rich-text, required: true, options: { media: achievements-media } }
+      - {
+          name: date,
+          label: Publication date,
+          type: date,
+          required: true,
+          options: { format: yyyy-MM-dd },
+        }
+      - {
+          name: cover,
+          label: Photo,
+          type: image,
+          required: true,
+          options: { media: achievements-media },
+        }
+      - {
+          name: enAchievement,
+          label: English achievement,
+          type: string,
+          required: true,
+        }
+      - {
+          name: bodyEn,
+          label: English description,
+          type: rich-text,
+          required: true,
+          options: { media: achievements-media },
+        }
+      - {
+          name: kokAchievement,
+          label: Konkani achievement,
+          type: string,
+          required: true,
+        }
+      - {
+          name: bodyKok,
+          label: Konkani description,
+          type: rich-text,
+          required: true,
+          options: { media: achievements-media },
+        }
       - { name: id, type: number, hidden: true }
       - { name: createdAt, type: string, hidden: true }
       - { name: updatedAt, type: string, hidden: true }
@@ -253,7 +425,7 @@ content:
     type: collection
     path: astro-frontend/src/content/upcoming-events
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: title
       fields: [title, eventDate]
@@ -261,29 +433,92 @@ content:
       default: { sort: eventDate, order: desc }
     fields:
       - { name: title, label: Event name, type: string, required: true }
-      - { name: eventDate, label: Last day to display (India), type: date, required: true, options: { format: yyyy-MM-dd } }
-      - { name: media, label: Poster or video, type: file, required: true, options: { media: upcoming-media }, description: 'Image, MP4 or WebM up to 20 MB.' }
+      - {
+          name: eventDate,
+          label: Last day to display (India),
+          type: date,
+          required: true,
+          options: { format: yyyy-MM-dd },
+        }
+      - {
+          name: media,
+          label: Poster or video,
+          type: file,
+          required: true,
+          options: { media: upcoming-media },
+          description: "Image, MP4 or WebM up to 20 MB.",
+        }
   - name: pompeichem-falkem
     label: Pompeichem Falkem
     type: collection
     path: astro-frontend/src/content/pompeichem-falkem
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: issueName
       fields: [cover, issueName, dateOfPublish]
       sort: [dateOfPublish, issueName]
       default: { sort: dateOfPublish, order: desc }
     fields:
-      - { name: issueName, label: Issue name including year, type: string, required: true }
-      - { name: dateOfPublish, label: Publication date, type: date, required: true, options: { format: yyyy-MM-dd } }
-      - { name: cover, label: Cover, type: image, required: true, options: { media: pompeichem-falkem-media } }
-      - { name: magazineTitle, label: Regular edition, type: select, options: { values: [Christmas Edition, Easter Edition, Monti Feast Edition, Christmas Issue] } }
-      - { name: specialEditionTitle, label: Special edition title (English), type: string }
-      - { name: specialEditionTitleKok, label: Special edition title (Konkani), type: string }
-      - { name: pdf, label: Upload PDF, type: file, options: { media: falkem-pdfs }, description: 'Up to 20 MB. Upload takes priority over the link below.' }
+      - {
+          name: issueName,
+          label: Issue name including year,
+          type: string,
+          required: true,
+        }
+      - {
+          name: dateOfPublish,
+          label: Publication date,
+          type: date,
+          required: true,
+          options: { format: yyyy-MM-dd },
+        }
+      - {
+          name: cover,
+          label: Cover,
+          type: image,
+          required: true,
+          options: { media: pompeichem-falkem-media },
+        }
+      - {
+          name: magazineTitle,
+          label: Regular edition,
+          type: select,
+          options:
+            {
+              values:
+                [
+                  Christmas Edition,
+                  Easter Edition,
+                  Monti Feast Edition,
+                  Christmas Issue,
+                ],
+            },
+        }
+      - {
+          name: specialEditionTitle,
+          label: Special edition title (English),
+          type: string,
+        }
+      - {
+          name: specialEditionTitleKok,
+          label: Special edition title (Konkani),
+          type: string,
+        }
+      - {
+          name: pdf,
+          label: Upload PDF,
+          type: file,
+          options: { media: falkem-pdfs },
+          description: "Up to 20 MB. Upload takes priority over the link below.",
+        }
       - { name: archivePdf, type: string, hidden: true }
-      - { name: pdfUrl, label: External PDF link, type: string, description: 'Optional override for archived issues. New issues need an upload or HTTPS link.' }
+      - {
+          name: pdfUrl,
+          label: External PDF link,
+          type: string,
+          description: "Optional override for archived issues. New issues need an upload or HTTPS link.",
+        }
       - { name: id, type: number, hidden: true }
       - { name: createdAt, type: string, hidden: true }
       - { name: updatedAt, type: string, hidden: true }
@@ -299,20 +534,31 @@ content:
       - { name: parishPriestNameKok, label: Name (Konkani), type: string }
       - { name: messageEn, label: Message (English), type: text }
       - { name: messageKok, label: Message (Konkani), type: text }
-      - { name: parishPriestImage, label: Parish Priest Image, type: image, options: { media: directory } }
+      - {
+          name: parishPriestImage,
+          label: Parish Priest Image,
+          type: image,
+          options: { media: directory },
+        }
   - name: finance-committee
     label: Parish Finance Committee
     type: collection
     path: astro-frontend/src/content/finance-committee
     format: json
-    filename: '{primary}.json'
+    filename: "{primary}.json"
     view:
       primary: nameEn
       fields: [image, sNo, nameEn, positionEn]
       sort: [sNo, nameEn]
       default: { sort: sNo, order: asc }
     fields:
-      - { name: sNo, label: Serial Number, type: number, required: true, description: 'Use a unique number for the display order.' }
+      - {
+          name: sNo,
+          label: Serial Number,
+          type: number,
+          required: true,
+          description: "Use a unique number for the display order.",
+        }
       - { name: nameEn, label: Name (English), type: string, required: true }
       - { name: nameKok, label: Name (Konkani), type: string }
       - { name: positionEn, label: Position (English), type: string }
@@ -354,3 +600,29 @@ content:
           options: { media: directory },
         }
       - { name: updatedAt, type: string, hidden: true }
+  - {
+      name: pastoral-council,
+      label: Parish Pastoral Council,
+      type: collection,
+      path: astro-frontend/src/content/pastoral-council,
+      format: json,
+      filename: "{primary}.json",
+      view:
+        {
+          primary: nameEn,
+          fields: [sNo, nameEn, associationEn, positionEn],
+          sort: [sNo, nameEn],
+          default: { sort: sNo, order: asc },
+        },
+      fields:
+        [
+          { name: sNo, label: Serial Number, type: number, required: true },
+          { name: nameEn, label: Name (English), type: string, required: true },
+          { name: nameKok, label: Name (Konkani), type: string },
+          { name: associationEn, label: Association (English), type: string },
+          { name: associationKok, label: Association (Konkani), type: string },
+          { name: positionEn, label: Position (English), type: string },
+          { name: positionKok, label: Position (Konkani), type: string },
+          { name: updatedAt, type: string, hidden: true },
+        ],
+    }
