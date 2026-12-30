@@ -690,3 +690,19 @@ content:
               - { name: secretaryEn, label: Secretary (English), type: string }
               - { name: secretaryKok, label: Secretary (Konkani), type: string }
       - { name: updatedAt, type: string, hidden: true }
+
+  - name: popes-intentions
+    label: Pope Intentions
+    type: collection
+    path: astro-frontend/src/content/popes-intentions
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: month
+      fields: [month]
+      sort: [month]
+      default: { sort: month, order: desc }
+    fields:
+      - { name: month, label: Month, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: monthlyIntentionEn, label: Monthly intention (English), type: rich-text }
+      - { name: monthlyIntentionKok, label: Monthly intention (Konkani), type: rich-text }

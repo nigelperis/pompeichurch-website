@@ -5,6 +5,7 @@ import { Locale } from "~/enums/locale";
 
 import { fetchPopesIntention } from "~/services/get-popes-intention";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import { popesIntentionKok } from "~/constants/popes-intention-kok";
 import { popesIntentionEn } from "~/constants/popes-intention";
 import { Message } from "~/constants/message";
@@ -21,8 +22,7 @@ const popesIntention = await fetchPopesIntention(locale);
 // Find the current month's intention
 const currentIntention = Array.isArray(popesIntention)
   ? popesIntention.find((i) => {
-      const intentionMonth = new Date(i.month).getMonth() + 1;
-      return intentionMonth === currentMonth;
+      return i.month && new Date(i.month).getUTCMonth() + 1 === currentMonth;
     })
   : null;
 
@@ -39,9 +39,11 @@ const subtitle =
 <div class="text-justify">
   {subtitle && <h1 class="text-xl font-bold mb-2">{subtitle}</h1>}
   {currentIntention ? (
-    <p>
-      <StrapiBlocksRenderer content={currentIntention.monthlyIntention} />
-    </p>
+    currentIntention.monthlyIntentionMarkdown !== undefined ? (
+      <ParishArticle markdown={currentIntention.monthlyIntentionMarkdown} />
+    ) : (
+      <p><StrapiBlocksRenderer content={currentIntention.monthlyIntention} /></p>
+    )
   ) : (
     <p>{Message.POPES_INTENTION_NOT_FOUND}</p>
   )}

@@ -1,3 +1,4 @@
+import { getCollection } from "astro:content";
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { Locale } from "~/enums/locale";
 import { strapiFetch } from "~/helpers/strapi-fetch";
@@ -14,7 +15,22 @@ import type {
  */
 async function fetchPopesIntention(
   locale: Locale = Locale.EN,
-): Promise<PopesIntention | null> {
+): Promise<PopesIntention[] | null> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const entries = await getCollection("popesIntentions");
+    return entries.sort((a, b) => b.data.month.localeCompare(a.data.month)).map(({ id, data }, index) => ({
+      id: index + 1,
+      documentId: id,
+      createdAt: "",
+      updatedAt: "",
+      publishedAt: "",
+      locale,
+      month: data.month,
+      monthlyIntention: null,
+      monthlyIntentionMarkdown: (locale === Locale.KOK ? data.monthlyIntentionKok : data.monthlyIntentionEn) ?? "",
+    }));
+  }
+
   const queryParams = new URLSearchParams({
     locale: locale,
   });
