@@ -65,7 +65,13 @@ export async function deliverPreview(
   let sub = await db
     .prepare("SELECT subscription FROM preview_device WHERE id=1")
     .first<string>("subscription");
-  if (setup) {
+  const repeat = setup && body.action === "test";
+  if (setup && (repeat || body.action === "status")) {
+    const paired = !!sub && JSON.parse(sub).endpoint === body.endpoint;
+    if (!repeat) return reply({ paired });
+    if (!paired)
+      return reply({ error: "Pair this browser before testing." }, 403);
+  } else if (setup) {
     if (body.action === "remove") {
       if (sub && JSON.parse(sub).endpoint === body.endpoint)
         await db
@@ -98,9 +104,11 @@ export async function deliverPreview(
       return reply({ error: "A test device is already paired" }, 409);
   }
   const test = setup || admin;
+  // Concurrent clicks within the same 30-second window share a delivery record.
+  const suffix = repeat ? "/repeat/" + Math.floor(Date.now() / 30000) : "";
   const testNotice = {
     item: setup
-      ? "test/device/" + (await hash(sub!)).slice(0, 24)
+      ? "test/device/" + (await hash(sub!)).slice(0, 24) + suffix
       : "test/email",
     kind: "Delivery test",
     title: "Pompei Church notifications are ready",
@@ -266,7 +274,7 @@ export async function deliverPreview(
           .bind(testNotice.item)
           .first())))
   ) {
-    if (sub)
+    if (sub && !repeat)
       await db
         .prepare("DELETE FROM preview_device WHERE subscription=?")
         .bind(sub)

@@ -105,4 +105,21 @@ assert.equal((await publish(retry)).failed, 1);
 assert.equal((await publish(retry)).sent, 1);
 assert.equal((await publish(retry)).sent, 0);
 assert.equal(calls.length, 6);
+const repeat = { action: "test", endpoint: subscription.endpoint };
+assert.equal(
+  (await call({ ...repeat, endpoint: "https://example.org" }, cfg.invite))
+    .status,
+  403,
+);
+const now = Date.now;
+Date.now = () => 1800000000000;
+assert.equal((await (await call(repeat, cfg.invite)).json()).sent, 1);
+assert.equal((await (await call(repeat, cfg.invite)).json()).sent, 0);
+Date.now = () => 1800000030000;
+assert.equal((await (await call(repeat, cfg.invite)).json()).sent, 1);
+Date.now = now;
+assert.deepEqual(calls.slice(6), [
+  subscription.endpoint,
+  subscription.endpoint,
+]);
 console.log("Preview delivery tests passed with mocked providers");

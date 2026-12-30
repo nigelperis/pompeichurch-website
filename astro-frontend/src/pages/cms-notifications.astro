@@ -20,10 +20,14 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
       <small>POMPEI CHURCH / CMS PREVIEW</small>
       <h1>Test notifications</h1>
       <p>
-        Pair one browser to receive a test push and alerts for new posts when they first appear on CMS preview. Edits won’t send another alert.
+        Pair one browser to receive a test push and alerts for new posts when
+        they first appear on CMS preview. Edits won’t send another alert.
       </p>
       <button id="pair" disabled>
         Enable test notifications
+      </button>
+      <button id="repeat" hidden>
+        Send test push
       </button>
       <button id="remove" disabled>
         Unpair this browser
@@ -76,6 +80,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
 <script>
   const status = document.querySelector("#status")!;
   const pair = document.querySelector<HTMLButtonElement>("#pair")!;
+  const repeat = document.querySelector<HTMLButtonElement>("#repeat")!;
   const remove = document.querySelector<HTMLButtonElement>("#remove")!;
   const invite = location.hash.slice(1);
   history.replaceState(null, "", location.pathname);
@@ -110,9 +115,37 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
     await navigator.serviceWorker.register("/sw.js");
     const reg = await navigator.serviceWorker.ready;
     const existing = await reg.pushManager.getSubscription();
-    remove.disabled = !existing;
+    function showPaired(paired: boolean) {
+      repeat.hidden = !paired;
+      pair.hidden = paired;
+      remove.disabled = !paired;
+    }
+    const paired =
+      existing &&
+      (await send({ action: "status", endpoint: existing.endpoint })).paired;
+    showPaired(!!paired);
     pair.disabled = false;
-    status.textContent = "Ready to pair this browser.";
+    status.textContent = paired
+      ? "This browser is paired. Test pushes go only to this browser."
+      : "Ready to pair this browser.";
+    repeat.onclick = async () => {
+      repeat.disabled = true;
+      try {
+        const sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          showPaired(false);
+          throw Error("Pair this browser again.");
+        }
+        const result = await send({ action: "test", endpoint: sub.endpoint });
+        status.textContent = result.sent
+          ? "Test push accepted. Check Notification Centre if the banner is hidden."
+          : "A test was already sent. Please wait 30 seconds.";
+      } catch (err) {
+        status.textContent = String(err);
+      } finally {
+        repeat.disabled = false;
+      }
+    };
     pair.onclick = async () => {
       pair.disabled = true;
       try {
@@ -128,9 +161,12 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
           }));
         remove.disabled = false;
         const subscription = sub.toJSON();
-        const result = await send({ subscription }).catch(error=>{
-          throw Error(error.message + " (" + new URL(sub.endpoint).hostname + ").");
+        const result = await send({ subscription }).catch((error) => {
+          throw Error(
+            error.message + " (" + new URL(sub.endpoint).hostname + ").",
+          );
         });
+        showPaired(true);
         status.textContent = result.sent
           ? "Paired. The push service accepted the test notification."
           : "Already paired. No repeat test sent.";
@@ -147,7 +183,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
           await sub.unsubscribe();
         }
         status.textContent = "This browser has been unpaired.";
-        remove.disabled = true;
+        showPaired(false);
         pair.disabled = false;
       } catch (err) {
         status.textContent = String(err);
