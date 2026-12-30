@@ -45,6 +45,12 @@ media:
     output: /gallery-media
     extensions: [jpg, jpeg, png, webp, avif]
     maxsize: 20MB
+  - name: prayer
+    label: Prayer media
+    input: astro-frontend/public/prayer-media
+    output: /prayer-media
+    extensions: [jpg, jpeg, png, webp, avif, mp4, webm, mp3, ogg, wav]
+    maxsize: 20MB
 content:
   - name: event-commissions
     label: Event commissions
@@ -739,3 +745,19 @@ content:
         fields:
           - { name: url, label: Photo, type: image, required: true, options: { media: gallery } }
           - { name: alternativeText, label: Alternative text, type: string, required: true }
+
+  - name: prayer-for-year
+    label: Prayer for the Year
+    type: file
+    path: astro-frontend/src/content/prayer-for-year/main.json
+    format: json
+    fields:
+      - { name: enTitle, label: Title (English), type: string }
+      - { name: kokTitle, label: Title (Konkani), type: string }
+      - { name: enPrayer, label: Prayer (English), type: rich-text }
+      - { name: kokPrayer, label: Prayer (Konkani), type: rich-text }
+      - { name: enLogo, label: Logo (English), type: image, options: { media: prayer } }
+      - { name: kokLogo, label: Logo (Konkani), type: image, options: { media: prayer } }
+      - { name: additionalMedia, label: Additional media, type: file, options: { media: prayer, multiple: true } }
+      - { name: youtubeLink, label: YouTube link, type: string }
+      - { name: moreInfoLink, label: More info link, type: string }

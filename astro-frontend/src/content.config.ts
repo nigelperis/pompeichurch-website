@@ -357,7 +357,17 @@ const galleryImages = defineCollection({
   })),
 });
 
+const prayerForYear = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/prayer-for-year" }),
+  schema: z.object({
+    enTitle: optional, kokTitle: optional, enPrayer: optional, kokPrayer: optional,
+    enLogo: optional, kokLogo: optional, additionalMedia: z.array(z.string()).optional(),
+    youtubeLink: optional, moreInfoLink: optional,
+  }),
+});
+
 export const collections = {
+  prayerForYear,
   galleryImages,
   popesIntentions,
   contact,
