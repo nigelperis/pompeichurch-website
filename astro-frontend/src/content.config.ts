@@ -254,6 +254,18 @@ const parishPriestMessage = defineCollection({
   }),
 });
 
+const financeCommittee = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/finance-committee" }),
+  schema: z.object({
+    sNo: z.number().int().positive(),
+    nameEn: optional,
+    nameKok: optional,
+    positionEn: optional,
+    positionKok: optional,
+    image: photo.nullish(),
+    updatedAt,
+  }),
+});
 export const collections = {
   associations,
   wards,
@@ -264,4 +276,5 @@ export const collections = {
   magazines,
   upcoming,
   parishPriestMessage,
+  financeCommittee,
 };

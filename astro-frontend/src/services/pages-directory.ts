@@ -4,6 +4,7 @@ import type { Association } from "~/models/association";
 import type { WardDetails } from "~/models/ward-details";
 import type { CarouselItem } from "~/models/landing-page-carousel";
 import type { ParishPriestMessage } from "~/models/parish-priest-message";
+import type { ParishFinanceCommittee } from "~/models/parish-finance-committee";
 
 function metadata(documentId: string, id: number, updatedAt?: string) {
   const date = updatedAt ?? "";
@@ -85,4 +86,26 @@ export async function pagesParishPriestMessage(
         }
       : null,
   };
+}
+
+export async function pagesFinanceCommittee(
+  locale: Locale,
+): Promise<ParishFinanceCommittee[]> {
+  const kok = locale === Locale.KOK;
+  return (await getCollection("financeCommittee"))
+    .sort((a, b) => a.data.sNo - b.data.sNo || a.id.localeCompare(b.id))
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      locale,
+      sNo: d.sNo,
+      name: (kok ? d.nameKok : d.nameEn) ?? "",
+      position: (kok ? d.positionKok : d.positionEn) ?? "",
+      image: d.image
+        ? {
+            url: d.image.url,
+            width: d.image.width ?? 300,
+            height: d.image.height ?? 300,
+          }
+        : null,
+    }));
 }

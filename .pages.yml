@@ -300,3 +300,22 @@ content:
       - { name: messageEn, label: Message (English), type: text }
       - { name: messageKok, label: Message (Konkani), type: text }
       - { name: parishPriestImage, label: Parish Priest Image, type: image, options: { media: directory } }
+  - name: finance-committee
+    label: Parish Finance Committee
+    type: collection
+    path: astro-frontend/src/content/finance-committee
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: nameEn
+      fields: [image, sNo, nameEn, positionEn]
+      sort: [sNo, nameEn]
+      default: { sort: sNo, order: asc }
+    fields:
+      - { name: sNo, label: Serial Number, type: number, required: true, description: 'Use a unique number for the display order.' }
+      - { name: nameEn, label: Name (English), type: string, required: true }
+      - { name: nameKok, label: Name (Konkani), type: string }
+      - { name: positionEn, label: Position (English), type: string }
+      - { name: positionKok, label: Position (Konkani), type: string }
+      - { name: image, label: Image, type: image, options: { media: directory } }
+      - { name: updatedAt, type: string, hidden: true }
