@@ -70,7 +70,7 @@ export async function pagesParishPriestMessage(
   if (!entry) return null;
   const d = entry.data;
   const kok = locale === Locale.KOK;
-  const image = kok ? d.parishPriestImageKok : d.parishPriestImageEn;
+  const image = d.parishPriestImage;
   return {
     ...metadata(entry.id, 1),
     locale,

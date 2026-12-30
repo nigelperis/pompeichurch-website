@@ -250,8 +250,7 @@ const parishPriestMessage = defineCollection({
     parishPriestNameKok: optional,
     messageEn: optional,
     messageKok: optional,
-    parishPriestImageEn: photo.nullish(),
-    parishPriestImageKok: photo.nullish(),
+    parishPriestImage: photo.nullish(),
   }),
 });
 
