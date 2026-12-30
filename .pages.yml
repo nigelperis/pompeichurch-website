@@ -299,4 +299,4 @@ content:
       - { name: parishPriestNameKok, label: Name (Konkani), type: string }
       - { name: messageEn, label: Message (English), type: text }
       - { name: messageKok, label: Message (Konkani), type: text }
-    - { name: parishPriestImage, label: Parish Priest Image, type: image, options: { media: directory } }
+      - { name: parishPriestImage, label: Parish Priest Image, type: image, options: { media: directory } }
