@@ -18,5 +18,6 @@ export const POST: APIRoute = async ({ request, url }) => {
     db,
     env.CMS_TEST_CONFIG,
     import.meta.env.PUBLIC_CMS_NOTIFY_HASH,
+    env,
   );
 };

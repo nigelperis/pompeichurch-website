@@ -62,6 +62,8 @@ jobs:
           const { buildContext } = require('./.cloudflare/output/v1/config.json');
           const worker = require('./.cloudflare/output/v1/workers/default/worker.config.json');
           if (worker.env?.CMS_NOTIFY?.id !== '7cc8b5bb-61e1-46fd-9ab4-c5c15a749b33' ||
+              worker.env?.NOTIFICATIONS_ENABLED?.type !== 'secret' ||
+              worker.env?.NOTIFICATION_EMAILS?.type !== 'secret' ||
               worker.env?.CMS_TEST_CONFIG?.type !== 'secret' ||
               worker.env?.FALKEM?.name !== 'pompei-cms-preview-media' || worker.name !== 'pompei-cms-preview' || worker.workersDev !== false ||
               worker.previewUrls !== false || buildContext.isPreview === true) {

@@ -17,6 +17,8 @@ export default defineConfig({
     }),
     ...(cmsPreview && {
       env: {
+        NOTIFICATIONS_ENABLED: bindings.secret(),
+        NOTIFICATION_EMAILS: bindings.secret(),
         CMS_TEST_CONFIG: bindings.secret(),
         CMS_NOTIFY: bindings.d1({ id: "7cc8b5bb-61e1-46fd-9ab4-c5c15a749b33" }),
         FALKEM: bindings.r2({ name: "pompei-cms-preview-media" }),

@@ -47,11 +47,30 @@ const hash = async (s: string) =>
   ).join("");
 export const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+export function notificationRecipients(raw = "") {
+  const addresses = [
+    ...new Set(
+      raw
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    !addresses.length ||
+    addresses.length > 50 ||
+    addresses.some((address) => !z.email().safeParse(address).success)
+  )
+    return null;
+  const [to, ...bcc] = addresses;
+  return { to: [to], ...(bcc.length ? { bcc } : {}) };
+}
 export async function deliverPreview(
   request: Request,
   db: import("@cloudflare/workers-types").D1Database,
   secret: string,
   expectedHash: string,
+  settings: { NOTIFICATIONS_ENABLED?: string; NOTIFICATION_EMAILS?: string },
 ) {
   const cfg = JSON.parse(secret);
   const auth = request.headers.get("authorization") || "";
@@ -67,6 +86,16 @@ export async function deliverPreview(
   let sub = await db
     .prepare("SELECT subscription FROM preview_device WHERE id=1")
     .first<string>("subscription");
+  const enabled =
+    settings.NOTIFICATIONS_ENABLED?.trim().toLowerCase() === "true";
+  const recipients = notificationRecipients(settings.NOTIFICATION_EMAILS);
+  if (
+    !enabled &&
+    (admin || (setup && !["status", "remove"].includes(body.action)))
+  )
+    return reply({ error: "Notifications are disabled on CMS preview." }, 403);
+  if (enabled && !setup && !recipients)
+    return reply({ error: "Invalid notification recipients" }, 503);
   const repeat = setup && body.action === "test";
   if (setup && (repeat || body.action === "status")) {
     const paired = !!sub && JSON.parse(sub).endpoint === body.endpoint;
@@ -130,7 +159,13 @@ export async function deliverPreview(
       .prepare("SELECT 1 FROM preview_publications WHERE item='@baseline'")
       .first());
   const statements = [];
-  if (!seed) {
+  if (!enabled) {
+    statements.push(
+      db.prepare(
+        "UPDATE preview_delivery SET state='skipped',changed=unixepoch() WHERE state='pending' OR (state='sending' AND changed<unixepoch()-300)",
+      ),
+    );
+  } else if (!seed) {
     for (const channel of setup
       ? ["push"]
       : admin
@@ -162,6 +197,8 @@ export async function deliverPreview(
       ),
     );
   await db.batch(statements);
+  if (!enabled)
+    return reply({ disabled: true, checked: catalog.length, sent: 0 });
   const pending = await db
     .prepare(
       `SELECT item,channel FROM preview_delivery WHERE item IN (SELECT json_extract(value,'$.id') FROM json_each(?))
@@ -203,7 +240,7 @@ export async function deliverPreview(
           },
           body: JSON.stringify({
             from: "Pompei Church <notification@pompeichurch.in>",
-            to: [cfg.email],
+            ...(admin ? { to: recipients!.to } : recipients!),
             subject: (n.subject || title + " — " + n.title).replace(
               /[\r\n]/g,
               " ",

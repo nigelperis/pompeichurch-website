@@ -4,6 +4,7 @@ import { createHash, createECDH, randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   deliverPreview,
+  notificationRecipients,
   origin,
 } from "../src/services/preview-notifications.ts";
 const sql = new DatabaseSync(":memory:");
@@ -43,6 +44,10 @@ const cfg = {
   privateKey: vapid.getPrivateKey().toString("base64url"),
 };
 const token = "c".repeat(48);
+const settings = {
+  NOTIFICATIONS_ENABLED: "true",
+  NOTIFICATION_EMAILS: cfg.email,
+};
 const call = async (body, key = token) =>
   deliverPreview(
     new Request(origin, {
@@ -53,6 +58,7 @@ const call = async (body, key = token) =>
     db,
     JSON.stringify(cfg),
     createHash("sha256").update(token).digest("hex"),
+    settings,
   );
 const calls = [];
 let fail = false;
@@ -159,3 +165,24 @@ const escaped = publicationNotice(
 );
 assert(!escaped.html.includes("<b>Demo"));
 assert(!escaped.html.includes('href="javascript:'));
+
+assert.deepEqual(
+  notificationRecipients(
+    "first@example.com, Second@example.com, FIRST@example.com",
+  ),
+  { to: ["first@example.com"], bcc: ["second@example.com"] },
+);
+assert.equal(notificationRecipients("bad-address"), null);
+assert.equal(notificationRecipients(""), null);
+const before = calls.length;
+settings.NOTIFICATIONS_ENABLED = "false";
+const muted = { ...n, item: "events/muted" };
+assert.equal((await publish(muted)).disabled, true);
+assert.equal((await call(repeat, cfg.invite)).status, 403);
+delete settings.NOTIFICATIONS_ENABLED;
+assert.equal((await publish(muted)).disabled, true);
+settings.NOTIFICATIONS_ENABLED = "true";
+assert.equal((await publish(muted)).sent, 0);
+assert.equal(calls.length, before);
+assert.equal((await publish({ ...n, item: "events/after" })).sent, 2);
+console.log("Combined switch, no backlog and BCC tests passed");
