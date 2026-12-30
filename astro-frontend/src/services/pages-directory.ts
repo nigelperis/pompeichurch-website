@@ -1,3 +1,4 @@
+import type { PastoralCoreCommittee } from "~/models/parish-pastoral-council";
 import { getCollection } from "astro:content";
 import { Locale } from "~/enums/locale";
 import type { Association } from "~/models/association";
@@ -93,6 +94,27 @@ export async function pagesFinanceCommittee(
 ): Promise<ParishFinanceCommittee[]> {
   const kok = locale === Locale.KOK;
   return (await getCollection("financeCommittee"))
+    .sort((a, b) => a.data.sNo - b.data.sNo || a.id.localeCompare(b.id))
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      locale,
+      sNo: d.sNo,
+      name: (kok ? d.nameKok : d.nameEn) ?? "",
+      position: (kok ? d.positionKok : d.positionEn) ?? "",
+      image: d.image
+        ? {
+            url: d.image.url,
+            width: d.image.width ?? 300,
+            height: d.image.height ?? 300,
+          }
+        : null,
+    }));
+}
+export async function pagesPastoralCoreCommittee(
+  locale: Locale,
+): Promise<PastoralCoreCommittee[]> {
+  const kok = locale === Locale.KOK;
+  return (await getCollection("pastoralCoreCommittee""))
     .sort((a, b) => a.data.sNo - b.data.sNo || a.id.localeCompare(b.id))
     .map(({ id, data: d }, i) => ({
       ...metadata(id, i + 1, d.updatedAt),

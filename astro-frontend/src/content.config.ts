@@ -266,6 +266,21 @@ const financeCommittee = defineCollection({
     updatedAt,
   }),
 });
+const pastoralCoreCommittee = defineCollection({
+  loader: glob({
+    pattern: "*.json",
+    base: "./src/content/pastoral-core-committee",
+  }),
+  schema: z.object({
+    sNo: z.number().int().positive(),
+    nameEn: optional,
+    nameKok: optional,
+    positionEn: optional,
+    positionKok: optional,
+    image: photo.nullish(),
+    updatedAt,
+  }),
+});
 export const collections = {
   associations,
   wards,
@@ -277,4 +292,5 @@ export const collections = {
   upcoming,
   parishPriestMessage,
   financeCommittee,
+  pastoralCoreCommittee,
 };

@@ -83,7 +83,7 @@ export interface PastoralCoreCommittee {
   id: number;
   documentId: string;
   sNo: number;
-  image: Media;
+  image: Pick<Media, "url" | "width" | "height"> | null;
   name: string;
   position: string;
   createdAt: string;
