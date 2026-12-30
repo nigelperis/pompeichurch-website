@@ -1,11 +1,11 @@
 {
   "eventDate": "2026-12-30",
-  "englishTitle": "Preview only • Christmas celebrations delivery check",
-  "konkaniTitle": "[TEST] ನತಲಾಂಚೊ ಸಂಭ್ರಮ್ - 2026",
   "cover": "/event-media/christmas-celebrations-2026.jpeg",
-  "coverWidth": 720,
-  "coverHeight": 1280,
-  "shortDescriptionEn": "A temporary CMS preview event to verify email and push delivery.",
+  "englishTitle": "Preview only • Christmas celebrations delivery check",
+  "shortDescriptionEn": "Edited only to verify that a second email and push are not sent.",
   "bodyEn": "This is a notification test. No parish event has been scheduled.",
-  "bodyKok": "[TEST] ನತಲಾಂಚೊ ಸಂಭ್ರಮ್ - 2026"
+  "konkaniTitle": "[TEST] ನತಲಾಂಚೊ ಸಂಭ್ರಮ್ - 2026",
+  "bodyKok": "[TEST] ನತಲಾಂಚೊ ಸಂಭ್ರಮ್ - 2026",
+  "coverWidth": 720,
+  "coverHeight": 1280
 }
