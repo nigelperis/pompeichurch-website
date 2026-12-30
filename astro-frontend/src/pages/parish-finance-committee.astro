@@ -43,7 +43,7 @@ const ogImage = firstMemberImage?.formats?.medium?.url
   : firstMemberImage?.url
     ? new URL(
         firstMemberImage.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
       ).toString()
     : getPlaceholderImage({
         width: 800,
