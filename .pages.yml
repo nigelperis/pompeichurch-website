@@ -761,3 +761,24 @@ content:
       - { name: additionalMedia, label: Additional media, type: file, options: { media: prayer, multiple: true } }
       - { name: youtubeLink, label: YouTube link, type: string }
       - { name: moreInfoLink, label: More info link, type: string }
+
+  - name: clergy
+    label: Parish Priests and Deacons
+    type: collection
+    path: astro-frontend/src/content/clergy
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: nameEn
+      fields: [image, sNo, nameEn, role]
+      sort: [sNo, nameEn]
+      default: { sort: sNo, order: asc }
+    fields:
+      - { name: sNo, label: Serial Number, type: number, required: true }
+      - { name: nameEn, label: Name (English), type: string, required: true }
+      - { name: nameKok, label: Name (Konkani), type: string }
+      - { name: servicePeriodEn, label: Service Period (English), type: string }
+      - { name: servicePeriodKok, label: Service Period (Konkani), type: string }
+      - { name: role, label: Role, type: select, required: true, options: { values: [Parish Priest, Deacon] } }
+      - { name: image, label: Image, type: image, options: { media: directory } }
+      - { name: updatedAt, type: string, hidden: true }

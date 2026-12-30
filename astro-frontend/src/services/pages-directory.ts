@@ -1,3 +1,5 @@
+import type { ParishPriestsAndDeacons } from "~/models/parish-priest-and-deacon";
+import { ClergyRole } from "~/enums/clergy-role";
 import type { ContactInfo } from "~/models/contact-info";
 import type { ParishPastoralCommission } from "~/models/parish-pastoral-commission";
 import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
@@ -187,4 +189,15 @@ export async function pagesContactInfo(locale: Locale): Promise<ContactInfo | nu
     email: d.email ?? "",
     contactNumber: d.contactNumber ?? "",
   };
+}
+
+export async function pagesClergy(locale: Locale): Promise<ParishPriestsAndDeacons[]> {
+  const kok = locale === Locale.KOK;
+  return (await getCollection("clergy")).map(({ id, data: d }, i) => ({
+    ...metadata(id, i + 1, d.updatedAt), locale, sNo: d.sNo,
+    name: (kok ? d.nameKok : d.nameEn) ?? "",
+    servicePeriod: (kok ? d.servicePeriodKok : d.servicePeriodEn) ?? "",
+    role: d.role === "Deacon" ? ClergyRole.DEACON : ClergyRole.PARISH_PRIEST,
+    image: d.image ? { url: d.image.url, width: d.image.width ?? 300, height: d.image.height ?? 300 } : undefined,
+  }));
 }

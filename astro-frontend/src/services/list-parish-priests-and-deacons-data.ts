@@ -36,6 +36,24 @@ async function listParishPriestsAndDeacons(args?: {
     filters = { role: { $eq: ClergyRole.PARISH_PRIEST } },
   } = args ?? {};
 
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesClergy } = await import("~/services/pages-directory");
+    const entries = await pagesClergy(locale);
+    const filtered = entries.filter((entry) => Object.entries(filters).every(([field, condition]) => {
+      const value = (entry as unknown as Record<string, unknown>)[field];
+      return typeof condition === "object" && condition !== null
+        ? Object.entries(condition).every(([op, expected]) => op === "$eq" ? value === expected : true)
+        : value === condition;
+    }));
+    const [field, direction] = sortBy.split(":");
+    return filtered.sort((a, b) => {
+      const av = (a as unknown as Record<string, unknown>)[field];
+      const bv = (b as unknown as Record<string, unknown>)[field];
+      const order = typeof av === "number" && typeof bv === "number" ? av - bv : String(av ?? "").localeCompare(String(bv ?? ""));
+      return direction === "desc" ? -order : order;
+    });
+  }
+
   while (hasMore) {
     const queryParams = new URLSearchParams({
       "populate[0]": "image",

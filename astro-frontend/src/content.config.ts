@@ -366,7 +366,17 @@ const prayerForYear = defineCollection({
   }),
 });
 
+const clergy = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/clergy" }),
+  schema: z.object({
+    sNo: z.number().int().positive(), nameEn: optional, nameKok: optional,
+    servicePeriodEn: optional, servicePeriodKok: optional,
+    role: z.enum(["Parish Priest", "Deacon"]), image: photo.nullish(), updatedAt,
+  }),
+});
+
 export const collections = {
+  clergy,
   prayerForYear,
   galleryImages,
   popesIntentions,
