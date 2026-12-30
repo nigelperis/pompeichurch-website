@@ -15,6 +15,8 @@ const notice = z.object({
   pushBody: z.string().optional(),
   image: z.string().optional(),
   details: z.string().optional(),
+  html: z.string().optional(),
+  subject: z.string().optional(),
 });
 const device = z.object({
   endpoint: z
@@ -180,7 +182,7 @@ export async function deliverPreview(
       .run();
     if (!claim.meta.changes) continue;
     let state = "pending";
-    const title = "[CMS TEST] " + n.kind;
+    const title = test ? "[CMS TEST] " + n.kind : n.kind;
     const link = origin + n.path;
     const token = await hash(item);
     try {
@@ -200,10 +202,13 @@ export async function deliverPreview(
             "Idempotency-Key": "cms-preview-" + token,
           },
           body: JSON.stringify({
-            from: "Pompei Church Preview <notification@pompeichurch.in>",
+            from: "Pompei Church <notification@pompeichurch.in>",
             to: [cfg.email],
-            subject:
-              title + " — " + n.title.slice(0, 100).replace(/[\r\n]/g, " "),
+            subject: (n.subject || title + " — " + n.title).replace(
+              /[\r\n]/g,
+              " ",
+            ),
+            html: n.html,
             text:
               n.title +
               "\n" +
@@ -222,7 +227,8 @@ export async function deliverPreview(
           {
             data: {
               title,
-              body: (n.pushBody || n.title).slice(0, 160),
+              body: n.pushBody ?? n.title,
+              icon: "/church-logo.webp",
               ...(n.image ? { image: origin + n.image } : {}),
               data: { url: link },
             },

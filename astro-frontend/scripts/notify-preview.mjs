@@ -1,3 +1,5 @@
+import { publicationNotice } from "./publication-notice.mjs";
+import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import assert from "node:assert/strict";
@@ -6,62 +8,33 @@ assert(
   process.env.CMS_NOTIFY_TOKEN && process.env.POMPEI_CMS_PREVIEW === "true",
 );
 const catalog = [];
-for (const [folder, route, kind] of [
-  ["events", "events", "📅 New Event Added"],
-  ["obituaries", "obituary", "🕊️ Obituary Added"],
-  ["achievements", "parishioners-achievements", "🏆 New Achievement Added"],
-  ["upcoming-events", null, "📢 New Upcoming Event Added"],
-  ["pompeichem-falkem", "pompeichem-falkem", "📖 New Pompeichem Falkem Added"],
+const gitFormat = (format) =>
+  execFileSync("git", ["log", "-1", "--format=" + format], {
+    encoding: "utf8",
+  }).trim();
+const publisher = gitFormat("%an") || process.env.GITHUB_ACTOR || "Unknown";
+for (const folder of [
+  "events",
+  "obituaries",
+  "achievements",
+  "upcoming-events",
+  "pompeichem-falkem",
 ]) {
   const dir = "src/content/" + folder;
   for (const file of await readdir(dir)) {
     if (!file.endsWith(".json")) continue;
-    const d = JSON.parse(await readFile(dir + "/" + file, "utf8"));
-    const id = file.slice(0, -5);
-    const title =
-      d.englishTitle ||
-      d.englishName ||
-      d.title ||
-      d.magazineTitle ||
-      d.issueName;
-    assert(title);
-    const path = route
-      ? "/" + route + "/" + encodeURIComponent(id) + "/"
-      : "/?section=upcoming-events";
-    catalog.push({
-      item: folder + "/" + id,
-      kind,
-      title,
-      path,
-      pushBody: d.konkaniTitle || d.konkaniName || title,
-      image:
-        d.cover ||
-        d.portrait ||
-        (/\.(png|jpe?g|webp|avif)$/i.test(d.media || "") ? d.media : undefined),
-      details: Object.entries({
-        "Konkani title": d.konkaniTitle,
-        "Event date": d.eventDate,
-        "English summary": d.shortDescriptionEn,
-        "Konkani summary": d.shortDescriptionKok,
-        Facebook: d.facebookLink,
-        Instagram: d.instagramLink,
-        "Konkani name": d.konkaniName,
-        Age: d.age,
-        "Date of death": d.dateOfDeath,
-        Relation: [d.relationType, d.relationNameEn, d.relationNameKok]
-          .filter(Boolean)
-          .join(" "),
-        Ward: d.ward,
-        "English achievement": d.enAchievement,
-        "Konkani achievement": d.kokAchievement,
-        Published: d.dateOfPublish,
-        "Published by": process.env.GITHUB_ACTOR,
-      })
-        .filter(([, v]) => v != null && v !== "")
-        .map(([k, v]) => k + ": " + v)
-        .join("\n"),
-    });
+    const data = JSON.parse(await readFile(dir + "/" + file, "utf8"));
+    catalog.push(publicationNotice(folder, file.slice(0, -5), data, publisher));
   }
+}
+// An explicit Git trailer can replay one existing event to the paired preview testers.
+// Use the commit hash for idempotency, leaving the publication ledger untouched.
+const sample = gitFormat("%(trailers:key=Preview-Event,valueonly)");
+if (sample) {
+  assert(/^[a-z0-9-]+$/.test(sample));
+  const event = catalog.find((n) => n.item === "events/" + sample);
+  assert(event, "Missing preview event");
+  catalog.push({ ...event, item: "sample/" + gitFormat("%H") });
 }
 for (let i = 0; i < 5; i++) {
   const response = await fetch(origin + "/api/cms-notify/", {

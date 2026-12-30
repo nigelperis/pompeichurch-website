@@ -123,3 +123,39 @@ assert.deepEqual(calls.slice(6), [
   subscription.endpoint,
 ]);
 console.log("Preview delivery tests passed with mocked providers");
+
+import { publicationNotice } from "../scripts/publication-notice.mjs";
+const entry = JSON.parse(
+  readFileSync("src/content/events/new-altar-servers.json", "utf8"),
+);
+const sample = publicationNotice(
+  "events",
+  "new-altar-servers",
+  entry,
+  "Editor",
+);
+assert.equal(sample.kind, "📅New Event Added");
+assert.equal(sample.pushBody, entry.konkaniTitle);
+assert.equal(sample.image, entry.cover);
+assert.equal(sample.subject, "📅 New Event Published: " + entry.englishTitle);
+for (const value of [
+  entry.facebookLink,
+  entry.instagramLink,
+  entry.konkaniTitle,
+  entry.eventDate,
+  "Published By:",
+  origin + sample.path,
+])
+  assert(sample.html.includes(value));
+const escaped = publicationNotice(
+  "events",
+  "test",
+  {
+    ...entry,
+    englishTitle: "<b>Demo</b>",
+    facebookLink: "javascript:alert(1)",
+  },
+  "Editor",
+);
+assert(!escaped.html.includes("<b>Demo"));
+assert(!escaped.html.includes('href="javascript:'));
