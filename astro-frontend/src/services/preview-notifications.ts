@@ -172,7 +172,7 @@ export async function deliverPreview(
           : "";
         const res = await fetch("https://api.resend.com/emails", {
           method: "POST",
-          redirect: "error",
+          redirect: "manual",
           headers: {
             Authorization: "Bearer " + cfg.api,
             "Content-Type": "application/json",
@@ -209,7 +209,7 @@ export async function deliverPreview(
         );
         const res = await fetch(subscription.endpoint, {
           ...payload,
-          redirect: "error",
+          redirect: "manual",
         });
         if (res.ok) state = "sent";
         else if ([404, 410].includes(res.status)) {

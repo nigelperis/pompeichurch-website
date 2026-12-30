@@ -58,6 +58,7 @@ const calls = [];
 let fail = false;
 globalThis.fetch = async (url, opts) => {
   calls.push(url);
+  assert.equal(opts.redirect, "manual");
   if (url.includes("resend.com"))
     assert.deepEqual(JSON.parse(opts.body).to, [cfg.email]);
   if (fail) {
