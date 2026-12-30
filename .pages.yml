@@ -540,6 +540,17 @@ content:
           type: image,
           options: { media: directory },
         }
+  - name: contact
+    label: Contact
+    type: file
+    path: astro-frontend/src/content/contact/current.json
+    format: json
+    fields:
+      - { name: secretaryNameEn, label: Secretary Name (English), type: string }
+      - { name: secretaryNameKok, label: Secretary Name (Konkani), type: string }
+      - { name: email, label: Email, type: string }
+      - { name: contactNumber, label: Contact Number, type: string }
+
   - name: finance-committee
     label: Parish Finance Committee
     type: collection

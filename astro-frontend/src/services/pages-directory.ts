@@ -1,3 +1,4 @@
+import type { ContactInfo } from "~/models/contact-info";
 import type { ParishPastoralCommission } from "~/models/parish-pastoral-commission";
 import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
 import type { PastoralCoreCommittee } from "~/models/parish-pastoral-council";
@@ -173,4 +174,17 @@ export async function pagesPastoralCommissions(locale: Locale): Promise<ParishPa
       subCommissions: c.subCommissions.map((sub, k) => ({ id: k + 1, title: (kok ? sub.titleKok : sub.titleEn) ?? "", secretary: (kok ? sub.secretaryKok : sub.secretaryEn) ?? "" })),
     })),
   }));
+}
+
+export async function pagesContactInfo(locale: Locale): Promise<ContactInfo | null> {
+  const entry = (await getCollection("contact")).find(({ id }) => id === "current");
+  if (!entry) return null;
+  const d = entry.data;
+  return {
+    ...metadata(entry.id, 1),
+    locale,
+    secretaryName: (locale === Locale.KOK ? d.secretaryNameKok : d.secretaryNameEn) ?? "",
+    email: d.email ?? "",
+    contactNumber: d.contactNumber ?? "",
+  };
 }

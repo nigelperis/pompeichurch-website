@@ -319,7 +319,18 @@ const pastoralCommissions = defineCollection({
   }),
 });
 
+const contact = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/contact" }),
+  schema: z.object({
+    secretaryNameEn: optional,
+    secretaryNameKok: optional,
+    email: optional,
+    contactNumber: optional,
+  }),
+});
+
 export const collections = {
+  contact,
   associations,
   wards,
   carousel,

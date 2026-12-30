@@ -12,6 +12,11 @@ import type { ContactDetails, ContactInfo } from "~/models/contact-info";
 async function fetchContactInfo(
   locale: Locale = Locale.EN,
 ): Promise<ContactInfo | null> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesContactInfo } = await import("~/services/pages-directory");
+    return pagesContactInfo(locale);
+  }
+
   const queryParams = new URLSearchParams({
     locale: locale,
   });
