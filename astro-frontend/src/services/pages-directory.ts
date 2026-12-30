@@ -114,7 +114,7 @@ export async function pagesPastoralCoreCommittee(
   locale: Locale,
 ): Promise<PastoralCoreCommittee[]> {
   const kok = locale === Locale.KOK;
-  return (await getCollection("pastoralCoreCommittee""))
+  return (await getCollection("pastoralCoreCommittee"))
     .sort((a, b) => a.data.sNo - b.data.sNo || a.id.localeCompare(b.id))
     .map(({ id, data: d }, i) => ({
       ...metadata(id, i + 1, d.updatedAt),
