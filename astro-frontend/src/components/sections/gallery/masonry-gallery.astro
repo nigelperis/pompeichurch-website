@@ -23,7 +23,9 @@ const galleryItems = images
       return undefined;
     }
 
-    const absoluteUrl = strapiBaseUrl
+    const absoluteUrl = import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" && item.url.startsWith("/gallery-media/")
+      ? item.url
+      : strapiBaseUrl
       ? new URL(item.url, strapiBaseUrl).toString()
       : item.url;
 

@@ -39,6 +39,12 @@ media:
     output: /directory-media
     extensions: [jpg, jpeg, webp, png, avif]
     maxsize: 20MB
+  - name: gallery
+    label: Gallery photos
+    input: astro-frontend/public/gallery-media
+    output: /gallery-media
+    extensions: [jpg, jpeg, png, webp, avif]
+    maxsize: 20MB
 content:
   - name: event-commissions
     label: Event commissions
@@ -706,3 +712,26 @@ content:
       - { name: month, label: Month, type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: monthlyIntentionEn, label: Monthly intention (English), type: rich-text }
       - { name: monthlyIntentionKok, label: Monthly intention (Konkani), type: rich-text }
+
+  - name: gallery-images
+    label: Gallery Images
+    type: collection
+    path: astro-frontend/src/content/gallery-images
+    format: json
+    view:
+      primary: title
+      sort: [createdAt, title]
+      default:
+        sort: createdAt
+        order: desc
+    fields:
+      - { name: title, label: Title, type: string }
+      - { name: createdAt, label: Display date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: image
+        label: Images
+        type: object
+        list: true
+        required: true
+        fields:
+          - { name: url, label: Photo, type: image, required: true, options: { media: gallery } }
+          - { name: alternativeText, label: Alternative text, type: string }

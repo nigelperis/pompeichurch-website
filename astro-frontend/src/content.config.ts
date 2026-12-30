@@ -338,7 +338,26 @@ const popesIntentions = defineCollection({
   }),
 });
 
+const galleryImages = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/gallery-images" }),
+  schema: z.object({
+    title: optional,
+    createdAt: z.iso.date(),
+    image: z.array(z.object({
+      url: z.string().regex(/^\/gallery-media\/[^/]+\.(?:jpe?g|png|webp|avif)$/i),
+      alternativeText: optional,
+    })).min(1),
+  }).transform(async (data) => ({
+    ...data,
+    image: await Promise.all(data.image.map(async (photo) => {
+      const { width, height } = await sharp("public" + photo.url).metadata();
+      return { ...photo, width, height };
+    })),
+  })),
+});
+
 export const collections = {
+  galleryImages,
   popesIntentions,
   contact,
   associations,

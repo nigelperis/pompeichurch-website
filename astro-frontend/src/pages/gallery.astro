@@ -16,7 +16,9 @@ const galleryImages = await listGalleryImages();
 const strapiBaseUrl = import.meta.env.PUBLIC_STRAPI_URL;
 const firstGalleryImage = galleryImages[0];
 const ogImageUrl = firstGalleryImage?.url
-  ? strapiBaseUrl
+  ? import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" && firstGalleryImage.url.startsWith("/gallery-media/")
+    ? new URL(firstGalleryImage.url, Astro.url).toString()
+    : strapiBaseUrl
     ? new URL(firstGalleryImage.url, strapiBaseUrl).toString()
     : firstGalleryImage.url
   : undefined;
