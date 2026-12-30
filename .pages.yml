@@ -33,6 +33,12 @@ media:
     output: /falkem-pdfs
     extensions: [pdf]
     maxsize: 20MB
+  - name: directory
+    label: Associations, wards and slideshow
+    input: astro-frontend/public/directory-media
+    output: /directory-media
+    extensions: [jpg, jpeg, webp, png, avif]
+    maxsize: 20MB
 content:
   - name: event-commissions
     label: Event commissions
@@ -44,16 +50,96 @@ content:
     fields:
       - { name: id, label: Permanent key, type: string, required: true }
       - { name: name, label: Display name, type: string, required: true }
-  - name: event-associations
-    label: Event associations
-    type: file
-    path: astro-frontend/src/data/event-associations.json
+  - name: associations
+    label: Associations
+    type: collection
+    path: astro-frontend/src/content/associations
     format: json
-    list: true
+    filename: '{primary}.json'
+    view:
+      primary: nameEn
+      fields: [groupImage, nameEn, nameKok, position]
+      sort: [position]
+      default: { sort: position, order: asc }
+    operations: { rename: false, delete: false }
+    fields:
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: nameEn, label: Name (English), type: string, required: true }
+      - { name: position, label: Display order, type: number, required: true, options: { min: 1, step: 1 } }
+      - { name: nameKok, label: Name (Konkani), type: string, required: true }
+      - { name: groupImage, label: Group photo, type: image, options: { media: directory } }
+      - { name: logo, type: image, options: { media: directory } }
+      - name: socialLinks
+        label: Social links
+        type: object
+        list: true
+        fields:
+          - { name: platform, type: select, required: true, options: { values: [facebook, instagram, whatsapp, website, other] } }
+          - { name: url, type: string, required: true }
+          - { name: label, type: string }
+      - { name: summaryEn, label: Summary (English), type: text }
+      - { name: aboutEn, label: About (English), type: rich-text }
+      - name: officersEn
+        label: Office bearers (English)
+        type: object
+        list: true
+        fields:
+          - { name: roleTitle, label: Role, type: string, required: true }
+          - { name: personName, label: Name, type: string, required: true }
+          - { name: gender, type: select, options: { values: [male, female] } }
+          - { name: order, label: Display order, type: number }
+      - { name: summaryKok, label: Summary (Konkani), type: text }
+      - { name: aboutKok, label: About (Konkani), type: rich-text }
+      - name: officersKok
+        label: Office bearers (Konkani)
+        type: object
+        list: true
+        fields:
+          - { name: roleTitle, label: Role, type: string, required: true }
+          - { name: personName, label: Name, type: string, required: true }
+          - { name: gender, type: select, options: { values: [male, female] } }
+          - { name: order, label: Display order, type: number }
+  - name: carousel
+    label: Homepage carousel
+    type: collection
+    path: astro-frontend/src/content/carousel
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: title
+      fields: [image, title, position]
+      sort: [position]
+      default: { sort: position, order: asc }
+    operations: { rename: false }
+    fields:
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: position, label: Display order, type: number, required: true, options: { min: 1, step: 1 } }
+      - { name: title, label: Image description, type: string, required: true }
+      - { name: image, type: image, required: true, options: { media: directory } }
+  - name: wards
+    label: Wards
+    type: collection
+    path: astro-frontend/src/content/wards
+    format: json
+    filename: '{primary}.json'
+    view:
+      primary: wardName
+      fields: [wardLeaderImage, wardName, wardLeaderEn, familyCount]
+      sort: [wardName]
+      default: { sort: wardName, order: asc }
     operations: false
     fields:
-      - { name: id, label: Permanent key, type: string, required: true }
-      - { name: name, label: Display name, type: string, required: true }
+      - { name: updatedAt, type: string, hidden: true }
+      - { name: wardName, label: Ward, type: string, hidden: true }
+      - { name: familyCount, label: Families, type: number, required: true, options: { min: 0, step: 1 } }
+      - { name: wardLeaderImage, label: Leader photo, type: image, options: { media: directory } }
+      - { name: wardLeaderSex, label: Leader gender, type: select, options: { values: [Male, Female] } }
+      - { name: wardLeaderEn, label: Leader (English), type: string }
+      - { name: wardRepresentative1En, label: First representative (English), type: string }
+      - { name: wardRepresentative2En, label: Second representative (English), type: string }
+      - { name: wardLeaderKok, label: Leader (Konkani), type: string }
+      - { name: wardRepresentative1Kok, label: First representative (Konkani), type: string }
+      - { name: wardRepresentative2Kok, label: Second representative (Konkani), type: string }
   - name: events
     label: Parish events
     type: collection
@@ -62,7 +148,7 @@ content:
     filename: '{primary}.json'
     view:
       primary: englishTitle
-      fields: [cover, englishTitle, konkaniTitle, eventDate]
+      fields: [cover, englishTitle, associationSlug, eventDate]
       sort: [eventDate, englishTitle]
       default: { sort: eventDate, order: desc }
     fields:
@@ -78,10 +164,10 @@ content:
         label: Association
         type: reference
         options:
-          collection: event-associations
-          value: '{id}'
-          label: '{name}'
-          search: name
+          collection: associations
+          value: '{basename}'
+          label: '{primary}'
+          search: fields.nameEn,fields.nameKok
       - name: pastoralCommissions
         label: Pastoral commission
         type: reference

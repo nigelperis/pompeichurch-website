@@ -1,0 +1,62 @@
+import { getCollection } from "astro:content";
+import { Locale } from "~/enums/locale";
+import type { Association } from "~/models/association";
+import type { WardDetails } from "~/models/ward-details";
+import type { CarouselItem } from "~/models/landing-page-carousel";
+
+function metadata(documentId: string, id: number, updatedAt?: string) {
+  const date = updatedAt ?? "";
+  return {
+    documentId,
+    id,
+    updatedAt: date,
+    createdAt: date,
+    publishedAt: date,
+  };
+}
+export async function pagesAssociations(
+  locale = Locale.EN,
+): Promise<Association[]> {
+  const kok = locale === Locale.KOK;
+  return (await getCollection("associations"))
+    .sort(
+      (a, b) => a.data.position - b.data.position || a.id.localeCompare(b.id),
+    )
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      slug: id,
+      name: kok ? d.nameKok : d.nameEn,
+      shortDescription: (kok ? d.summaryKok : d.summaryEn) ?? null,
+      markdown: (kok ? d.aboutKok : d.aboutEn) ?? undefined,
+      officeBearers: (kok ? d.officersKok : d.officersEn) ?? [],
+      socialLinks: d.socialLinks ?? [],
+      groupImage: d.groupImage,
+      logo: d.logo,
+    }));
+}
+export async function pagesWards(locale: Locale): Promise<WardDetails[]> {
+  const kok = locale === Locale.KOK;
+  return (await getCollection("wards")).map(({ id, data: d }, i) => ({
+    ...metadata(id, i + 1, d.updatedAt),
+    locale,
+    wardName: d.wardName,
+    wardLeaderSex: d.wardLeaderSex ?? null,
+    familyCount: d.familyCount,
+    wardLeaderImage: d.wardLeaderImage ?? null,
+    wardLeader: (kok ? d.wardLeaderKok : d.wardLeaderEn) ?? null,
+    wardRepresentative1:
+      (kok ? d.wardRepresentative1Kok : d.wardRepresentative1En) ?? null,
+    wardRepresentative2:
+      (kok ? d.wardRepresentative2Kok : d.wardRepresentative2En) ?? null,
+  }));
+}
+export async function pagesSlides(): Promise<CarouselItem[]> {
+  return (await getCollection("carousel"))
+    .sort(
+      (a, b) => a.data.position - b.data.position || a.id.localeCompare(b.id),
+    )
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      carouselImage: [{ ...d.image, name: d.title, alternativeText: d.title }],
+    }));
+}

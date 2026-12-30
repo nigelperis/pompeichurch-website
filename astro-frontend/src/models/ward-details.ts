@@ -52,7 +52,7 @@ export interface WardDetails {
   updatedAt: string;
   publishedAt: string;
   locale: Locale;
-  wardLeaderImage: WardLeaderImage;
+  wardLeaderImage: Pick<WardLeaderImage, "url" | "width" | "height"> | null;
 }
 
 interface WardDetailsData {

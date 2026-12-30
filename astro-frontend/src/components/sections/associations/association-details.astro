@@ -10,6 +10,7 @@ import { listEvents } from "~/services/events/list-events";
 import EventCard from "~/components/event-card.astro";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 import HoverableLink from "~/components/ui/hoverable-link.astro";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer.tsx";
 
 const lang = getLangFromUrl(Astro.url);
@@ -93,7 +94,7 @@ const totalEventCount = allEvents.pagination.total;
   >
     {t("associations.about-us")}
   </h2>
-  {Array.isArray(description) && description.length > 0 ? (
+  {association.markdown ? <ParishArticle markdown={association.markdown} /> : Array.isArray(description) && description.length > 0 ? (
     <StrapiBlocksRenderer
       client:load
       content={description}

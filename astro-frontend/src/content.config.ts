@@ -1,4 +1,4 @@
-import associations from "./data/event-associations.json";
+import { readdirSync } from "node:fs";
 import commissions from "./data/event-commissions.json";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -26,7 +26,13 @@ const events = defineCollection({
     shortDescriptionKok: z.string().nullish(),
     bodyEn: text,
     bodyKok: text,
-    associationSlug: z.enum(associations.map((a) => a.id)).nullish(),
+    associationSlug: z
+      .enum(
+        readdirSync("src/content/associations")
+          .filter((f) => f.endsWith(".json"))
+          .map((f) => f.slice(0, -5)),
+      )
+      .nullish(),
     pastoralCommissions: z.enum(commissions.map((c) => c.id)).nullish(),
     facebookLink: link,
     instagramLink: link,
@@ -157,7 +163,88 @@ const upcoming = defineCollection({
       return { ...data, width, height, video };
     }),
 });
+const photo = z
+  .string()
+  .regex(/^\/directory-media\/[^/\\]+\.(jpe?g|png|webp|avif)$/i)
+  .transform(async (url) => {
+    const { width, height } = await sharp("public" + url).metadata();
+    return { url, width, height };
+  });
+const updatedAt = z.iso.datetime().optional();
+const position = z.number().int().positive();
+const optional = z.string().nullish();
+const officers = z
+  .array(
+    z.object({
+      roleTitle: text,
+      personName: text,
+      gender: z.enum(["male", "female"]).optional(),
+      order: z.number().nullish(),
+    }),
+  )
+  .nullish();
+const associations = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/associations" }),
+  schema: z.object({
+    position,
+    updatedAt,
+    nameEn: text,
+    nameKok: text,
+    summaryEn: optional,
+    summaryKok: optional,
+    aboutEn: optional,
+    aboutKok: optional,
+    groupImage: photo.nullish(),
+    logo: photo.nullish(),
+    officersEn: officers,
+    officersKok: officers,
+    socialLinks: z
+      .array(
+        z.object({
+          platform: z.enum([
+            "instagram",
+            "facebook",
+            "whatsapp",
+            "website",
+            "other",
+          ]),
+          url: z.url({ protocol: /^https?$/ }),
+          label: z.string().optional(),
+        }),
+      )
+      .nullish(),
+  }),
+});
+const carousel = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/carousel" }),
+  schema: z.object({
+    position,
+    updatedAt,
+    title: text,
+    image: photo,
+  }),
+});
+const wards = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/wards" }),
+  schema: z.object({
+    wardName: text,
+    updatedAt,
+    familyCount: z.number().int().nonnegative(),
+    wardLeaderImage: photo.nullish(),
+    wardLeaderSex: z.enum(["Male", "Female"]).nullish(),
+    wardLeaderEn: optional,
+    wardLeaderKok: optional,
+    wardRepresentative1En: optional,
+    wardRepresentative1Kok: optional,
+    wardRepresentative2En: optional,
+    wardRepresentative2Kok: optional,
+  }),
+});
+
 export const collections = {
+  associations,
+  wards,
+  carousel,
   events,
   obituaries,
   achievements,

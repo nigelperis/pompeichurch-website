@@ -29,7 +29,7 @@ const urlToUse = baseUrl
 ---
 
 {(import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" &&
-  ["/upcoming-media/", "/achievements-media/", "/pompeichem-falkem-media/"].some(prefix => urlToUse.pathname.startsWith(prefix))) ||
+  ["/directory-media/", "/upcoming-media/", "/achievements-media/", "/pompeichem-falkem-media/"].some(prefix => urlToUse.pathname.startsWith(prefix))) ||
 (urlToUse.pathname.startsWith("/event-media/") && import.meta.env.PUBLIC_PAGES_EVENTS === "true") ||
 (urlToUse.pathname.startsWith("/obituary-media/") && import.meta.env.PUBLIC_PAGES_OBITUARIES === "true") ? (
   <img

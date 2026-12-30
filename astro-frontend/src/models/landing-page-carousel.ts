@@ -39,7 +39,10 @@ export interface CarouselItem {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
-  carouselImage: Media[];
+  carouselImage: Pick<
+    Media,
+    "url" | "width" | "height" | "formats" | "name" | "alternativeText"
+  >[];
   link?: string;
 }
 

@@ -9,11 +9,11 @@ const slides =
     item.carouselImage?.map((img, index) => ({
       id: item.id * 1000 + index,
       title: img.alternativeText || img.name || `Slide ${index + 1}`,
-      image: new URL(
+      image: import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? img.url : new URL(
         img.formats?.medium?.url ?? img.url,
         import.meta.env.PUBLIC_STRAPI_URL,
       ).toString(),
-      fullImage: new URL(
+      fullImage: import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? img.url : new URL(
         img.url,
         import.meta.env.PUBLIC_STRAPI_URL,
       ).toString(),
