@@ -636,3 +636,46 @@ content:
         label: Pastoral Council Image
         type: image
         options: { media: directory }
+
+  - name: pastoral-commissions
+    label: Parish Pastoral Commissions
+    type: collection
+    path: astro-frontend/src/content/pastoral-commissions
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: pastoralCommissionsTitleEn
+      fields: [pastoralCommissionsTitleEn, totalCommissions, coordinatorName]
+    fields:
+      - { name: pastoralCommissionsTitleEn, label: Title (English), type: string, required: true }
+      - { name: pastoralCommissionsTitleKok, label: Title (Konkani), type: string }
+      - { name: totalCommissions, label: Total Commissions, type: number, required: true }
+      - name: coordinatorName
+        label: Coordinator
+        type: reference
+        options:
+          collection: pastoral-core-committee
+          value: "{basename}"
+          label: "{primary}"
+          search: fields.nameEn,fields.nameKok
+      - name: commissions
+        label: Commission Groups
+        type: object
+        list: true
+        fields:
+          - { name: commissionTitleEn, label: Group Title (English), type: string, required: true }
+          - { name: commissionTitleKok, label: Group Title (Konkani), type: string }
+          - { name: convenorNameEn, label: Convenor (English), type: string, required: true }
+          - { name: convenorNameKok, label: Convenor (Konkani), type: string }
+          - { name: convenorSex, label: Convenor Sex, type: select, options: { values: [Male, Female] }, required: true }
+          - { name: convenorImage, label: Convenor Image, type: image, options: { media: directory } }
+          - name: subCommissions
+            label: Subcommissions
+            type: object
+            list: true
+            fields:
+              - { name: titleEn, label: Title (English), type: string, required: true }
+              - { name: titleKok, label: Title (Konkani), type: string }
+              - { name: secretaryEn, label: Secretary (English), type: string }
+              - { name: secretaryKok, label: Secretary (Konkani), type: string }
+      - { name: updatedAt, type: string, hidden: true }

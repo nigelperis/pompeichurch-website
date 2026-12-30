@@ -299,6 +299,26 @@ const pastoralCouncilImage = defineCollection({
   schema: z.object({ pastoralCouncilImage: photo.nullish() }),
 });
 
+const pastoralCommissions = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/pastoral-commissions" }),
+  schema: z.object({
+    pastoralCommissionsTitleEn: optional,
+    pastoralCommissionsTitleKok: optional,
+    totalCommissions: z.number().int().nonnegative(),
+    coordinatorName: optional,
+    commissions: z.array(z.object({
+      commissionTitleEn: optional,
+      commissionTitleKok: optional,
+      convenorNameEn: optional,
+      convenorNameKok: optional,
+      convenorSex: optional,
+      convenorImage: photo.nullish(),
+      subCommissions: z.array(z.object({ titleEn: optional, titleKok: optional, secretaryEn: optional, secretaryKok: optional })).default([]),
+    })).default([]),
+    updatedAt,
+  }),
+});
+
 export const collections = {
   associations,
   wards,
@@ -313,4 +333,5 @@ export const collections = {
   pastoralCoreCommittee,
   pastoralCouncil,
   pastoralCouncilImage,
+  pastoralCommissions,
 };

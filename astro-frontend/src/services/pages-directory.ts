@@ -1,3 +1,4 @@
+import type { ParishPastoralCommission } from "~/models/parish-pastoral-commission";
 import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
 import type { PastoralCoreCommittee } from "~/models/parish-pastoral-council";
 import { getCollection } from "astro:content";
@@ -152,4 +153,24 @@ export async function pagesPastoralCouncilImage(): Promise<ParishPastoralCouncil
     ...metadata(entry.id, 1),
     pastoralCouncilImage: image ? { url: image.url, width: image.width ?? 600, height: image.height ?? 400 } : null,
   };
+}
+
+export async function pagesPastoralCommissions(locale: Locale): Promise<ParishPastoralCommission[]> {
+  const kok = locale === Locale.KOK;
+  const core = await pagesPastoralCoreCommittee(locale);
+  return (await getCollection("pastoralCommissions")).map(({ id, data: d }, i) => ({
+    ...metadata(id, i + 1, d.updatedAt),
+    locale,
+    pastoralCommissionsTitle: (kok ? d.pastoralCommissionsTitleKok : d.pastoralCommissionsTitleEn) ?? "",
+    totalCommissions: d.totalCommissions,
+    coordinatorName: core.find((member) => member.documentId === d.coordinatorName) ?? null,
+    commissions: d.commissions.map((c, j) => ({
+      id: j + 1,
+      commissionTitle: (kok ? c.commissionTitleKok : c.commissionTitleEn) ?? "",
+      convenorName: (kok ? c.convenorNameKok : c.convenorNameEn) ?? "",
+      convenorSex: c.convenorSex ?? "",
+      convenorImage: c.convenorImage ? { url: c.convenorImage.url, width: c.convenorImage.width ?? 300, height: c.convenorImage.height ?? 300 } : null,
+      subCommissions: c.subCommissions.map((sub, k) => ({ id: k + 1, title: (kok ? sub.titleKok : sub.titleEn) ?? "", secretary: (kok ? sub.secretaryKok : sub.secretaryEn) ?? "" })),
+    })),
+  }));
 }

@@ -15,30 +15,10 @@ interface ImageFormat {
 }
 
 export interface Media {
-  id: number;
-  documentId: string;
-  name: string;
-  alternativeText: string | null;
-  caption: string | null;
+  url: string;
   width: number;
   height: number;
-  formats: {
-    large?: ImageFormat;
-    small?: ImageFormat;
-    medium?: ImageFormat;
-    thumbnail?: ImageFormat;
-  };
-  hash: string;
-  ext: string;
-  mime: string;
-  size: number;
-  url: string;
-  previewUrl: string | null;
-  provider: string;
-  provider_metadata: null;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string;
+  formats?: { medium?: { url: string; width: number; height: number } };
 }
 
 export interface SubCommission {
@@ -52,7 +32,7 @@ export interface CommissionBlock {
   commissionTitle: string;
   convenorName: string;
   convenorSex: string;
-  convenorImage: Media;
+  convenorImage: Media | null;
   subCommissions: SubCommission[];
 }
 
@@ -65,7 +45,7 @@ interface ParishPastoralCommission {
   locale: Locale;
   pastoralCommissionsTitle: string;
   totalCommissions: number;
-  coordinatorName: PastoralCoreCommittee;
+  coordinatorName: PastoralCoreCommittee | null;
   commissions: CommissionBlock[];
 }
 
