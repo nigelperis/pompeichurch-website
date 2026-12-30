@@ -343,15 +343,16 @@ const galleryImages = defineCollection({
   schema: z.object({
     title: optional,
     createdAt: z.iso.date(),
-    image: z.array(z.object({
+    image: z.array(z.string().regex(/^\/gallery-media\/[^/]+\.(?:jpe?g|png|webp|avif)$/i)).min(1),
+    imageAlt: z.array(z.object({
       url: z.string().regex(/^\/gallery-media\/[^/]+\.(?:jpe?g|png|webp|avif)$/i),
       alternativeText: optional,
-    })).min(1),
+    })).optional(),
   }).transform(async (data) => ({
     ...data,
-    image: await Promise.all(data.image.map(async (photo) => {
-      const { width, height } = await sharp("public" + photo.url).metadata();
-      return { ...photo, width, height };
+    image: await Promise.all(data.image.map(async (url) => {
+      const { width, height } = await sharp("public" + url).metadata();
+      return { url, alternativeText: data.imageAlt?.find((item) => item.url === url)?.alternativeText, width, height };
     })),
   })),
 });

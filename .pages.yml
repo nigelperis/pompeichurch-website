@@ -729,9 +729,13 @@ content:
       - { name: createdAt, label: Display date, type: date, required: true, options: { format: yyyy-MM-dd } }
       - name: image
         label: Images
+        type: image
+        required: true
+        options: { media: gallery, multiple: true }
+      - name: imageAlt
+        label: Optional image descriptions
         type: object
         list: true
-        required: true
         fields:
           - { name: url, label: Photo, type: image, required: true, options: { media: gallery } }
-          - { name: alternativeText, label: Alternative text, type: string }
+          - { name: alternativeText, label: Alternative text, type: string, required: true }
