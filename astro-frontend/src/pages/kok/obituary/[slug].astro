@@ -34,10 +34,7 @@ const obituaryImage = selectedObituary.image?.url
   ? new URL(selectedObituary.image.url, baseURL).toString()
   : placeholderImage?.src;
 
-const obituaryUrl = new URL(
-  lang === Locale.EN ? `/obituary/${slug}` : `/kok/obituary/${slug}`,
-  Astro.url,
-).href;
+const obituaryUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 const pageTitle = selectedObituary
   ? lang === Locale.EN
@@ -85,6 +82,7 @@ const obituarySchema = {
 
       <ObituaryCard
         client:load
+        shareUrl={new URL(Astro.url.pathname, Astro.url.origin).href}
         locale={lang}
         id={selectedObituary.id}
         name={
