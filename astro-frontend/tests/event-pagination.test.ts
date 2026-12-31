@@ -5,11 +5,14 @@ import { Locale } from "../src/enums/locale";
 
 const originalFetch = globalThis.fetch;
 const originalUrl = process.env.PUBLIC_STRAPI_URL;
+const originalEnvironment = process.env.PUBLIC_ENVIRONMENT;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
   if (originalUrl === undefined) delete process.env.PUBLIC_STRAPI_URL;
   else process.env.PUBLIC_STRAPI_URL = originalUrl;
+  if (originalEnvironment === undefined) delete process.env.PUBLIC_ENVIRONMENT;
+  else process.env.PUBLIC_ENVIRONMENT = originalEnvironment;
 });
 
 // Exercise the browser helper and API together, without a running server.
@@ -51,3 +54,20 @@ for (const locale of [Locale.EN, Locale.KOK]) {
     }
   });
 }
+
+test("preview event-page lookup responses are marked noindex", async () => {
+  process.env.PUBLIC_ENVIRONMENT = "preview";
+  process.env.PUBLIC_STRAPI_URL = "https://cms.example";
+  globalThis.fetch = (async () =>
+    Response.json({
+      data: [{ id: 7, slug: "parish-feast" }],
+      meta: { pagination: { pageCount: 1, total: 1 } },
+    })) as typeof fetch;
+
+  const response = await GET({
+    url: new URL("https://preview.example/api/events/find-page/?id=7"),
+  } as Parameters<typeof GET>[0]);
+
+  expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  expect(await response.json()).toEqual({ page: 1, slug: "parish-feast" });
+});

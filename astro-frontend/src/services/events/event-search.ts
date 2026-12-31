@@ -4,6 +4,12 @@ import { listEvents } from "./list-events";
 
 const fuzzyEventSearch = createFuzzySearch<Event>({
   keys: ["englishTitle", "konkaniTitle"],
+  compareTies: (left, right) => {
+    const dateOrder = right.eventDate.localeCompare(left.eventDate);
+    if (dateOrder) return dateOrder;
+    const createdOrder = right.createdAt.localeCompare(left.createdAt);
+    return createdOrder || right.id - left.id;
+  },
   loadPage: async (page, pageSize, associationSlug) => {
     const result = await listEvents({
       page,

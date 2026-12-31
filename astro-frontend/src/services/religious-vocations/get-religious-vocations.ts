@@ -113,6 +113,7 @@ export async function getReligiousVocations(
       imageUrl: item.image?.url,
       imageWidth: item.image?.width,
       imageHeight: item.image?.height,
+      imageAlt: item.image?.alternativeText,
     };
   });
 }

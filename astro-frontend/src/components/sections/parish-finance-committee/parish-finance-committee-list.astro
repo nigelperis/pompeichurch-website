@@ -14,6 +14,7 @@ const { parishFinanceCommittee } = Astro.props;
       subtitle={member.position}
       width={member.image?.width || 300}
       height={member.image?.height || 300}
+      imageAlt={member.image?.alternativeText}
     />
   ))}
 </div>

@@ -14,7 +14,9 @@ const { slug } = Astro.params; // Get the slug from the URL
 const lang = getLangFromUrl(Astro.url) as Locale;
 const t = useTranslations(lang);
 
-const { obituaries: [selectedObituary] } = await listObituaries({
+const {
+  obituaries: [selectedObituary],
+} = await listObituaries({
   pageSize: 1,
   filters: { slug: { $eq: slug } },
 });
@@ -35,8 +37,8 @@ const obituaryImage = selectedObituary.image?.url
   : placeholderImage?.src;
 
 const obituaryUrl = new URL(
-  lang === Locale.EN ? `/obituary/${slug}` : `/kok/obituary/${slug}`,
-  Astro.url,
+  lang === Locale.EN ? `/obituary/${slug}/` : `/kok/obituary/${slug}/`,
+  Astro.site,
 ).href;
 
 const pageTitle = selectedObituary

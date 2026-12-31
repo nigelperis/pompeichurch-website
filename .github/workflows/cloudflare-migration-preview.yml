@@ -52,7 +52,7 @@ jobs:
           CLOUDFLARE_PREVIEW_BUILD: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           PUBLIC_ENVIRONMENT: preview
           PUBLIC_STRAPI_URL: ${{ vars.PREVIEW_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
-          PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || 'false' }}
+          PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || vars.PRODUCTION_DECORATIVE_LIGHTS || 'false' }}
           PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PREVIEW_VAPID_PUBLIC_KEY || secrets.PUBLIC_VAPID_PUBLIC_KEY }}
         run: |
           bun run build

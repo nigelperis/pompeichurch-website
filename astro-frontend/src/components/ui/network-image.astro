@@ -10,6 +10,7 @@ interface Props {
   sizes?: string;
   alt?: string;
   class?: string;
+  loading?: "eager" | "lazy";
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   sizes,
   alt,
   class: className,
+  loading = "lazy",
   ...rest
 } = Astro.props;
 
@@ -34,6 +36,7 @@ const urlToUse = baseUrl
   height={height}
   sizes={sizes}
   alt={alt ?? "no alternative  text found"}
+  loading={loading}
   class={cn("", className)}
   {...rest}
 />

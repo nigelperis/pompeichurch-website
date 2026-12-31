@@ -30,6 +30,8 @@ interface FuzzySearchOptions<T extends object> {
   cacheTtlMs?: number;
   /** Fuse.js match threshold; lower values require closer matches. Defaults to 0.35. */
   threshold?: number;
+  /** Optional stable tiebreaker for equally relevant results. */
+  compareTies?: (left: T, right: T) => number;
 }
 
 interface CachedSearchIndex<T> {
@@ -50,6 +52,7 @@ export function createFuzzySearch<T extends object>({
   resultLimit = 10,
   cacheTtlMs = 60_000,
   threshold = 0.35,
+  compareTies,
 }: FuzzySearchOptions<T>) {
   const searchIndexes = new Map<string, CachedSearchIndex<T>>();
 
@@ -116,12 +119,17 @@ export function createFuzzySearch<T extends object>({
 
     const searchIndex = await getSearchIndex(scope);
 
-    return searchIndex
-      .search(normalizedQuery)
-      .slice(0, resultLimit)
-      .map(({ item, matches }) => ({
-        item,
-        matches: matches ?? [],
-      }));
+    const results = searchIndex.search(normalizedQuery);
+    if (compareTies) {
+      results.sort((left, right) => {
+        const scoreOrder = (left.score ?? 0) - (right.score ?? 0);
+        return scoreOrder || compareTies(left.item, right.item);
+      });
+    }
+
+    return results.slice(0, resultLimit).map(({ item, matches }) => ({
+      item,
+      matches: matches ?? [],
+    }));
   };
 }

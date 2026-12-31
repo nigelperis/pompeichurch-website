@@ -82,4 +82,5 @@ export interface ReligiousVocationItem {
   imageUrl?: string;
   imageWidth?: number;
   imageHeight?: number;
+  imageAlt?: string | null;
 }

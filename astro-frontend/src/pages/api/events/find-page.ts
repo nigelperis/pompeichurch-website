@@ -5,18 +5,27 @@ import { ITEMS_PER_PAGE, EVENT_DEFAULT_SORT } from "~/constants/index.ts";
 import type { EventData } from "~/models/event";
 
 export const GET: APIRoute = async ({ url }) => {
+  const isPreview =
+    import.meta.env.PUBLIC_ENVIRONMENT !== "production" ||
+    import.meta.env.MODE === "development";
+  const withPreviewRobots = (response: Response) => {
+    if (isPreview) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  };
   const rawId = url.searchParams.get("id");
+  const validId = rawId !== null && /^\d+$/.test(rawId);
   const associationSlug = url.searchParams.get("association") ?? undefined;
   const eventId = Number(rawId);
 
   if (!rawId) {
-    return Response.json(
-      { error: "Missing required param: id" },
-      { status: 400 },
+    return withPreviewRobots(
+      Response.json({ error: "Missing required param: id" }, { status: 400 }),
     );
   }
-  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
-    return Response.json({ error: "Invalid event id" }, { status: 400 });
+  if (!validId || !Number.isSafeInteger(eventId) || eventId <= 0) {
+    return withPreviewRobots(
+      Response.json({ error: "Invalid event id" }, { status: 400 }),
+    );
   }
 
   // Strapi caps page size at 100. Follow its pagination and count only
@@ -43,14 +52,16 @@ export const GET: APIRoute = async ({ url }) => {
     if (!result?.data.length) break;
     const index = result.data.findIndex((event) => event.id === eventId);
     if (index !== -1) {
-      return Response.json({
+      const response = Response.json({
         page: Math.floor((offset + index) / ITEMS_PER_PAGE) + 1,
         slug: result.data[index].slug,
       });
+      return withPreviewRobots(response);
     }
     offset += result.data.length;
     pageCount = result.meta.pagination.pageCount;
   }
 
-  return Response.json({ error: "Event not found" }, { status: 404 });
+  const response = Response.json({ error: "Event not found" }, { status: 404 });
+  return withPreviewRobots(response);
 };
