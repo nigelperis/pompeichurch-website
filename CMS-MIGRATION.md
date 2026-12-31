@@ -32,7 +32,8 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 
 - [ ] Parish priest’s message, Pope’s intention, prayer for the year and contact information.
 - [ ] Pastoral commissions, pastoral council, core committee, council image and finance committee.
-- [ ] Parish priests and deacons, former vice presidents and secretaries, religious vocations and gallery.
+- [x] Former vice presidents and secretaries (32 records) and religious vocations (72 records). All published fields and photos compared against Strapi on 31 December 2026.
+- [ ] Finish importing collections that have an editor but only part of the published Strapi content. Counts on 31 December 2026 — parish priests and deacons 2 of 20, pastoral council 2 of 51, gallery albums 1 of 14, events 89 of 197, obituaries 39 of 40 (`paul-lobo` is missing).
 - [ ] Review rich text and collaborator permissions before inviting editors. Check English and Mangalorean Konkani rendering.
 
 ## Before production cutover
