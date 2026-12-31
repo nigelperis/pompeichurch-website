@@ -1,6 +1,7 @@
 import type { ParishPriestsAndDeacons } from "~/models/parish-priest-and-deacon";
 import { ClergyRole } from "~/enums/clergy-role";
 import type { ExVicePresidentsAndSecretaries } from "~/models/ex-vice-president-and-secretary";
+import type { ReligiousVocation } from "~/models/religious-vocation";
 import type { ContactInfo } from "~/models/contact-info";
 import type { ParishPastoralCommission } from "~/models/parish-pastoral-commission";
 import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
@@ -223,6 +224,29 @@ export async function pagesExOfficeBearers(): Promise<
         ...term,
         endDate: term.endDate || null,
       })),
+      image: d.image ?? null,
+    }));
+}
+
+export async function pagesReligiousVocations(): Promise<ReligiousVocation[]> {
+  return (await getCollection("religiousVocations"))
+    .sort(
+      (a, b) =>
+        a.data.englishName.localeCompare(b.data.englishName) ||
+        a.id.localeCompare(b.id),
+    )
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      englishName: d.englishName,
+      konkaniName: d.konkaniName,
+      role: d.role,
+      ward: d.ward,
+      englishCongregationName: d.englishCongregationName ?? null,
+      konkaniCongregationName: d.konkaniCongregationName ?? null,
+      englishParentsName: d.englishParentsName ?? null,
+      konkaniParentsName: d.konkaniParentsName ?? null,
+      dateOfBirth: d.dateOfBirth || null,
+      dateOfDeath: d.dateOfDeath || null,
       image: d.image ?? null,
     }));
 }

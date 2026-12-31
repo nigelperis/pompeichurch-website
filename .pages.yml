@@ -810,3 +810,28 @@ content:
           - { name: endDate, label: End date, type: date, description: "Leave empty while the term is ongoing.", options: { format: yyyy-MM-dd } }
       - { name: createdAt, type: string, hidden: true }
       - { name: updatedAt, type: string, hidden: true }
+
+  - name: religious-vocations
+    label: Religious Vocations
+    type: collection
+    path: astro-frontend/src/content/religious-vocations
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: englishName
+      fields: [image, englishName, konkaniName, role, ward]
+      sort: [englishName, role, ward]
+      default: { sort: englishName, order: asc }
+    fields:
+      - { name: englishName, label: Name (English), type: string, required: true }
+      - { name: konkaniName, label: Name (Konkani), type: string, required: true }
+      - { name: role, label: Role, type: select, required: true, options: { values: [Priest, Nun] } }
+      - { name: image, label: Image, type: image, options: { media: directory } }
+      - { name: ward, label: Ward, type: select, required: true, options: { values: [Addoor, Church, Gurpur, Kandar, Kandar A, Kandar B, Kowdoor A, Kowdoor B, Monel, Pompei A, Pompei B] } }
+      - { name: englishCongregationName, label: Congregation (English), type: string }
+      - { name: konkaniCongregationName, label: Congregation (Konkani), type: string }
+      - { name: englishParentsName, label: Parents (English), type: string }
+      - { name: konkaniParentsName, label: Parents (Konkani), type: string }
+      - { name: dateOfBirth, label: Date of birth, type: date, options: { format: yyyy-MM-dd } }
+      - { name: dateOfDeath, label: Date of death, type: date, options: { format: yyyy-MM-dd } }
+      - { name: updatedAt, type: string, hidden: true }

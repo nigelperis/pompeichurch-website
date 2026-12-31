@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { RelationType } from "./enums/obituary";
 import { ExOfficeBearersRole } from "./enums/ex-office-bearers-role";
+import { ReligiousVocationRole } from "./enums/religious-vocation-role";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -397,8 +398,30 @@ const exOfficeBearers = defineCollection({
   }),
 });
 
+const religiousVocations = defineCollection({
+  loader: glob({
+    pattern: "*.json",
+    base: "./src/content/religious-vocations",
+  }),
+  schema: z.object({
+    englishName: text,
+    konkaniName: text,
+    role: z.enum(ReligiousVocationRole),
+    ward: text,
+    image: photo.nullish(),
+    englishCongregationName: optional,
+    konkaniCongregationName: optional,
+    englishParentsName: optional,
+    konkaniParentsName: optional,
+    dateOfBirth: z.iso.date().or(z.literal("")).nullish(),
+    dateOfDeath: z.iso.date().or(z.literal("")).nullish(),
+    updatedAt,
+  }),
+});
+
 export const collections = {
   exOfficeBearers,
+  religiousVocations,
   clergy,
   prayerForYear,
   galleryImages,
