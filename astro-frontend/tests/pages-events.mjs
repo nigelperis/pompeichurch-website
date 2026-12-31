@@ -33,7 +33,11 @@ for (const [i, event] of entries.entries()) {
     const html = await read(path);
     assert.ok(html.includes(source.cover), path + " cover");
     assert.ok(
-      html.includes(lang ? source.konkaniTitle : source.englishTitle),
+      html
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'")
+        .replaceAll("&amp;", "&")
+        .includes(lang ? source.konkaniTitle : source.englishTitle),
       path + " title",
     );
     assert.ok(html.includes("noindex"), path + " preview only");

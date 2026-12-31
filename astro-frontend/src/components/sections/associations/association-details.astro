@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { cn } from "~/helpers/cn";
 import { Icon } from "astro-icon/components";
@@ -52,7 +53,7 @@ const totalEventCount = allEvents.pagination.total;
         association.groupImage?.url
           ? new URL(
               association.groupImage.url,
-              import.meta.env.PUBLIC_STRAPI_URL,
+              parishMediaBase(Astro.url),
             ).toString()
           : getPlaceholderImage({ text: association.name })
       }
@@ -73,7 +74,7 @@ const totalEventCount = allEvents.pagination.total;
               <NetworkImage
                 src={new URL(
                   association.logo.url,
-                  import.meta.env.PUBLIC_STRAPI_URL,
+                  parishMediaBase(Astro.url),
                 ).toString()}
                 alt={`${title} logo`}
                 width={targetWidth}

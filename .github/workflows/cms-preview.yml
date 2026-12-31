@@ -45,7 +45,7 @@ jobs:
         env:
           CLOUDFLARE_PREVIEW_BUILD: 'false'
           PUBLIC_ENVIRONMENT: preview
-          PUBLIC_STRAPI_URL: ${{ vars.PREVIEW_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
+          PUBLIC_STRAPI_URL: ''
           PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || 'false' }}
           PUBLIC_CMS_NOTIFICATIONS: 'true'
         run: |

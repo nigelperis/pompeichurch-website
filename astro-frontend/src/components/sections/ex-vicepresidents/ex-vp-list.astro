@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Locale } from "~/enums/locale";
 import { ExOfficeBearersRole } from "~/enums/ex-office-bearers-role";
 import { getLangFromUrl } from "~/i18n/utils";
@@ -22,7 +23,7 @@ const vicePresidents = await listExVicePresidentsAndSecretaries({
         class="m-auto"
         imageUrl={
           vp.image?.url &&
-          new URL(vp.image.url, import.meta.env.PUBLIC_STRAPI_URL).toString()
+          new URL(vp.image.url, parishMediaBase(Astro.url)).toString()
         }
         name={lang === Locale.KOK ? vp.nameKok : vp.nameEn}
         terms={vp.terms}

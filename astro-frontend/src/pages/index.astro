@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { homepageSchema } from "~/helpers/homepage-schema";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
@@ -45,7 +46,7 @@ if (section === "upcoming-events") {
     if (filteredEvents.length > 0 && filteredEvents[0].eventImage?.url) {
       pageImage = new URL(
         filteredEvents[0].eventImage.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        parishMediaBase(Astro.url),
       ).toString();
     } else {
       pageImage = lang === Locale.KOK ? stayTunedKok.src : stayTuned.src;

@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Image } from "astro:assets";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { cn } from "~/helpers/cn";
@@ -58,7 +59,7 @@ const parishPriestName =
               parishPriestImage?.url
                 ? import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? parishPriestImage.url : new URL(
                     parishPriestImage?.url,
-                    import.meta.env.PUBLIC_STRAPI_URL,
+                    parishMediaBase(Astro.url),
                   ).toString()
                 : getPlaceholderImage({ text: parishPriestName })
             }

@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Image } from "astro:assets";
 import { cn } from "~/helpers/cn";
 
@@ -25,7 +26,7 @@ const {
 
 const urlToUse = baseUrl
   ? new URL(src, baseUrl)
-  : new URL(src, import.meta.env.PUBLIC_STRAPI_URL);
+  : new URL(src, parishMediaBase(Astro.url));
 ---
 
 {(import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" &&

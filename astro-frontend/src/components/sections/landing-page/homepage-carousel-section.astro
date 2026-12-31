@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { HomepageCarousel } from "~/components/ui/HomepageCarousel";
 import { fetchCarouselImages } from "~/services/landing-page-carousel";
 
@@ -11,17 +12,17 @@ const slides =
       title: img.alternativeText || img.name || `Slide ${index + 1}`,
       image: import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? img.url : new URL(
         img.formats?.medium?.url ?? img.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        parishMediaBase(Astro.url),
       ).toString(),
       fullImage: import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? img.url : new URL(
         img.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        parishMediaBase(Astro.url),
       ).toString(),
       srcSet: Object.values(img.formats ?? {})
         .sort((a, b) => a.width - b.width)
         .map(
           (format) =>
-            `${new URL(format.url, import.meta.env.PUBLIC_STRAPI_URL).toString()} ${format.width}w`,
+            `${new URL(format.url, parishMediaBase(Astro.url)).toString()} ${format.width}w`,
         )
         .join(", "),
       alt: img.alternativeText || img.name,
