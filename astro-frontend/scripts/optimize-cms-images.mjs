@@ -39,6 +39,7 @@ for (const [folder, media, field, prefix, max] of [
   ["associations", "directory-media", "groupImage", null, 1920],
   ["associations", "directory-media", "logo", null, 640],
   ["wards", "directory-media", "wardLeaderImage", null, 960],
+  ["ex-office-bearers", "directory-media", "image", null, 960],
   ["carousel", "directory-media", "image", null, 1920],
   ["events", "event-media", "cover", "cover", 1920],
   ["obituaries", "obituary-media", "portrait", "portrait", 960],

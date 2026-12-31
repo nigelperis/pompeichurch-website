@@ -782,3 +782,31 @@ content:
       - { name: role, label: Role, type: select, required: true, options: { values: [Parish Priest, Deacon] } }
       - { name: image, label: Image, type: image, options: { media: directory } }
       - { name: updatedAt, type: string, hidden: true }
+
+  - name: ex-office-bearers
+    label: Ex Vice-Presidents and Secretaries
+    type: collection
+    path: astro-frontend/src/content/ex-office-bearers
+    format: json
+    # One person can hold several roles, so the role is part of the filename.
+    filename: "{primary}-{fields.role}.json"
+    view:
+      primary: nameEn
+      fields: [image, nameEn, nameKok, role]
+      sort: [role, nameEn]
+      default: { sort: role, order: asc }
+    fields:
+      - { name: nameEn, label: Name (English), type: string, required: true }
+      - { name: nameKok, label: Name (Konkani), type: string, required: true }
+      - { name: role, label: Role, type: select, required: true, options: { values: [Treasurer, Administrator, Vice President, Secretary] } }
+      - { name: image, label: Image, type: image, options: { media: directory } }
+      - name: terms
+        label: Terms
+        type: object
+        list: true
+        fields:
+          - { name: termNo, label: Term number, type: number, required: true, options: { min: 1, step: 1 } }
+          - { name: startDate, label: Start date, type: date, required: true, options: { format: yyyy-MM-dd } }
+          - { name: endDate, label: End date, type: date, description: "Leave empty while the term is ongoing.", options: { format: yyyy-MM-dd } }
+      - { name: createdAt, type: string, hidden: true }
+      - { name: updatedAt, type: string, hidden: true }

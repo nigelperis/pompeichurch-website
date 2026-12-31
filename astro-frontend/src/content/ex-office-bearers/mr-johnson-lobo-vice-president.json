@@ -1,0 +1,20 @@
+{
+  "nameEn": "Mr. Johnson Lobo",
+  "nameKok": "ಶ್ರೀಮಾನ್ ಜೊನ್ಸನ್ ಲೋಬೊ",
+  "role": "Vice President",
+  "image": "/directory-media/office-bearer-mr-johnson-lobo.webp",
+  "terms": [
+    {
+      "termNo": 1,
+      "startDate": "2003-06-01",
+      "endDate": "2010-05-31"
+    },
+    {
+      "termNo": 2,
+      "startDate": "2014-01-01",
+      "endDate": "2016-12-31"
+    }
+  ],
+  "createdAt": "2026-03-21T14:32:17.750Z",
+  "updatedAt": "2026-03-21T17:01:45.243Z"
+}

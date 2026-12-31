@@ -1,5 +1,6 @@
 import type { ParishPriestsAndDeacons } from "~/models/parish-priest-and-deacon";
 import { ClergyRole } from "~/enums/clergy-role";
+import type { ExVicePresidentsAndSecretaries } from "~/models/ex-vice-president-and-secretary";
 import type { ContactInfo } from "~/models/contact-info";
 import type { ParishPastoralCommission } from "~/models/parish-pastoral-commission";
 import type { ParishPastoralCouncilImage } from "~/models/parish-pastoral-council";
@@ -200,4 +201,28 @@ export async function pagesClergy(locale: Locale): Promise<ParishPriestsAndDeaco
     role: d.role === "Deacon" ? ClergyRole.DEACON : ClergyRole.PARISH_PRIEST,
     image: d.image ? { url: d.image.url, width: d.image.width ?? 300, height: d.image.height ?? 300 } : undefined,
   }));
+}
+
+export async function pagesExOfficeBearers(): Promise<
+  ExVicePresidentsAndSecretaries[]
+> {
+  // Entries added in Pages CMS have no createdAt and follow the imported ones.
+  const order = (createdAt?: string | null) => createdAt || "9999";
+  return (await getCollection("exOfficeBearers"))
+    .sort(
+      (a, b) =>
+        order(a.data.createdAt).localeCompare(order(b.data.createdAt)) ||
+        a.id.localeCompare(b.id),
+    )
+    .map(({ id, data: d }, i) => ({
+      ...metadata(id, i + 1, d.updatedAt),
+      nameEn: d.nameEn,
+      nameKok: d.nameKok,
+      role: d.role,
+      terms: (d.terms ?? []).map((term) => ({
+        ...term,
+        endDate: term.endDate || null,
+      })),
+      image: d.image ?? null,
+    }));
 }

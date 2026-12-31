@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { RelationType } from "./enums/obituary";
+import { ExOfficeBearersRole } from "./enums/ex-office-bearers-role";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -375,7 +376,29 @@ const clergy = defineCollection({
   }),
 });
 
+const exOfficeBearers = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/ex-office-bearers" }),
+  schema: z.object({
+    nameEn: text,
+    nameKok: text,
+    role: z.enum(ExOfficeBearersRole),
+    image: photo.nullish(),
+    terms: z
+      .array(
+        z.object({
+          termNo: z.number().int().positive(),
+          startDate: z.iso.date(),
+          endDate: z.iso.date().or(z.literal("")).nullish(),
+        }),
+      )
+      .nullish(),
+    createdAt: z.iso.datetime().nullish(),
+    updatedAt,
+  }),
+});
+
 export const collections = {
+  exOfficeBearers,
   clergy,
   prayerForYear,
   galleryImages,
