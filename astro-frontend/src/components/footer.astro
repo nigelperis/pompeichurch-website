@@ -14,6 +14,11 @@ const currentYear = new Date().getFullYear();
         &copy;{currentYear}, {t("landing.church-name")}.{" "}
         {t("footer.all-rights-reserved")}.
       </p>
+      {import.meta.env.PUBLIC_CMS_NOTIFICATIONS === "true" && (
+        <a class="mt-3 inline-block text-sm underline underline-offset-4 hover:text-yellow-300" href="/cms-notifications/">
+          {t("push.settings")}
+        </a>
+      )}
       <p class="mt-6">
         <b>{t("footer.powered-by")}</b>: {t("footer.commission")}.
       </p>

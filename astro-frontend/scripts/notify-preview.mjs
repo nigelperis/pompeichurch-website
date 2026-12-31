@@ -36,7 +36,8 @@ if (sample) {
   assert(event, "Missing preview event");
   catalog.push({ ...event, item: "sample/" + gitFormat("%H") });
 }
-for (let i = 0; i < 5; i++) {
+let retries = 0;
+for (let batch = 0; batch < 200; batch++) {
   const response = await fetch(origin + "/api/cms-notify/", {
     method: "POST",
     redirect: "error",
@@ -48,9 +49,14 @@ for (let i = 0; i < 5; i++) {
   });
   if (response.ok) {
     console.log(await response.json());
-    break;
+    process.exit(0);
   }
-  if (i === 4 || ![403, 404, 503].includes(response.status))
+  if (response.status === 503) {
+    const data = await response.json().catch(() => null);
+    if (data?.more && data.sent > 0) continue;
+  }
+  if (++retries >= 5 || ![403, 404, 503].includes(response.status))
     throw Error("Preview notification check failed: " + response.status);
   await sleep(5000);
 }
+throw Error("Preview notification queue still has pending deliveries");

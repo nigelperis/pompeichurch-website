@@ -13,24 +13,24 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>Test notifications · Pompei Church</title>
+    <title>Notification settings · Pompei Church</title>
   </head>
   <body>
     <main>
       <small>POMPEI CHURCH / CMS PREVIEW</small>
-      <h1>Test notifications</h1>
+      <h1>Notification settings</h1>
       <p>
-        Pair one browser to receive a test push and alerts for new posts when
-        they first appear on CMS preview. Edits won’t send another alert.
+        Enable notifications on this browser to receive alerts for new posts
+        when they first appear on CMS preview. Edits won’t send another alert.
       </p>
       <button id="pair" disabled>
-        Enable test notifications
+        Enable notifications
       </button>
       <button id="repeat" hidden>
         Send test push
       </button>
       <button id="remove" disabled>
-        Unpair this browser
+        Unsubscribe this browser
       </button>
       <p role="status" id="status">
         Checking browser support…
@@ -78,6 +78,8 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
   }
 </style>
 <script>
+  import { cmsSubscription } from "~/scripts/cms-subscriptions";
+  import { registerPush } from "~/scripts/service-worker";
   const status = document.querySelector("#status")!;
   const pair = document.querySelector<HTMLButtonElement>("#pair")!;
   const repeat = document.querySelector<HTMLButtonElement>("#repeat")!;
@@ -110,24 +112,24 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
       throw Error(
         "This browser does not support Web Push. Open your invitation in Safari or Chrome.",
       );
-    if (!invite) throw Error("Open the private link in your CMS test email.");
-    const { key } = await send({ action: "key" });
+    const { key, enabled } = await cmsSubscription("key");
     await navigator.serviceWorker.register("/sw.js");
     const reg = await navigator.serviceWorker.ready;
     const existing = await reg.pushManager.getSubscription();
     function showPaired(paired: boolean) {
-      repeat.hidden = !paired;
+      repeat.hidden = !paired || !invite;
       pair.hidden = paired;
       remove.disabled = !paired;
     }
     const paired =
-      existing &&
-      (await send({ action: "status", endpoint: existing.endpoint })).paired;
+      existing && (await cmsSubscription("status", existing)).paired;
     showPaired(!!paired);
-    pair.disabled = false;
-    status.textContent = paired
-      ? "This browser is paired. Test pushes go only to this browser."
-      : "Ready to pair this browser.";
+    pair.disabled = !enabled;
+    status.textContent = !enabled
+      ? "Notifications are currently paused."
+      : paired
+        ? "This browser is subscribed to CMS preview."
+        : "Ready to pair this browser.";
     repeat.onclick = async () => {
       repeat.disabled = true;
       try {
@@ -153,6 +155,13 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
           throw Error(
             "Allow notifications for CMS preview in your browser settings.",
           );
+        if (!invite) {
+          if (!(await registerPush()))
+            throw Error("Unable to subscribe. Please try again.");
+          showPaired(true);
+          status.textContent = "Subscribed to CMS preview.";
+          return;
+        }
         const sub =
           (await reg.pushManager.getSubscription()) ||
           (await reg.pushManager.subscribe({
@@ -179,12 +188,12 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
       try {
         const sub = await reg.pushManager.getSubscription();
         if (sub) {
-          await send({ action: "remove", endpoint: sub.endpoint });
+          await cmsSubscription("remove", sub);
           await sub.unsubscribe();
         }
-        status.textContent = "This browser has been unpaired.";
+        status.textContent = "This browser has been unsubscribed.";
         showPaired(false);
-        pair.disabled = false;
+        pair.disabled = !enabled;
       } catch (err) {
         status.textContent = String(err);
       }

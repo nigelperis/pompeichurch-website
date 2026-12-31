@@ -4,11 +4,13 @@ import { createHash, createECDH, randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   deliverPreview,
+  manageSubscription,
   notificationRecipients,
   origin,
 } from "../src/services/preview-notifications.ts";
 const sql = new DatabaseSync(":memory:");
 sql.exec(readFileSync("migrations/cms-preview-notifications.sql", "utf8"));
+sql.exec(readFileSync("migrations/cms-preview-subscribers.sql", "utf8"));
 const db = {
   prepare(query) {
     const stmt = sql.prepare(query);
@@ -186,3 +188,109 @@ assert.equal((await publish(muted)).sent, 0);
 assert.equal(calls.length, before);
 assert.equal((await publish({ ...n, item: "events/after" })).sent, 2);
 console.log("Combined switch, no backlog and BCC tests passed");
+
+const browser = (action, sub, site = origin) =>
+  manageSubscription(
+    new Request(origin + "/api/cms-subscriptions/", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: site },
+      body: JSON.stringify({ action, subscription: sub }),
+    }),
+    db,
+    publicKey,
+    settings.NOTIFICATIONS_ENABLED === "true",
+  );
+const second = { ...subscription, endpoint: subscription.endpoint + "-2" };
+const paired = async (sub) =>
+  (await (await browser("status", sub)).json()).paired;
+assert.equal(
+  (await browser("subscribe", second, "https://pompeichurch.in")).status,
+  403,
+);
+assert.equal(
+  (await browser("subscribe", { ...second, endpoint: "https://example.org/" }))
+    .status,
+  400,
+);
+assert.equal((await browser("subscribe", second)).status, 200);
+assert.equal((await browser("subscribe", second)).status, 200);
+assert.equal(await paired(subscription), true);
+assert.equal(await paired(second), true);
+const wrong = {
+  ...second,
+  keys: { ...second.keys, auth: randomBytes(16).toString("base64url") },
+};
+await browser("remove", wrong);
+assert.equal(await paired(second), true);
+const multi = { ...n, item: "events/multi" };
+assert.equal((await publish(multi)).sent, 3);
+assert.equal((await publish(multi)).sent, 0);
+const start = calls.length;
+let secondStatus = 503;
+globalThis.fetch = async (url) => {
+  calls.push(url);
+  return new Response(null, {
+    status: url === second.endpoint ? secondStatus : 201,
+  });
+};
+const delayed = { ...n, item: "events/temporary" };
+assert.equal((await publish(delayed)).failed, 1);
+secondStatus = 201;
+assert.equal((await publish(delayed)).sent, 1);
+assert.equal(
+  calls.slice(start).filter((url) => url === subscription.endpoint).length,
+  1,
+);
+secondStatus = 410;
+assert.equal((await publish({ ...n, item: "events/gone" })).sent, 2);
+assert.equal(await paired(second), false);
+assert.equal(await paired(subscription), true);
+secondStatus = 201;
+const group = Array.from({ length: 77 }, (_, i) => ({
+  ...second,
+  endpoint: second.endpoint + "-" + i,
+}));
+for (const sub of group) await browser("subscribe", sub);
+const large = { ...n, item: "events/batch" };
+const offset = calls.length;
+for (const expected of [10, 10, 10, 10, 10, 10, 10, 9, 0])
+  assert.equal((await publish(large)).sent, expected);
+assert.equal(new Set(calls.slice(offset)).size, 79);
+settings.NOTIFICATIONS_ENABLED = "false";
+assert.equal((await browser("subscribe", second)).status, 403);
+await browser("remove", subscription);
+assert.equal(await paired(subscription), false);
+assert.equal(await paired(group[0]), true);
+console.log(
+  "Verified opt-in, device isolation, retries, expiry, 78-device batches and unsubscribe",
+);
+const legacy = new DatabaseSync(":memory:");
+legacy.exec(readFileSync("migrations/cms-preview-notifications.sql", "utf8"));
+legacy
+  .prepare("INSERT INTO preview_device(id,subscription) VALUES(1,?)")
+  .run(JSON.stringify(subscription));
+legacy.exec(
+  "INSERT INTO preview_delivery(item,channel,state) VALUES('existing','push','sent')",
+);
+const migration = readFileSync(
+  "migrations/cms-preview-subscribers.sql",
+  "utf8",
+);
+legacy.exec(migration);
+assert.equal(
+  legacy.prepare("SELECT endpoint FROM preview_subscribers").get().endpoint,
+  subscription.endpoint,
+);
+assert.equal(
+  legacy.prepare("SELECT state FROM preview_outbox").get().state,
+  "sent",
+);
+legacy.exec("DELETE FROM preview_subscribers");
+legacy.exec(migration);
+assert.equal(
+  legacy.prepare("SELECT count(*) AS n FROM preview_subscribers").get().n,
+  0,
+);
+console.log(
+  "Legacy migration preserved the device and history without resurrecting unsubscribed devices",
+);

@@ -252,6 +252,7 @@ export const ui = {
     "more-info": "Click here for more information",
     "push.notification":
       "Stay informed about upcoming events, event highlights, and obituaries",
+    "push.settings": "Notification settings",
     "push.enable": "Enable",
     "push.disable": "Not Now!",
     download: "View PDF",
@@ -525,6 +526,7 @@ We pray for the abundant blessings of Our Lady of Pompei upon you and your famil
     "more-info": "ಚಡ್ತಿಕ್ ಮಾಹೆತ್ ಜೊಡ್ಚ್ಯಾಕ್ ಹಾಂಗಾಸರ್ ದಾಂಬ್ಚೆ",
     "push.notification":
       "ಫಿರ್ಗಜೆಂತ್ಲಿ ಫುಡ್ಲಿಂ ಕಾರ್ಯಿಂ, ಘಡಿತಾಂಚಿ ಝಳಕ್ ಆನಿ ಮೊರ್ಣಾಚಿ ಖಬರ್ ಅಪ್ಣಾಂವ್ಕ್",
+    "push.settings": "ನೋಟಿಫಿಕೇಶನ್ ಸೆಟ್ಟಿಂಗ್ಸ್",
     "push.enable": "ಕ್ರಿಯಾಳ್ ಕರಾ",
     "push.disable": "ಆತಾಂ ನಾಕಾ!",
     download: "PDF ಪಳೆಯಾ",

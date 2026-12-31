@@ -21,6 +21,7 @@ const notice = z.object({
 const device = z.object({
   endpoint: z
     .url()
+    .max(4096)
     .refine((s) =>
       /^https:\/\/(jmt17\.google\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(
         s,
@@ -65,6 +66,86 @@ export function notificationRecipients(raw = "") {
   const [to, ...bcc] = addresses;
   return { to: [to], ...(bcc.length ? { bcc } : {}) };
 }
+type DB = import("@cloudflare/workers-types").D1Database;
+async function enroll(db: DB, subscription: z.infer<typeof device>) {
+  const serialized = JSON.stringify(subscription);
+  return db
+    .prepare(
+      `INSERT INTO preview_subscribers(endpoint,subscription)
+    VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription
+    WHERE json_extract(preview_subscribers.subscription,'$.keys.auth')=json_extract(excluded.subscription,'$.keys.auth')
+    RETURNING id`,
+    )
+    .bind(subscription.endpoint, serialized)
+    .first<number>("id");
+}
+
+// Public browser operations cannot enqueue deliveries or access another device list.
+export async function manageSubscription(
+  request: Request,
+  db: DB,
+  publicKey: string,
+  enabled: boolean,
+) {
+  if (
+    request.headers.get("origin") !== origin ||
+    request.headers.get("content-type")?.split(";")[0] !== "application/json"
+  )
+    return reply({}, 403);
+  if (Number(request.headers.get("content-length")) > 8192)
+    return reply({}, 413);
+  const raw = await request.text();
+  if (raw.length > 8192) return reply({}, 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return reply({}, 400);
+  }
+  if (body?.action === "key") return reply({ key: publicKey, enabled });
+  const parsed = device.safeParse(body?.subscription);
+  if (!parsed.success) return reply({}, 400);
+  const sub = parsed.data;
+  if (body.action === "subscribe") {
+    if (!enabled)
+      return reply({ error: "Preview notifications are disabled." }, 403);
+    try {
+      await crypto.subtle.importKey(
+        "raw",
+        Uint8Array.from(
+          atob(sub.keys.p256dh.replaceAll("-", "+").replaceAll("_", "/")),
+          (ch) => ch.charCodeAt(0),
+        ),
+        { name: "ECDH", namedCurve: "P-256" },
+        false,
+        [],
+      );
+    } catch {
+      return reply({}, 400);
+    }
+    const id = await enroll(db, sub);
+    return id ? reply({ paired: true }) : reply({}, 409);
+  }
+  const match =
+    "endpoint=? AND json_extract(subscription,'$.keys.auth')=? AND json_extract(subscription,'$.keys.p256dh')=?";
+  const args = [sub.endpoint, sub.keys.auth, sub.keys.p256dh];
+  if (body.action === "status")
+    return reply({
+      paired: !!(await db
+        .prepare("SELECT 1 FROM preview_subscribers WHERE " + match)
+        .bind(...args)
+        .first()),
+    });
+  if (body.action === "remove") {
+    await db
+      .prepare("DELETE FROM preview_subscribers WHERE " + match)
+      .bind(...args)
+      .run();
+    return reply({ removed: true });
+  }
+  return reply({}, 400);
+}
+
 export async function deliverPreview(
   request: Request,
   db: import("@cloudflare/workers-types").D1Database,
@@ -83,9 +164,8 @@ export async function deliverPreview(
   const body = await request.json().catch(() => null);
   if (!body) return reply({}, 400);
   if (setup && body.action === "key") return reply({ key: cfg.publicKey });
-  let sub = await db
-    .prepare("SELECT subscription FROM preview_device WHERE id=1")
-    .first<string>("subscription");
+  let target: number | null = null;
+  let sub: string | null = null;
   const enabled =
     settings.NOTIFICATIONS_ENABLED?.trim().toLowerCase() === "true";
   const recipients = notificationRecipients(settings.NOTIFICATION_EMAILS);
@@ -98,17 +178,22 @@ export async function deliverPreview(
     return reply({ error: "Invalid notification recipients" }, 503);
   const repeat = setup && body.action === "test";
   if (setup && (repeat || body.action === "status")) {
-    const paired = !!sub && JSON.parse(sub).endpoint === body.endpoint;
-    if (!repeat) return reply({ paired });
-    if (!paired)
-      return reply({ error: "Pair this browser before testing." }, 403);
+    const row = await db
+      .prepare(
+        "SELECT id,subscription FROM preview_subscribers WHERE endpoint=?",
+      )
+      .bind(body.endpoint ?? "")
+      .first<{ id: number; subscription: string }>();
+    if (!repeat) return reply({ paired: !!row });
+    if (!row) return reply({ error: "Pair this browser before testing." }, 403);
+    target = row.id;
+    sub = row.subscription;
   } else if (setup) {
     if (body.action === "remove") {
-      if (sub && JSON.parse(sub).endpoint === body.endpoint)
-        await db
-          .prepare("DELETE FROM preview_device WHERE id=1 AND subscription=?")
-          .bind(sub)
-          .run();
+      await db
+        .prepare("DELETE FROM preview_subscribers WHERE endpoint=?")
+        .bind(body.endpoint ?? "")
+        .run();
       return reply({ removed: true });
     }
     const parsed = device.safeParse(body.subscription);
@@ -121,18 +206,9 @@ export async function deliverPreview(
         },
         400,
       );
-    const serialized = JSON.stringify(parsed.data);
-    await db
-      .prepare(
-        "INSERT OR IGNORE INTO preview_device(id,subscription) VALUES(1,?)",
-      )
-      .bind(serialized)
-      .run();
-    sub = await db
-      .prepare("SELECT subscription FROM preview_device WHERE id=1")
-      .first<string>("subscription");
-    if (sub !== serialized)
-      return reply({ error: "A test device is already paired" }, 409);
+    target = await enroll(db, parsed.data);
+    if (!target) return reply({ error: "Subscription conflict" }, 409);
+    sub = JSON.stringify(parsed.data);
   }
   const test = setup || admin;
   // Concurrent clicks within the same 30-second window share a delivery record.
@@ -162,26 +238,32 @@ export async function deliverPreview(
   if (!enabled) {
     statements.push(
       db.prepare(
-        "UPDATE preview_delivery SET state='skipped',changed=unixepoch() WHERE state='pending' OR (state='sending' AND changed<unixepoch()-300)",
+        "UPDATE preview_outbox SET state='skipped',changed=unixepoch() WHERE state='pending' OR (state='sending' AND changed<unixepoch()-300)",
       ),
     );
   } else if (!seed) {
-    for (const channel of setup
-      ? ["push"]
-      : admin
-        ? ["email"]
-        : sub
-          ? ["email", "push"]
-          : ["email"]) {
+    // Snapshot current recipients in the same D1 transaction as first publication.
+    const fresh =
+      "NOT EXISTS(SELECT 1 FROM preview_publications WHERE item=json_extract(value,'$.id'))";
+    if (!setup)
       statements.push(
         db
           .prepare(
-            `INSERT OR IGNORE INTO preview_delivery(item,channel)
- SELECT json_extract(value,'$.id'),? FROM json_each(?) WHERE NOT EXISTS(SELECT 1 FROM preview_publications WHERE item=json_extract(value,'$.id'))`,
+            `INSERT OR IGNORE INTO preview_outbox(item,channel,recipient)
+      SELECT json_extract(value,'$.id'),'email',0 FROM json_each(?) WHERE ${fresh}`,
           )
-          .bind(channel, records),
+          .bind(records),
       );
-    }
+    if (!admin)
+      statements.push(
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO preview_outbox(item,channel,recipient)
+      SELECT json_extract(value,'$.id'),'push',s.id FROM json_each(?) CROSS JOIN preview_subscribers s
+      WHERE (? IS NULL OR s.id=?) AND ${fresh}`,
+          )
+          .bind(records, target, target),
+      );
   }
   statements.push(
     db
@@ -201,23 +283,28 @@ export async function deliverPreview(
     return reply({ disabled: true, checked: catalog.length, sent: 0 });
   const pending = await db
     .prepare(
-      `SELECT item,channel FROM preview_delivery WHERE item IN (SELECT json_extract(value,'$.id') FROM json_each(?))
- AND (state='pending' OR (state='sending' AND changed<unixepoch()-300)) AND attempts<3 LIMIT 6`,
+      `SELECT item,channel,recipient FROM preview_outbox WHERE item IN (SELECT json_extract(value,'$.id') FROM json_each(?))
+ AND (state='pending' OR (state='sending' AND changed<unixepoch()-300)) AND attempts<3 ORDER BY attempts,changed LIMIT 11`,
     )
     .bind(records)
-    .all<{ item: string; channel: string }>();
+    .all<{ item: string; channel: string; recipient: number }>();
   let providerStatus: number | undefined;
   let sent = 0,
     failed = 0;
-  for (const { item, channel } of pending.results) {
+  for (const { item, channel, recipient } of pending.results.slice(0, 10)) {
     const n = catalog.find((x) => x.item === item)!;
     const claim = await db
       .prepare(
-        "UPDATE preview_delivery SET state='sending', attempts=attempts+1,changed=unixepoch() WHERE item=? AND channel=? AND attempts<3 AND (state='pending' OR (state='sending' AND changed<unixepoch()-300))",
+        "UPDATE preview_outbox SET state='sending', attempts=attempts+1,changed=unixepoch() WHERE item=? AND channel=? AND recipient=? AND attempts<3 AND (state='pending' OR (state='sending' AND changed<unixepoch()-300))",
       )
-      .bind(item, channel)
+      .bind(item, channel, recipient)
       .run();
     if (!claim.meta.changes) continue;
+    if (channel === "push")
+      sub = await db
+        .prepare("SELECT subscription FROM preview_subscribers WHERE id=?")
+        .bind(recipient)
+        .first<string>("subscription");
     let state = "pending";
     const title = test ? "[CMS TEST] " + n.kind : n.kind;
     const link = origin + n.path;
@@ -280,13 +367,14 @@ export async function deliverPreview(
         );
         const res = await fetch(subscription.endpoint, {
           ...payload,
+          signal: AbortSignal.timeout(10000),
           redirect: "manual",
         });
         providerStatus = res.status;
         if (res.ok) state = "sent";
         else if ([404, 410].includes(res.status)) {
           await db
-            .prepare("DELETE FROM preview_device WHERE subscription=?")
+            .prepare("DELETE FROM preview_subscribers WHERE subscription=?")
             .bind(sub)
             .run();
           state = "expired";
@@ -300,9 +388,9 @@ export async function deliverPreview(
     if (state === "pending") failed++;
     await db
       .prepare(
-        "UPDATE preview_delivery SET state=?,changed=unixepoch() WHERE item=? AND channel=?",
+        "UPDATE preview_outbox SET state=CASE WHEN ?='pending' AND attempts>=3 THEN 'failed' ELSE ? END,changed=unixepoch() WHERE item=? AND channel=? AND recipient=? AND state='sending'",
       )
-      .bind(state, item, channel)
+      .bind(state, state, item, channel, recipient)
       .run();
   }
   if (
@@ -312,16 +400,11 @@ export async function deliverPreview(
       (!sent &&
         !(await db
           .prepare(
-            "SELECT 1 FROM preview_delivery WHERE item=? AND channel='push' AND state='sent'",
+            "SELECT 1 FROM preview_outbox WHERE item=? AND channel='push' AND state='sent'",
           )
           .bind(testNotice.item)
           .first())))
   ) {
-    if (sub && !repeat)
-      await db
-        .prepare("DELETE FROM preview_device WHERE subscription=?")
-        .bind(sub)
-        .run();
     return reply(
       {
         error:
@@ -333,7 +416,14 @@ export async function deliverPreview(
     );
   }
   return reply(
-    { seed, checked: catalog.length, paired: !!sub, sent, failed },
-    failed || pending.results.length === 6 ? 503 : 200,
+    {
+      seed,
+      checked: catalog.length,
+      paired: !!target,
+      sent,
+      failed,
+      more: pending.results.length > 10,
+    },
+    failed || pending.results.length > 10 ? 503 : 200,
   );
 }
