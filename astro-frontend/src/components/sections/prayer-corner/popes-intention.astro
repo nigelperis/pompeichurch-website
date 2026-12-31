@@ -42,7 +42,9 @@ const subtitle =
     currentIntention.monthlyIntentionMarkdown !== undefined ? (
       <ParishArticle markdown={currentIntention.monthlyIntentionMarkdown} />
     ) : (
-      <p><StrapiBlocksRenderer content={currentIntention.monthlyIntention} /></p>
+      currentIntention.monthlyIntention && (
+        <p><StrapiBlocksRenderer content={currentIntention.monthlyIntention} /></p>
+      )
     )
   ) : (
     <p>{Message.POPES_INTENTION_NOT_FOUND}</p>
