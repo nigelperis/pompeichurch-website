@@ -346,6 +346,7 @@ const galleryImages = defineCollection({
     title: optional,
     createdAt: z.iso.date(),
     image: z.array(z.string().regex(/^\/gallery-media\/[^/]+\.(?:jpe?g|png|webp|avif)$/i)).min(1),
+    thumbnails: z.record(z.string(), z.string().regex(/^\/gallery-media\/[a-f0-9]{64}\.webp$/)).optional(),
     imageAlt: z.array(z.object({
       url: z.string().regex(/^\/gallery-media\/[^/]+\.(?:jpe?g|png|webp|avif)$/i),
       alternativeText: optional,
@@ -354,7 +355,7 @@ const galleryImages = defineCollection({
     ...data,
     image: await Promise.all(data.image.map(async (url) => {
       const { width, height } = await sharp("public" + url).metadata();
-      return { url, alternativeText: data.imageAlt?.find((item) => item.url === url)?.alternativeText, width, height };
+      return { url, thumbnail: data.thumbnails?.[url], alternativeText: data.imageAlt?.find((item) => item.url === url)?.alternativeText, width, height };
     })),
   })),
 });

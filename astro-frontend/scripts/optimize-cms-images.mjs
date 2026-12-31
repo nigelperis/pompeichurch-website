@@ -70,6 +70,22 @@ for (const [folder, media, field, prefix, max] of [
     await writeFile(filename, JSON.stringify(entry, null, 2) + "\n");
   }
 }
+// Keep the original for PhotoSwipe and use a smaller derivative for the grid.
+const albums = "src/content/gallery-images";
+for (const file of await readdir(albums)) {
+  if (!file.endsWith(".json")) continue;
+  const filename = albums + "/" + file;
+  const album = JSON.parse(await readFile(filename, "utf8"));
+  album.thumbnails = {};
+  for (const path of album.image) {
+    if (!/^\/gallery-media\/[^/\\]+\.(jpe?g|webp|avif|png)$/i.test(path))
+      throw new Error("Invalid gallery image in " + filename);
+    if (!images.has(path)) images.set(path, await optimize(path, 720));
+    const thumbnail = images.get(path).path;
+    if (thumbnail !== path) album.thumbnails[path] = thumbnail;
+  }
+  await writeFile(filename, JSON.stringify(album, null, 2) + "\n");
+}
 console.log(
   images.size,
   "images checked,",

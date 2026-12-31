@@ -30,6 +30,7 @@ interface FuzzySearchOptions<T extends object> {
   cacheTtlMs?: number;
   /** Fuse.js match threshold; lower values require closer matches. Defaults to 0.35. */
   threshold?: number;
+  preferLiteral?: boolean;
 }
 
 interface CachedSearchIndex<T> {
@@ -50,6 +51,7 @@ export function createFuzzySearch<T extends object>({
   resultLimit = 10,
   cacheTtlMs = 60_000,
   threshold = 0.35,
+  preferLiteral = false,
 }: FuzzySearchOptions<T>) {
   const searchIndexes = new Map<string, CachedSearchIndex<T>>();
 
@@ -116,12 +118,30 @@ export function createFuzzySearch<T extends object>({
 
     const searchIndex = await getSearchIndex(scope);
 
-    return searchIndex
-      .search(normalizedQuery)
-      .slice(0, resultLimit)
-      .map(({ item, matches }) => ({
-        item,
-        matches: matches ?? [],
-      }));
+    const hits = searchIndex.search(normalizedQuery);
+    if (preferLiteral) {
+      // Keep catalogue order for literal ties and Fuse relevance for typos.
+      const q = normalizedQuery.toLowerCase();
+      const rank = (item: T) => {
+        const titles = keys.map((key) =>
+          String(item[key] ?? "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, " "),
+        );
+        if (titles.includes(q)) return 0;
+        if (titles.some((title) => title.startsWith(q))) return 1;
+        return titles.some((title) => title.includes(q)) ? 2 : 3;
+      };
+      hits.sort((a, b) => {
+        const left = rank(a.item),
+          right = rank(b.item);
+        return left - right || (left < 3 ? a.refIndex - b.refIndex : 0);
+      });
+    }
+    return hits.slice(0, resultLimit).map(({ item, matches }) => ({
+      item,
+      matches: matches ?? [],
+    }));
   };
 }

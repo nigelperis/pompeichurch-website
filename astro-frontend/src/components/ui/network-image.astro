@@ -38,7 +38,7 @@ const urlToUse = baseUrl
     {width}
     {height}
     {sizes}
-    {alt}
+    alt={alt ?? ""}
     loading="lazy"
     class={className}
     {...rest}
@@ -49,7 +49,7 @@ const urlToUse = baseUrl
     width={width}
     height={height}
     sizes={sizes}
-    alt={alt ?? "no alternative  text found"}
+    alt={alt ?? ""}
     class={cn("", className)}
     {...rest}
   />

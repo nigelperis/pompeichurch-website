@@ -137,7 +137,12 @@ export default function EventSearch({
             <input
               ref={inputRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setResults([]);
+                setActiveIndex(-1);
+                setOpen(false);
+                setQuery(e.target.value);
+              }}
               onKeyDown={handleKeyDown}
               onFocus={() => {
                 if (query.trim().length >= 2 && results.length) setOpen(true);

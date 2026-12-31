@@ -14,6 +14,13 @@ const sectionTags: Record<string, string> = {
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
 
+  if (
+    import.meta.env.PUBLIC_ENVIRONMENT !== "production" &&
+    import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true"
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   const method = context.request.method;
   const url = new URL(context.request.url);
   const hasSensitiveQuery =

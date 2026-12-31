@@ -43,7 +43,10 @@ const metaDescription = `${displayTitle}. ${t("magazine.view.description")}`;
 
     <title>{displayTitle}</title>
     <meta name="description" content={metaDescription} />
-    <link rel="canonical" href={fileUrl} />
+    {import.meta.env.PUBLIC_ENVIRONMENT !== "production" && (
+      <meta name="robots" content="noindex,nofollow" />
+    )}
+    <link rel="canonical" href={new URL(magazine.pdfFile.url, Astro.site).href} />
 
     <meta property="og:title" content={displayTitle} />
     <meta property="og:description" content={metaDescription} />

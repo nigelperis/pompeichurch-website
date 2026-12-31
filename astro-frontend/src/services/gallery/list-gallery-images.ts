@@ -22,6 +22,7 @@ async function listGalleryImages(): Promise<GalleryMediaItem[]> {
           parentTitle: data.title ?? null,
           mediaId: items.length + 1,
           url: photo.url,
+          thumbnail: photo.thumbnail,
           width: photo.width,
           height: photo.height,
           alternativeText: photo.alternativeText ?? null,

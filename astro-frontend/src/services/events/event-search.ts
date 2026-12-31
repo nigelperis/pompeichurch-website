@@ -4,6 +4,12 @@ import { listEvents } from "./list-events";
 
 const fuzzyEventSearch = createFuzzySearch<Event>({
   keys: ["englishTitle", "konkaniTitle"],
+  // The CMS endpoint returns the full ordered catalogue in one response.
+  pageSize:
+    import.meta.env.PUBLIC_PAGES_EVENTS === "true"
+      ? Number.MAX_SAFE_INTEGER
+      : 100,
+  preferLiteral: true,
   loadPage: async (page, pageSize, associationSlug) => {
     const result = await listEvents({
       page,
