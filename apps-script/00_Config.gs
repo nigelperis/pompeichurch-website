@@ -30,8 +30,7 @@ const CONFIG = {
   // ── Google Sheets ────────────────────────────────────────────────────────
   SHEETS: {
     PROD_SPREADSHEET_ID: '1737YfkQIP4GSZGlLfQweBOv295-UI8GsJIaJyZ0ULMY',
-    // TODO_VERIFY(G-11): a full copy used while TEST_MODE is on.
-    TEST_SPREADSHEET_ID: 'TODO_VERIFY',
+    TEST_SPREADSHEET_ID: '1Jpn6tT3-Ihsu_FgsNarEe-m4llatE9YaH2h0nCDOinw',
 
     TABS: {
       /** NEVER cleared. Looker Studio history since Sep 2025. */
@@ -96,9 +95,7 @@ const CONFIG = {
       'avinashvalder7@gmail.com',
       'ashleendsilva@gmail.com',
     ],
-    /** TODO_VERIFY(G-9): recipients used while TEST_MODE is on. */
-    TEST_RECIPIENTS: ['TODO_VERIFY'],
-    /** TODO_VERIFY(G-9): alert recipients (can be the same list). */
+    TEST_RECIPIENTS: ['ourladyofpompeichurch@gmail.com'],
     ALERT_RECIPIENTS: [
       'ashtondsilva0@gmail.com',
       'paroma3008@gmail.com',
