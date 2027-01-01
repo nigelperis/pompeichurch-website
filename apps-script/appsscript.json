@@ -18,6 +18,7 @@
     "https://www.googleapis.com/auth/script.send_mail",
     "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/analytics.readonly",
-    "https://www.googleapis.com/auth/documents"
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/script.scriptapp"
   ]
 }
