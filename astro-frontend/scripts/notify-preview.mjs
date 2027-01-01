@@ -8,6 +8,21 @@ assert(
   process.env.CMS_NOTIFY_TOKEN && process.env.POMPEI_CMS_PREVIEW === "true",
 );
 const catalog = [];
+// Only carry history across exact moves within the same collection.
+const moves = execFileSync(
+  "git",
+  ["diff", "--relative", "--name-status", "-z", "-M100%", "--diff-filter=R",
+    "HEAD^", "HEAD", "--", "src/content/"],
+  { encoding: "utf8" },
+).split("\0");
+const previous = new Map();
+for (let i = 0; i + 2 < moves.length; i += 3) {
+  const key = /^src\/content\/([^/]+)\/([^/]+)\.json$/;
+  const from = key.exec(moves[i + 1]);
+  const to = key.exec(moves[i + 2]);
+  if (from && to && from[1] === to[1])
+    previous.set(to[1] + "/" + to[2], from[1] + "/" + from[2]);
+}
 const gitFormat = (format) =>
   execFileSync("git", ["log", "-1", "--format=" + format], {
     encoding: "utf8",
@@ -24,7 +39,8 @@ for (const folder of [
   for (const file of await readdir(dir)) {
     if (!file.endsWith(".json")) continue;
     const data = JSON.parse(await readFile(dir + "/" + file, "utf8"));
-    catalog.push(publicationNotice(folder, file.slice(0, -5), data, publisher));
+    const notice = publicationNotice(folder, file.slice(0, -5), data, publisher);
+    catalog.push({ ...notice, previousItem: previous.get(notice.item) });
   }
 }
 // An explicit Git trailer can replay one existing event to the paired preview testers.

@@ -6,6 +6,7 @@ import { z } from "astro/zod";
 export const origin = "https://cms-preview.pompeichurch.in";
 const notice = z.object({
   item: z.string().min(1),
+  previousItem: z.string().min(1).optional(),
   title: z.string().min(1),
   kind: z.string(),
   path: z
@@ -238,7 +239,7 @@ export async function deliverPreview(
       n.html="<strong>CMS TEST ONLY. Please disregard.</strong>"+n.html;
     }
   }
-  const records = JSON.stringify(catalog.map((n) => ({ id: n.item })));
+  const records = JSON.stringify(catalog.map((n) => ({ id: n.item, previous: n.previousItem })));
   // First deployment records the archive without contacting any recipients.
   const seed =
     !test &&
@@ -246,6 +247,14 @@ export async function deliverPreview(
       .prepare("SELECT 1 FROM preview_publications WHERE item='@baseline'")
       .first());
   const statements = [];
+  if (catalog.some((n) => n.previousItem))
+    statements.push(
+      db.prepare(
+        `INSERT OR IGNORE INTO preview_publications(item)
+         SELECT json_extract(value,'$.id') FROM json_each(?)
+         WHERE json_extract(value,'$.previous') IN (SELECT item FROM preview_publications)`,
+      ).bind(records),
+    );
   if (!enabled) {
     statements.push(
       db.prepare(
