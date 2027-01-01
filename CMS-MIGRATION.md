@@ -71,3 +71,13 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 - [x] All 584 sitemap URLs and timestamps match the saved baseline. Checked 58 bilingual pages for noindex, absent Google Analytics and Clarity loaders, and no Strapi references. Local bilingual Markdown tests passed.
 - [x] Reviewed Pages CMS access. One pending invitation, no custom roles, and the Roles UI shows Pro. No access changes. Assign only the necessary branch and content permissions when available.
 - [ ] Verify effective permissions using a non-admin editor account before onboarding. Reconcile a fresh export at cutover, including council media and recently replaced files. Verify legacy hostname routing separately.
+
+## Backup and restore
+
+- GitHub Actions creates a weekly CMS preview backup for `feat/pages-cms-integration`.
+- Each backup contains a verified D1 SQL export, a Git bundle and SHA-256 checksums.
+- Backups are retained as GitHub Actions artifacts for 90 days.
+- GitHub artifacts do not replace Google Drive. The existing `scripts/cms-backup/vault.mjs` keeps an encrypted second copy on the configured `church:` Google Drive remote.
+- R2 media remains protected in `pompei-cms-preview-media`; enable Cloudflare R2 object versioning or a bucket retention policy as the source backup, and keep the Git bundle for original repository media.
+- A backup does not contain VAPID private keys, Resend credentials or Cloudflare tokens.
+- Restore the Git bundle and D1 SQL export only on a separate preview database. Never restore subscriber data to production without the cutover checklist.
