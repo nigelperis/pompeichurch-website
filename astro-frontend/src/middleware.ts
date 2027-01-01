@@ -12,6 +12,24 @@ const sectionTags: Record<string, string> = {
 };
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // Rehearse old Strapi media links only on the CMS preview hostname.
+  if (
+    context.url.hostname === "cms-preview.pompeichurch.in" &&
+    context.url.pathname.startsWith("/uploads/") &&
+    ["GET", "HEAD"].includes(context.request.method)
+  ) {
+    const uploads: Record<string, string> = (await import("./legacy-uploads.json")).default;
+    const file = context.url.pathname.slice("/uploads/".length);
+    const key = Object.hasOwn(uploads, file)
+      ? file
+      : file.replace(/^(thumbnail|small|medium|large)_/, "");
+    if (Object.hasOwn(uploads, key)) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: uploads[key], "X-Robots-Tag": "noindex, nofollow" },
+      });
+    }
+  }
   const response = await next();
 
   if (
