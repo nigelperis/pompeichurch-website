@@ -190,6 +190,7 @@ const associations = defineCollection({
   schema: z.object({
     position,
     updatedAt,
+    updatedAtKok: updatedAt,
     nameEn: text,
     nameKok: text,
     summaryEn: optional,

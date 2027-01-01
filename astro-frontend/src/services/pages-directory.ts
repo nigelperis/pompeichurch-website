@@ -33,7 +33,7 @@ export async function pagesAssociations(
       (a, b) => a.data.position - b.data.position || a.id.localeCompare(b.id),
     )
     .map(({ id, data: d }, i) => ({
-      ...metadata(id, i + 1, d.updatedAt),
+      ...metadata(id, i + 1, kok ? (d.updatedAtKok ?? d.updatedAt) : d.updatedAt),
       slug: id,
       name: kok ? d.nameKok : d.nameEn,
       shortDescription: (kok ? d.summaryKok : d.summaryEn) ?? null,

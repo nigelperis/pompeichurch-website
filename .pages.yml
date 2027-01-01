@@ -76,6 +76,7 @@ content:
     operations: { rename: false, delete: false }
     fields:
       - { name: updatedAt, type: string, hidden: true }
+      - { name: updatedAtKok, type: string, hidden: true }
       - { name: nameEn, label: Name (English), type: string, required: true }
       - {
           name: position,
