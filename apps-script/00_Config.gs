@@ -82,7 +82,7 @@ const CONFIG = {
     ],
     /** Accepted keys for "distinct users" — Microsoft's own sample response
      *  spells it "distantUserCount" (A-2). Both are accepted. */
-    DISTINCT_KEYS: ['DistinctUserCount', 'distantUserCount', 'DistantUserCount'],
+    DISTINCT_KEYS: ['DistinctUserCount', 'distinctUserCount', 'distantUserCount', 'DistantUserCount'],
     SESSION_KEYS: ['totalSessionCount', 'TotalSessionCount'],
   },
 
