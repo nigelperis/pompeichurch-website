@@ -115,7 +115,10 @@ function monthlyReportJob() {
     // ── 1. GA4 data for the whole previous month (3 calls) ────────────────
     const range = { start: period.year + '-' + period.month + '-01', end: period.lastDay };
     const pages = ga4FetchPageViews_(range);            // top/under-performing pages
-    const activeUsers = ga4FetchMonthlyActiveUsers_(range); // Month dimension avg basis
+    const monthlyActiveUsers = ga4FetchMonthlyActiveUsers_(range);
+    const activeUsers = period.daysInMonth
+      ? Math.round(monthlyActiveUsers / period.daysInMonth)
+      : 0;
     const deviceBreakdown = ga4FetchDeviceBreakdown_(range);
 
     // ── 2. Formula-computed Summary rows (read-only, same as n8n) ────────

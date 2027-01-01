@@ -79,6 +79,7 @@ const CONFIG = {
       /^https?:\/\/127\.0\.0\.1(:\d+)?(\/|$)/i,
       /^https?:\/\/(www\.)?pompeichurch\.in\/?$/i, // bare home page
       /^https?:\/\/(www\.)?pompeichurch\.in\/(\?.*)?$/i, // home + query only
+      /^https?:\/\/(www\.)?pompeichurch\.in\/kok\/?(\?.*)?$/i, // Konkani home page
     ],
     /** Accepted keys for "distinct users" — Microsoft's own sample response
      *  spells it "distantUserCount" (A-2). Both are accepted. */

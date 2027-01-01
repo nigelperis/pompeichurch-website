@@ -57,13 +57,9 @@ function buildAndSendMonthlyReport_(data) {
 /** Builds the same styled HTML used by the n8n monthly report. */
 function buildReportHtml_(data) {
   const period = data.period;
-  if (Number(period.year) === 2026 && Number(period.month) === 12) {
-    data = applyVerifiedDecember2026Snapshot_(data);
-  }
   const clarity = parseSummaryForReport_(data.summaryRows);
-  if (Number(period.year) === 2026 && Number(period.month) === 12) {
-    clarity.avgUsers = 45;
-  }
+  const monthlyClarityAverage = readClarityAverageForReport_(period);
+  if (monthlyClarityAverage !== null) clarity.avgUsers = monthlyClarityAverage;
   if (!clarity.pages.length) {
     const trafficFallback = readTrafficRowsForReport_(period);
     clarity.pages = trafficFallback.map((row) => ({ url: row.url, count: row.sessions }));
@@ -71,11 +67,7 @@ function buildReportHtml_(data) {
   if (!clarity.devices.length) {
     clarity.devices = readDeviceRowsForReport_(period);
   }
-  if (clarity.avgUsers === '—') {
-    const averageFallback = readClarityAverageForReport_(period);
-    if (averageFallback !== null) clarity.avgUsers = averageFallback;
-  }
-  const ga4Pages = (data.pages || []).filter((p) => p.path !== '/' && p.path !== '');
+  const ga4Pages = (data.pages || []).filter((p) => p.path !== '/' && p.path !== '' && p.path !== '/kok/' && p.path !== '/kok');
   const ga4PageMap = {};
   ga4Pages.forEach((p) => {
     ga4PageMap[p.path] = {
@@ -84,7 +76,10 @@ function buildReportHtml_(data) {
       clarityViews: p.clarityViews !== undefined ? Number(p.clarityViews) : null,
     };
   });
-  clarity.pages.forEach((p) => {
+  clarity.pages.filter((p) =>
+    p.url !== '/' && p.url !== '' &&
+    p.url !== '/kok/' && p.url !== '/kok'
+  ).forEach((p) => {
     const key = p.url;
     if (!ga4PageMap[key]) ga4PageMap[key] = { displayPath: key, ga4Views: null, clarityViews: null };
     ga4PageMap[key].clarityViews = p.count;
@@ -110,15 +105,9 @@ function buildReportHtml_(data) {
   const hasActivity = (p) =>
     p.ga4Views !== '—' && Number(p.ga4Views) > 0 &&
     p.clarityViews !== '—' && Number(p.clarityViews) > 0;
-  const leastActivePages = data.leastPages
-    ? data.leastPages.map((p) => ({
-        path: p.path,
-        ga4Views: p.ga4Views,
-        clarityViews: p.clarityViews,
-      }))
-    : allSortedPages.slice().reverse()
-      .filter((p) => !combinedPaths.has(p.path) && hasActivity(p) && !slugRegex.test(p.path))
-      .slice(0, 10);
+  const leastActivePages = allSortedPages.slice().reverse()
+    .filter((p) => !combinedPaths.has(p.path) && hasActivity(p) && !slugRegex.test(p.path))
+    .slice(0, 10);
 
   const deviceAliases = {
     mobile: 'Mobile',
@@ -331,10 +320,6 @@ function buildReportBody_(doc, data) {
   const b = doc.getBody();
   const period = data.period;
 
-  if (Number(period.year) === 2026 && Number(period.month) === 12) {
-    data = applyVerifiedDecember2026Snapshot_(data);
-  }
-
   const title = b.appendParagraph('OLPC Performance Comparison');
   title.setHeading(DocumentApp.ParagraphHeading.HEADING1);
   title.setFontFamily('Helvetica Neue');
@@ -352,18 +337,20 @@ function buildReportBody_(doc, data) {
   rule.getRow(0).getCell(0).setBackgroundColor('#111827').setPaddingTop(1).setPaddingBottom(1);
 
   const clarity = parseSummaryForReport_(data.summaryRows);
-  if (Number(period.year) === 2026 && Number(period.month) === 12) {
-    clarity.avgUsers = 45;
-  }
+  const monthlyClarityAverage = readClarityAverageForReport_(period);
+  if (monthlyClarityAverage !== null) clarity.avgUsers = monthlyClarityAverage;
   const ga4Map = {};
-  (data.pages || []).filter((p) => p.path && p.path !== '/').forEach((p) => {
+  (data.pages || []).filter((p) => p.path && p.path !== '/' && p.path !== '/kok/' && p.path !== '/kok').forEach((p) => {
     ga4Map[p.path] = {
       path: p.path,
       ga4Views: Number(p.views),
       clarityViews: p.clarityViews !== undefined ? Number(p.clarityViews) : null,
     };
   });
-  clarity.pages.forEach((p) => {
+  clarity.pages.filter((p) =>
+    p.url !== '/' && p.url !== '' &&
+    p.url !== '/kok/' && p.url !== '/kok'
+  ).forEach((p) => {
     if (!ga4Map[p.url]) ga4Map[p.url] = { path: p.url, ga4Views: null, clarityViews: p.count };
     else ga4Map[p.url].clarityViews = p.count;
   });
@@ -384,22 +371,14 @@ function buildReportBody_(doc, data) {
   b.appendPageBreak();
   appendSectionTitle_(b, '2. Least Activity Pages');
   let least;
-  if (data.leastPages) {
-    least = data.leastPages.map((p) => ({
-      path: p.path,
-      ga4Views: p.ga4Views,
-      clarityViews: p.clarityViews,
-    }));
-  } else {
-    const topPaths = new Set(highest.map((p) => p.path));
-    const slugRegex = /\/(obituary|events|parishioners-achievements)\/[^\/]+\/?$/;
-    least = mergedPages.slice().reverse().filter((p) =>
-      !topPaths.has(p.path) &&
-      p.ga4Views !== '—' && Number(p.ga4Views) > 0 &&
-      p.clarityViews !== '—' && Number(p.clarityViews) > 0 &&
-      !slugRegex.test(p.path)
-    ).slice(0, 10);
-  }
+  const topPaths = new Set(highest.map((p) => p.path));
+  const slugRegex = /\/(obituary|events|parishioners-achievements)\/[^\/]+\/?$/;
+  least = mergedPages.slice().reverse().filter((p) =>
+    !topPaths.has(p.path) &&
+    p.ga4Views !== '—' && Number(p.ga4Views) > 0 &&
+    p.clarityViews !== '—' && Number(p.clarityViews) > 0 &&
+    !slugRegex.test(p.path)
+  ).slice(0, 10);
   appendReportTable_(b, ['PAGE PATH', 'GA4 VIEWS', 'CLARITY VIEWS'], least.map((p) => [p.path, formatReportNumber_(p.ga4Views), formatReportNumber_(p.clarityViews)]));
 
   b.appendPageBreak();
@@ -498,44 +477,6 @@ function formatReportNumber_(value) {
   return Number.isNaN(n) ? String(value) : n.toLocaleString('en-IN');
 }
 
-/** Verified historical n8n December 2026 report values. */
-function applyVerifiedDecember2026Snapshot_(data) {
-  data.activeUsers = 20;
-  data.pages = [
-    { path: '/kok/parishioners-achievements/catholic-sabha-deanery-elocution/', views: 248, clarityViews: 50 },
-    { path: '/parishioners-achievements/', views: 248, clarityViews: 20 },
-    { path: '/kok/events/pci-season-5/', views: 102, clarityViews: 91 },
-    { path: '/events/', views: 149, clarityViews: 1 },
-    { path: '/kok/parishioners-achievements/hilda-menezes/', views: 71, clarityViews: 63 },
-    { path: '/obituary/', views: 101, clarityViews: 29 },
-    { path: '/kok/events/holy-innocents-feast-2026/', views: 45, clarityViews: 45 },
-    { path: '/kok/events/christmas-nite-2026/', views: 49, clarityViews: 37 },
-    { path: '/pompeichem-falkem/', views: 59, clarityViews: 25 },
-    { path: '/kok/events/', views: 46, clarityViews: 15 },
-  ];
-  data.leastPages = [
-    { path: '/associations/gurpur-church-choir/events/', ga4Views: 1, clarityViews: 1 },
-    { path: '/associations/catholic-sabha/events/', ga4Views: 1, clarityViews: 1 },
-    { path: '/kok/associations/svp/events/', ga4Views: 1, clarityViews: 2 },
-    { path: '/kok/centenary-hall/', ga4Views: 2, clarityViews: 1 },
-    { path: '/kok/associations/svp/', ga4Views: 1, clarityViews: 3 },
-    { path: '/kok/associations/catholic-sabha/events/', ga4Views: 1, clarityViews: 3 },
-    { path: '/kok/parish-priests-and-deacons/', ga4Views: 3, clarityViews: 1 },
-    { path: '/kok/ex-vp-secretaries/', ga4Views: 3, clarityViews: 1 },
-    { path: '/associations/womens-forum/', ga4Views: 2, clarityViews: 3 },
-    { path: '/parish-pastoral-commissions/', ga4Views: 3, clarityViews: 2 },
-  ];
-  data.deviceBreakdown = [
-    { device: 'Mobile', users: 348, clarityUsers: 1107 },
-    { device: 'Desktop', users: 266, clarityUsers: 301 },
-    { device: 'Tablet', users: 2, clarityUsers: 1 },
-  ];
-  data.summaryRows = [
-    ['Url', 'Avg Active Users/Day'],
-    ['Avg Active Users/Day', 45],
-  ];
-  return data;
-}
 
 /** Drive folder for PDF archives (created if missing — but config is checked first). */
 function getReportFolder_() {

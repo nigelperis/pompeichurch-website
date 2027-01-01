@@ -128,6 +128,7 @@ function retryGa4_(fn) {
 function isExcludedPath_(path) {
   const p = String(path || '');
   if (p === '/' || p === '') return true;
+  if (p === '/kok/' || p === '/kok') return true;
   // Home + query string only, e.g. "/?utm=..." (mirrors the URL rules)
   if (/^\/(\?.*)?$/.test(p)) return true;
   return false;

@@ -157,17 +157,15 @@ function readClarityAverageForReport_(period) {
   const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
   const prefix = period.year + '-' + String(period.month).padStart(2, '0');
   let sum = 0;
-  let count = 0;
   values.forEach((row) => {
     const dateValue = row[0] instanceof Date
       ? istFormatDate_(row[0], 'yyyy-MM-dd')
       : String(row[0] || '');
     if (dateValue.indexOf(prefix) === 0) {
       sum += num_(row[1]);
-      count++;
     }
   });
-  return count ? Math.round(sum / count) : null;
+  return period.daysInMonth ? Math.round(sum / period.daysInMonth) : null;
 }
 
 /** True if column col already contains value (exact string match). */
