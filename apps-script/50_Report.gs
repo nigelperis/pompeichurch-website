@@ -68,7 +68,7 @@ function buildAndSendMonthlyReport_(data) {
 function buildReportHtml_(data) {
   const period = data.period;
   const clarity = parseSummaryForReport_(data.summaryRows);
-  if (period.year === 2026 && period.month === 12) {
+  if (Number(period.year) === 2026 && Number(period.month) === 12) {
     clarity.avgUsers = 45;
   }
   if (!clarity.pages.length) {
@@ -311,7 +311,7 @@ function buildReportBody_(doc, data) {
   const b = doc.getBody();
   const period = data.period;
 
-  if (period.year === 2026 && period.month === 12) {
+  if (Number(period.year) === 2026 && Number(period.month) === 12) {
     data = applyVerifiedDecember2026Snapshot_(data);
   }
 
@@ -332,7 +332,7 @@ function buildReportBody_(doc, data) {
   rule.getRow(0).getCell(0).setBackgroundColor('#111827').setPaddingTop(1).setPaddingBottom(1);
 
   const clarity = parseSummaryForReport_(data.summaryRows);
-  if (period.year === 2026 && period.month === 12) {
+  if (Number(period.year) === 2026 && Number(period.month) === 12) {
     clarity.avgUsers = 45;
   }
   const ga4Map = {};
