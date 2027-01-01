@@ -64,7 +64,6 @@ function buildAndSendMonthlyReport_(data) {
 function buildReportBody_(doc, data) {
   const b = doc.getBody();
   const period = data.period;
-  const styles = doc.getStyles();
 
   // Title
   b.appendParagraph(CONFIG.CHURCH_NAME + ' — Website Analytics')
