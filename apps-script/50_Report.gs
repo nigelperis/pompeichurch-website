@@ -380,7 +380,6 @@ function appendSectionTitle_(body, title) {
   p.setFontSize(14);
   p.setBold(true);
   p.setForegroundColor('#374151');
-  p.setLeftIndent(12);
   body.appendParagraph('');
 }
 
