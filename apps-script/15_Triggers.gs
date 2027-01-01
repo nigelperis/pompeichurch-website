@@ -17,14 +17,20 @@ function setupTriggers() {
   removeAllTriggers();
 
   const specs = [
-    { fn: 'dailyClarityJob', hour: 0, title: 'Daily Clarity (12 AM IST window)' },
-    { fn: 'threeDayClarityJob', hour: 0, title: '3-Day Clarity (pull days, 12 AM IST window)' },
-    { fn: 'monthlyReportJob', hour: 8, title: 'Monthly report (8 AM IST window, 1st of month)' },
-    { fn: 'quarterlyCleanupJob', hour: 9, title: 'Quarterly cleanup (9 AM IST window, quarter start)' },
+    { fn: 'dailyClarityJob', frequency: 'daily', hour: 0, title: 'Daily Clarity (12 AM IST window)' },
+    { fn: 'threeDayClarityJob', frequency: 'daily', hour: 0, title: '3-Day Clarity (pull days, 12 AM IST window)' },
+    { fn: 'monthlyReportJob', frequency: 'monthly', hour: 8, title: 'Monthly report (8 AM IST window, 1st of month)' },
+    { fn: 'quarterlyCleanupJob', frequency: 'monthly', hour: 9, title: 'Quarterly cleanup (9 AM IST window, quarter start)' },
   ];
 
   for (const s of specs) {
-    ScriptApp.newTrigger(s.fn).timeBased().atHour(s.hour).nearMinute(15).create();
+    let builder = ScriptApp.newTrigger(s.fn).timeBased();
+    if (s.frequency === 'monthly') {
+      builder = builder.onMonthDay(1);
+    } else {
+      builder = builder.everyDays(1);
+    }
+    builder.atHour(s.hour).nearMinute(15).create();
   }
   const list = ScriptApp.getProjectTriggers().map((t) => t.getHandlerFunction()).join(', ');
   logInfo_('setupTriggers', 'Triggers created: ' + list);
