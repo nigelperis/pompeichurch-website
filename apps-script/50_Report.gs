@@ -25,13 +25,17 @@ function buildAndSendMonthlyReport_(data) {
   const pdfName = CONFIG.REPORT.FILE_NAME_PATTERN
     .replace('{YEAR}', String(period.year))
     .replace('{MONTH}', String(period.month).padStart(2, '0'));
+  const testPdfName = CONFIG.MODE.TEST_MODE
+    ? pdfName.replace(/\.pdf$/i, '-TEST.pdf')
+    : pdfName;
+  const effectivePdfName = testPdfName;
 
   // ── Duplicate-send guards ────────────────────────────────────────────────
   const folder = getReportFolder_();
-  const existing = findFilesInFolder_(folder, pdfName);
+  const existing = findFilesInFolder_(folder, effectivePdfName);
   if (existing.length) {
-    logWarn_('report', 'PDF "' + pdfName + '" already exists in the archive folder — regeneration skipped.');
-    return { pdfName, pdfId: existing[0].getId(), recipientCount: 0 };
+    logWarn_('report', 'PDF "' + effectivePdfName + '" already exists in the archive folder — regeneration skipped.');
+    return { pdfName: effectivePdfName, pdfId: existing[0].getId(), recipientCount: 0 };
   }
 
   // ── Build the Google Doc ────────────────────────────────────────────────
@@ -46,18 +50,18 @@ function buildAndSendMonthlyReport_(data) {
   }
 
   // ── Export to PDF and archive ───────────────────────────────────────────
-  const pdfId = exportDocAsPdf_(doc.getId(), pdfName, folder);
+  const pdfId = exportDocAsPdf_(doc.getId(), effectivePdfName, folder);
   trashFile_(doc.getId()); // the Doc was only a staging artifact
 
   // ── Email ────────────────────────────────────────────────────────────────
   let recipientCount = 0;
   if (!CONFIG.MODE.DRY_RUN) {
-    recipientCount = emailReport_(pdfId, pdfName, period);
+    recipientCount = emailReport_(pdfId, effectivePdfName, period);
   } else {
-    logInfo_('report', 'DRY_RUN — email skipped. PDF archived as "' + pdfName + '".');
+    logInfo_('report', 'DRY_RUN — email skipped. PDF archived as "' + effectivePdfName + '".');
   }
 
-  return { pdfName, pdfId, recipientCount };
+  return { pdfName: effectivePdfName, pdfId, recipientCount };
 }
 
 /** Writes the full report structure into the Google Doc. */
