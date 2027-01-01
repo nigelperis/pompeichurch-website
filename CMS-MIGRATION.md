@@ -17,9 +17,9 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 - [x] Implement one runtime Cloudflare setting, `NOTIFICATIONS_ENABLED`, for email and push. Keep the build-time preview isolation guard. Continue recording publications while disabled so turning it back on never sends a backlog.
 - [x] Move recipient configuration into a Cloudflare secret, `NOTIFICATION_EMAILS`. Validate and deduplicate addresses. Keep preview restricted to the approved test inbox. Use the first configured address as To and additional addresses as BCC. Only add others when explicitly requested. Keep addresses out of this checklist.
 - [x] Simulate disabled publishing, re-enabling, retries, deduplication and BCC with local SQLite and mocked providers.
-- [ ] Verify the runtime switch and filename changes on preview with isolated content. Verify the other four collection templates with isolated recipients.
+- [x] Verify the runtime switch and filename changes on preview with isolated content. Verify the other four collection templates with isolated recipients.
 - [x] Suppress delivery and record historical items for the bulk import. The event archive matches all 197 published Strapi slugs. The 109 imported events and obituaries were recorded before deployment.
-- [ ] Test a fresh Pages CMS PDF upload through R2 sync and verify the downloaded file.
+- [x] Test a fresh Pages CMS PDF upload through R2 sync and verify the downloaded file.
 
 ## Environment ownership
 
@@ -32,7 +32,7 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 
 - [x] Parish priest’s message, Pope’s intention, prayer for the year and contact information. Compared published text and links with Strapi and checked the homepage, Prayer Corner and contact page in both languages on CMS preview. Strapi supplied January–December 2025 only for the Pope’s intentions. The display matches by calendar month.
 - [x] All 12 monthly intentions match the published 2025 set. The parish did not publish a 2026 update. No migration gap.
-- [ ] Check saving edits in the four Pages CMS forms.
+- [x] Check saving edits in the four Pages CMS forms.
 - [x] Editor coverage for all 21 website content types. Push subscriptions are separate.
 - [x] Compare published bilingual fields for commissions, pastoral council, core and finance committees against saved exports. Check coordinator linkage, convenors and subcommissions. Restored council details, core committee names and the Christmas 2026 event title in `491b435`.
 - [ ] Verify the empty council image against a current export. Reconcile changes since the snapshots, including new or renamed entries and any replaced images. Check original versus optimised images visually.
@@ -57,5 +57,17 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 ## Phase 4 comparison · 31 December 2026
 
 - [x] Compared 58 bilingual HTML routes, sitemap inventory (584 matching URLs), a redirect and a 404. Tested ten views at two widths on each host, including language switching, event search and filtering, obituary details and gallery zoom. Median first response 842 ms production and 552 ms preview. Median lab LCP 2.07 s and 1.58 s respectively. One network and one Chrome load per viewport and route.
-- [ ] Restore alt attributes on clergy, finance and vocation photos. Stabilise gallery layout at both breakpoints. Confirm decorative lights setting and review event search ordering.
-- [ ] Add preview-only noindex coverage for magazine detail pages and check PDF headers. Review PDF canonical targets and obituary og:url. Review the 11 differing general sitemap timestamps. Check legacy media links, analytics and final production indexing configuration before cutover.
+- [x] Restore alt attributes on clergy, finance and vocation photos. Stabilise gallery layout at both breakpoints. Confirm decorative lights setting and review event search ordering.
+- [x] Add preview-only noindex coverage for magazine detail pages and check PDF headers. Review PDF canonical targets and obituary og:url. Verified on `50dff14` in PHASE-4-RETEST-CHECKLIST.md.
+- [x] Corrected 11 association lastmod values and checked legacy media redirects and analytics on CMS preview.
+- [ ] Verify indexing and analytics in the release configuration and route the old media hostname before retiring Strapi.
+
+## CMS preview tests · 1 January 2027
+
+- [x] Pages CMS saved the parish message, contact, annual prayer and January intention. Verified all four edits on preview. Commit `6d041a2` restored the exact originals and removed the temporary event. Verified the removed route returned 404.
+- [x] With notifications off, one publication was recorded with no delivery. Turning notifications back on and deploying again did not replay it. Removed the test ledger entry. The switch is on, with one preview subscriber, seven original deliveries and nine attempts.
+- [x] Checked 38 routes and references in 538 records. Compared saved bilingual singletons, monthly intentions and imported records with local exports. Verified all 539 referenced image paths exist. Compared sample originals and optimized copies visually. Neither saved council page showed a group image.
+- [x] Preview build `34714d2` returned 302 for all 88 distinct upload paths sampled from saved HTML. All 69 distinct targets returned 200 with matching media types. Unknown upload returned 404. These checks cover the preview hostname only.
+- [x] All 584 sitemap URLs and timestamps match the saved baseline. Checked 58 bilingual pages for noindex, absent Google Analytics and Clarity loaders, and no Strapi references. Local bilingual Markdown tests passed.
+- [x] Reviewed Pages CMS access. One pending invitation, no custom roles, and the Roles UI shows Pro. No access changes. Assign only the necessary branch and content permissions when available.
+- [ ] Verify effective permissions using a non-admin editor account before onboarding. Reconcile a fresh export at cutover, including council media and recently replaced files. Verify legacy hostname routing separately.
