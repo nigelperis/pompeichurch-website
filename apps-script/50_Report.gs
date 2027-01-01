@@ -26,7 +26,8 @@ function buildAndSendMonthlyReport_(data) {
     .replace('{YEAR}', String(period.year))
     .replace('{MONTH}', String(period.month).padStart(2, '0'));
   const testPdfName = CONFIG.MODE.TEST_MODE
-    ? pdfName.replace(/\.pdf$/i, '-TEST.pdf')
+    ? pdfName.replace(/\.pdf$/i, '-TEST-' +
+      Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmm') + '.pdf')
     : pdfName;
   const effectivePdfName = testPdfName;
 
@@ -43,6 +44,7 @@ function buildAndSendMonthlyReport_(data) {
   const doc = DocumentApp.create(docTitle);
   try {
     buildReportBody_(doc, data);
+    doc.saveAndClose();
   } catch (e) {
     // never leave a half-built doc behind
     trashFile_(doc.getId());
