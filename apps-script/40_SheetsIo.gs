@@ -113,6 +113,63 @@ function readSummaryRows_() {
   return values.filter((row) => row.some((c) => c !== '' && c !== null));
 }
 
+/** Reads raw Traffic rows for report fallback. */
+function readTrafficRowsForReport_(period) {
+  const ss = openSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.TRAFFIC);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+  const startPrefix = period.year + '-' + String(period.month).padStart(2, '0');
+  const out = [];
+  values.forEach((row) => {
+    const stamp = String(row[0] || '');
+    const url = String(row[1] || '').trim();
+    const sessions = num_(row[2]);
+    if (url && stamp.indexOf(startPrefix) === 0) out.push({ url, sessions });
+  });
+  return out;
+}
+
+/** Reads raw DailyDeviceBreakdown rows and merges sessions by device. */
+function readDeviceRowsForReport_(period) {
+  const ss = openSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.DEVICES);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+  const prefix = period.year + '-' + String(period.month).padStart(2, '0');
+  const totals = {};
+  values.forEach((row) => {
+    const dateValue = row[0] instanceof Date
+      ? istFormatDate_(row[0], 'yyyy-MM-dd')
+      : String(row[0] || '');
+    const name = String(row[1] || '').trim();
+    if (!name || dateValue.indexOf(prefix) !== 0) return;
+    totals[name] = (totals[name] || 0) + num_(row[2]);
+  });
+  return Object.keys(totals).map((name) => ({ name, count: totals[name] }));
+}
+
+/** Computes a Clarity-style average active-sessions/day from DailyData. */
+function readClarityAverageForReport_(period) {
+  const ss = openSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.DAILY);
+  if (!sh || sh.getLastRow() < 2) return null;
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+  const prefix = period.year + '-' + String(period.month).padStart(2, '0');
+  let sum = 0;
+  let count = 0;
+  values.forEach((row) => {
+    const dateValue = row[0] instanceof Date
+      ? istFormatDate_(row[0], 'yyyy-MM-dd')
+      : String(row[0] || '');
+    if (dateValue.indexOf(prefix) === 0) {
+      sum += num_(row[1]);
+      count++;
+    }
+  });
+  return count ? Math.round(sum / count) : null;
+}
+
 /** True if column col already contains value (exact string match). */
 function columnHasValue_(sh, col, value) {
   const last = sh.getLastRow();

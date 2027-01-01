@@ -68,6 +68,17 @@ function buildAndSendMonthlyReport_(data) {
 function buildReportHtml_(data) {
   const period = data.period;
   const clarity = parseSummaryForReport_(data.summaryRows);
+  if (!clarity.pages.length) {
+    const trafficFallback = readTrafficRowsForReport_(period);
+    clarity.pages = trafficFallback.map((row) => ({ url: row.url, count: row.sessions }));
+  }
+  if (!clarity.devices.length) {
+    clarity.devices = readDeviceRowsForReport_(period);
+  }
+  if (clarity.avgUsers === '—') {
+    const averageFallback = readClarityAverageForReport_(period);
+    if (averageFallback !== null) clarity.avgUsers = averageFallback;
+  }
   const ga4Pages = (data.pages || []).filter((p) => p.path !== '/' && p.path !== '');
   const ga4PageMap = {};
   ga4Pages.forEach((p) => {
