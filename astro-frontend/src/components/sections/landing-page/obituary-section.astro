@@ -59,6 +59,7 @@ const obituaryDataFormatted = obituaries.map((obituary) => ({
               dateOfDeath={o.dateOfDeath}
               age={o.age}
               slug={o.slug}
+              shareUrl={new URL(`${obituaryLink}/${o.slug}/`, Astro.url.origin).href}
               youtubeLink={o.youtubeLink}
               blurred={i === 4}
               homeTime={o.homeTime}

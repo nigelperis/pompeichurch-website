@@ -54,6 +54,7 @@ const obituaryDataFormatted = obituaries
       relationNameEn={item.relationNameEn}
       relationNameKok={item.relationNameKok}
       slug={item.slug}
+      shareUrl={new URL(`${lang === Locale.KOK ? "/kok" : ""}/obituary/${item.slug}/`, Astro.url.origin).href}
       massTime={item.massTime}
       homeTime={item.homeTime}
       funeralDate={item.funeralDate}

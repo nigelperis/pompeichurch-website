@@ -11,9 +11,9 @@ if (
 
 const images = new Map();
 let saved = 0;
-async function optimize(path, max) {
+async function optimize(path, max, limitInputPixels = 64000000) {
   const input = await readFile("public" + path);
-  const image = sharp(input, { limitInputPixels: 64000000 });
+  const image = sharp(input, { limitInputPixels });
   const meta = await image.metadata();
   const original = { path, width: meta.width, height: meta.height };
   if (meta.pages > 1) return original;
@@ -80,7 +80,8 @@ for (const file of await readdir(albums)) {
   for (const path of album.image) {
     if (!/^\/gallery-media\/[^/\\]+\.(jpe?g|webp|avif|png)$/i.test(path))
       throw new Error("Invalid gallery image in " + filename);
-    if (!images.has(path)) images.set(path, await optimize(path, 720));
+    // Allow the 9248 × 6936 gallery original while retaining a bounded decode.
+    if (!images.has(path)) images.set(path, await optimize(path, 720, 8192 ** 2));
     const thumbnail = images.get(path).path;
     if (thumbnail !== path) album.thumbnails[path] = thumbnail;
   }
