@@ -6,6 +6,11 @@
         "userSymbol": "AnalyticsData",
         "version": "v1beta",
         "serviceId": "analyticsdata"
+      },
+      {
+        "userSymbol": "Drive",
+        "version": "v2",
+        "serviceId": "drive"
       }
     ]
   },
