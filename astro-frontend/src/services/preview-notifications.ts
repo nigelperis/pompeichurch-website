@@ -227,6 +227,17 @@ export async function deliverPreview(
     .safeParse(test ? [testNotice] : body.catalog);
   if (!result.success) return reply({}, 400);
   const catalog = result.data;
+  // Temporary isolation for the 50DF rehearsal. Never send to another device or inbox.
+  if (!test && catalog.some(n => n.title.includes("50DF"))) {
+    if(!recipients || recipients.bcc || await hash(recipients.to[0])!=="42a95e4ea362debc4797661ea29f627fa4c7f218ca17237d6823cd86f2cdacfc")
+      return reply({error:"Unexpected preview recipients"},403);
+    target=1;
+    for (const n of catalog.filter(n=>n.title.includes("50DF"))) {
+      n.kind="[CMS TEST 50DF] "+n.kind;
+      n.subject="[CMS TEST 50DF] "+n.subject;
+      n.html="<strong>CMS TEST ONLY. Please disregard.</strong>"+n.html;
+    }
+  }
   const records = JSON.stringify(catalog.map((n) => ({ id: n.item })));
   // First deployment records the archive without contacting any recipients.
   const seed =
