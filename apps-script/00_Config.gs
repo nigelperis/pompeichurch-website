@@ -16,7 +16,7 @@ const CONFIG = {
   // ── Mode switches (see reports/olpc-setup-guide.md) ─────────────────────
   MODE: {
     /** true = write to TEST spreadsheet + email TEST recipients only. */
-    TEST_MODE: true,
+    TEST_MODE: false,
     /** true = generate & archive the monthly PDF but DO NOT send any email. */
     DRY_RUN: false,
     /** Hard cap of Clarity API calls per calendar day (Microsoft allows 10). */
