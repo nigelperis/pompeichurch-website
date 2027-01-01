@@ -39,9 +39,19 @@ function buildAndSendMonthlyReport_(data) {
     return { pdfName: effectivePdfName, pdfId: existing[0].getId(), recipientCount: 0 };
   }
 
-  // ── Build the n8n-style HTML report and convert it to PDF ────────────────
-  const html = buildReportHtml_(data);
-  const pdfId = exportHtmlAsPdf_(html, effectivePdfName, folder);
+  // ── Build the styled Google Doc and export it to PDF ─────────────────────
+  const docTitle = CONFIG.CHURCH_NAME + ' — Website Analytics Report — ' +
+    period.monthName + ' ' + period.year;
+  const doc = DocumentApp.create(docTitle);
+  try {
+    buildReportBody_(doc, data);
+    doc.saveAndClose();
+  } catch (e) {
+    trashFile_(doc.getId());
+    throw e;
+  }
+  const pdfId = exportDocAsPdf_(doc.getId(), effectivePdfName, folder);
+  trashFile_(doc.getId());
 
   // ── Email ────────────────────────────────────────────────────────────────
   let recipientCount = 0;
@@ -287,75 +297,151 @@ function buildReportBody_(doc, data) {
   const b = doc.getBody();
   const period = data.period;
 
-  // Title
-  b.appendParagraph(CONFIG.CHURCH_NAME + ' — Website Analytics')
-    .setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  b.appendParagraph('Monthly report for ' + period.monthName + ' ' + period.year)
-    .setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  b.appendParagraph('Generated automatically on ' + istFormatDate_(toIst_(new Date()), 'dd MMMM yyyy, HH:mm') + ' IST. Sources: Google Analytics (GA4) and Microsoft Clarity.')
-    .setItalic(true);
+  const title = b.appendParagraph('OLPC Performance Comparison');
+  title.setHeading(DocumentApp.ParagraphHeading.HEADING1);
+  title.setFontFamily('Helvetica Neue');
+  title.setFontSize(24);
+  title.setBold(true);
+  title.setForegroundColor('#111827');
 
-  // ── Section 1: GA4 — average active users (headline metric) ─────────────
-  b.appendParagraph('1. Average Active Users (GA4)').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  const daysInMonth = period.daysInMonth;
-  const avgUsers = daysInMonth ? (data.activeUsers / daysInMonth).toFixed(1) : '0.0';
-  b.appendParagraph('Total active users: ' + data.activeUsers);
-  b.appendParagraph('Average active users per day: ' + avgUsers + ' (total ÷ ' + daysInMonth + ' days)');
-  b.appendParagraph('Note: averaging method preserved from the n8n workflow (G-4 — confirm the exact formula in the n8n JSON).')
-    .setItalic(true);
+  b.appendParagraph('GOOGLE ANALYTICS VS. MICROSOFT CLARITY')
+    .setFontFamily('Helvetica Neue').setFontSize(12).setForegroundColor('#6b7280');
+  b.appendParagraph('GENERATED ' + istFormatDate_(toIst_(new Date()), 'dd/MM/yyyy'))
+    .setFontFamily('Helvetica Neue').setFontSize(12).setForegroundColor('#6b7280');
 
-  // ── Section 2: GA4 — device breakdown ───────────────────────────────────
-  b.appendParagraph('2. Device Breakdown (GA4)').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  if (data.deviceBreakdown.length) {
-    appendTable_(b, ['Device', 'Active Users'], data.deviceBreakdown.map((d) => [d.device, String(d.users)]));
-  } else {
-    b.appendParagraph('No device data returned.');
-  }
+  const rule = b.appendTable([[ '']]);
+  rule.setBorderWidth(0);
+  rule.getRow(0).getCell(0).setBackgroundColor('#111827').setPaddingTop(1).setPaddingBottom(1);
 
-  // ── Section 3: GA4 — top pages ─────────────────────────────────────────
-  b.appendParagraph('3. Top ' + CONFIG.REPORT.TOP_PAGES_COUNT + ' Pages (GA4)').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  if (data.pages.length) {
-    const top = data.pages.slice(0, CONFIG.REPORT.TOP_PAGES_COUNT);
-    appendTable_(b, ['#', 'Page Path', 'Views'], top.map((p, i) => [String(i + 1), p.path, String(p.views)]));
-  } else {
-    b.appendParagraph('No page data returned.');
-  }
+  const clarity = parseSummaryForReport_(data.summaryRows);
+  const ga4Map = {};
+  (data.pages || []).filter((p) => p.path && p.path !== '/').forEach((p) => {
+    ga4Map[p.path] = { path: p.path, ga4Views: Number(p.views), clarityViews: null };
+  });
+  clarity.pages.forEach((p) => {
+    if (!ga4Map[p.url]) ga4Map[p.url] = { path: p.url, ga4Views: null, clarityViews: p.count };
+    else ga4Map[p.url].clarityViews = p.count;
+  });
+  const mergedPages = Object.values(ga4Map).map((p) => ({
+    path: p.path,
+    ga4Views: p.ga4Views !== null ? p.ga4Views : '—',
+    clarityViews: p.clarityViews !== null ? p.clarityViews : '—',
+  })).sort((a, b) => {
+    const av = (a.ga4Views !== '—' ? Number(a.ga4Views) : 0) + (a.clarityViews !== '—' ? Number(a.clarityViews) : 0);
+    const bv = (b.ga4Views !== '—' ? Number(b.ga4Views) : 0) + (b.clarityViews !== '—' ? Number(b.clarityViews) : 0);
+    return bv - av;
+  });
 
-  // ── Section 4: GA4 — underperforming pages ──────────────────────────────
-  b.appendParagraph('4. Underperforming Pages (GA4)').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  if (data.pages.length) {
-    const bottom = data.pages.slice(-CONFIG.REPORT.BOTTOM_PAGES_COUNT).reverse();
-    appendTable_(b, ['#', 'Page Path', 'Views'], bottom.map((p, i) => [String(i + 1), p.path, String(p.views)]));
-  } else {
-    b.appendParagraph('No page data returned.');
-  }
+  const highest = mergedPages.slice(0, 10);
+  appendSectionTitle_(b, '1. Highest Activity Pages');
+  appendReportTable_(b, ['PAGE PATH', 'GA4 VIEWS', 'CLARITY VIEWS'], highest.map((p) => [p.path, formatReportNumber_(p.ga4Views), formatReportNumber_(p.clarityViews)]));
 
-  // ── Section 5: Clarity Summary (formula-computed, read-only) ────────────
-  b.appendParagraph('5. Clarity Summary (from Summary sheet formulas)').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  if (data.summaryRows.length) {
-    const header = data.summaryRows[0].map((c) => String(c));
-    const bodyRows = data.summaryRows.slice(1).map((r) => r.map((c) => (c instanceof Date ? istFormatDate_(c, 'yyyy-MM-dd') : String(c))));
-    appendTable_(b, header, bodyRows);
-  } else {
-    b.appendParagraph('Summary sheet empty or not found.');
-  }
+  b.appendPageBreak();
+  appendSectionTitle_(b, '2. Least Activity Pages');
+  const topPaths = new Set(highest.map((p) => p.path));
+  const slugRegex = /\/(obituary|events|parishioners-achievements)\/[^\/]+\/?$/;
+  const least = mergedPages.slice().reverse().filter((p) =>
+    !topPaths.has(p.path) &&
+    p.ga4Views !== '—' && Number(p.ga4Views) > 0 &&
+    p.clarityViews !== '—' && Number(p.clarityViews) > 0 &&
+    !slugRegex.test(p.path)
+  ).slice(0, 10);
+  appendReportTable_(b, ['PAGE PATH', 'GA4 VIEWS', 'CLARITY VIEWS'], least.map((p) => [p.path, formatReportNumber_(p.ga4Views), formatReportNumber_(p.clarityViews)]));
 
-  b.appendParagraph('— End of report —').setItalic(true);
+  b.appendPageBreak();
+  appendSectionTitle_(b, '3. Average Active Users');
+  appendKpiTable_(b, formatReportNumber_(data.activeUsers), formatReportNumber_(clarity.avgUsers));
+
+  appendSectionTitle_(b, '4. Device Category Breakdown');
+  const devices = mergeReportDevices_(data.deviceBreakdown, clarity.devices);
+  appendReportTable_(b, ['DEVICE TYPE', 'GA4 USERS', 'CLARITY USERS'], devices.map((d) => [d.name, formatReportNumber_(d.ga4Users), formatReportNumber_(d.clarityUsers)]));
+
+  appendSectionTitle_(b, '5. Data Studio');
+  const studio = b.appendTable();
+  studio.setBorderWidth(0);
+  const studioRow = studio.appendTableRow();
+  studioRow.appendTableCell('View the live Data Studio dashboard tracking OLPC website growth.')
+    .setBackgroundColor('#f3f4f6').setForegroundColor('#374151').setBold(false).setFontSize(14);
+  const linkCell = studioRow.appendTableCell('');
+  linkCell.setBackgroundColor('#f3f4f6');
+  const link = linkCell.appendParagraph('VIEW LIVE REPORT');
+  link.setBold(true).setFontSize(12).setForegroundColor('#ffffff');
+  link.setLinkUrl('https://datastudio.google.com/reporting/e28c79e3-e0be-4ca1-998f-7baa83bb936b');
+
+  b.appendParagraph('Automatically generated analytics report.')
+    .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+    .setFontSize(11).setForegroundColor('#9ca3af');
 }
 
-/** Renders a simple bordered table into the doc body. */
-function appendTable_(body, headers, rows) {
-  if (!rows.length) {
-    body.appendParagraph('(no rows)');
-    return;
-  }
+function appendSectionTitle_(body, title) {
+  const p = body.appendParagraph(title);
+  p.setHeading(DocumentApp.ParagraphHeading.NORMAL);
+  p.setFontFamily('Helvetica Neue');
+  p.setFontSize(14);
+  p.setBold(true);
+  p.setForegroundColor('#374151');
+  p.setLeftIndent(12);
+  body.appendParagraph('');
+}
+
+function appendReportTable_(body, headers, rows) {
   const t = body.appendTable();
-  const headerRow = t.appendTableRow();
-  headers.forEach((h) => headerRow.appendTableCell(String(h)).setBold(true));
-  rows.forEach((r) => {
-    const row = t.appendTableRow();
-    r.forEach((c) => row.appendTableCell(String(c)));
+  t.setBorderWidth(1).setBorderColor('#e5e7eb');
+  const hr = t.appendTableRow();
+  headers.forEach((h, i) => {
+    const c = hr.appendTableCell(h);
+    c.setBackgroundColor('#111827').setForegroundColor('#ffffff').setBold(true).setFontSize(12);
+    c.setPaddingTop(12).setPaddingBottom(12).setPaddingLeft(16).setPaddingRight(16);
   });
+  rows.forEach((r, index) => {
+    const tr = t.appendTableRow();
+    r.forEach((v, i) => {
+      const c = tr.appendTableCell(String(v));
+      c.setBackgroundColor(index % 2 === 1 ? '#f9fafb' : '#ffffff');
+      c.setForegroundColor(i === 0 ? '#2563eb' : (i === 1 ? '#1f2937' : '#4b5563'));
+      c.setFontSize(14).setPaddingTop(14).setPaddingBottom(14).setPaddingLeft(16).setPaddingRight(16);
+      if (i > 0) c.setBold(true);
+    });
+  });
+}
+
+function appendKpiTable_(body, ga4Value, clarityValue) {
+  const t = body.appendTable();
+  t.setBorderWidth(0);
+  const r = t.appendTableRow();
+  [
+    [ga4Value, 'GOOGLE ANALYTICS (GA4)', '#3b82f6'],
+    [clarityValue, 'MICROSOFT CLARITY', '#10b981'],
+  ].forEach((v) => {
+    const c = r.appendTableCell('');
+    c.setBackgroundColor('#f3f4f6').setPaddingTop(24).setPaddingBottom(24).setPaddingLeft(24).setPaddingRight(24);
+    c.appendParagraph(String(v[0])).setFontSize(32).setBold(true).setForegroundColor('#111827');
+    c.appendParagraph(v[1]).setFontSize(12).setBold(true).setForegroundColor('#6b7280');
+  });
+}
+
+function mergeReportDevices_(ga4Devices, clarityDevices) {
+  const aliases = { mobile: 'Mobile', desktop: 'Desktop', pc: 'Desktop', tablet: 'Tablet', 'smart tv': 'Smart TV', tv: 'Smart TV', other: 'Other' };
+  const map = {};
+  (ga4Devices || []).forEach((d) => {
+    const key = String(d.device || '').trim();
+    const name = aliases[key.toLowerCase()] || key || 'Other';
+    if (!map[name]) map[name] = { name, ga4Users: 0, clarityUsers: '—' };
+    map[name].ga4Users += Number(d.users || 0);
+  });
+  (clarityDevices || []).forEach((d) => {
+    const key = String(d.name || '').trim();
+    const name = aliases[key.toLowerCase()] || key || 'Other';
+    if (!map[name]) map[name] = { name, ga4Users: '—', clarityUsers: 0 };
+    map[name].clarityUsers = map[name].clarityUsers === '—' ? d.count : map[name].clarityUsers + d.count;
+  });
+  return Object.values(map);
+}
+
+function formatReportNumber_(value) {
+  if (value === undefined || value === null || value === '—' || value === '') return '—';
+  const n = Number(value);
+  return Number.isNaN(n) ? String(value) : n.toLocaleString('en-IN');
 }
 
 /** Drive folder for PDF archives (created if missing — but config is checked first). */
