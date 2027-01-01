@@ -48,8 +48,8 @@ const CONFIG = {
      *  TODO_VERIFY(G-11): confirm exact header text in production. */
     HEADERS: {
       DAILY: { 1: 'Date', 2: 'TotalSessionCount', 3: 'DistinctUserCount' },
-      DEVICES: { 1: 'Date', 2: 'DeviceName', 3: 'SessionCount' },
-      TRAFFIC: { 1: 'Date of Pull', 2: 'Url', 3: 'SessionCount' },
+      DEVICES: { 1: 'Date', 2: 'DeviceName', 3: 'SessionsCount' },
+      TRAFFIC: { 1: 'Date of Pull (in UTC at 6:35PM)', 2: 'Url', 3: 'SessionCount' },
     },
 
     /** Date strings exactly as n8n wrote them. The duplicate guard matches on
