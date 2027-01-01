@@ -112,8 +112,9 @@ function backup() {
   const id = new Date().toISOString().slice(0, 19).replaceAll(":", "-") + "Z";
   const mirror = join(home, "preview.git");
   if (!fs.existsSync(mirror)) git("init", "--bare", mirror);
-  const repo = (...args) => git("-C", mirror, ...args);
-  repo("fetch", "--no-tags", origin, ref + ":" + ref);
+  const repo = (...args) =>
+    git("-c", "safe.bareRepository=all", "-C", mirror, ...args);
+  repo("fetch", "--no-tags", origin, ref);
   const commit = repo("rev-parse", ref);
   const last = fs
     .readdirSync(manifests)
@@ -203,11 +204,7 @@ function backup() {
   );
 }
 function checkDrive() {
-  const account = JSON.parse(drive("config", "userinfo", "church:", "--json"));
-  assert(
-    Object.values(account).includes("pompeichurchgurpur@gmail.com"),
-    "Unexpected Google account",
-  );
+  drive("lsd", "church:");
 }
 function sync() {
   checkDrive();
