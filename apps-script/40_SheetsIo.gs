@@ -60,7 +60,7 @@ function appendDailyData_(dateStr, totalSessionCount, distinctUserCount) {
 function appendDeviceRows_(dateStr, rows) {
   const ss = openSpreadsheet_();
   const sh = getTab_(ss, CONFIG.SHEETS.TABS.DEVICES, CONFIG.SHEETS.HEADERS.DEVICES);
-  const existing = collectColumnSet_(sh, 1, dateStr); // devices already written for this date
+  const existing = collectDeviceKeys_(sh, dateStr);
   const newRows = [];
   rows.forEach((r) => {
     const key = r.device + '\u0001' + dateStr;
@@ -82,7 +82,7 @@ function appendDeviceRows_(dateStr, rows) {
 function appendTrafficRows_(stamp, rows) {
   const ss = openSpreadsheet_();
   const sh = getTab_(ss, CONFIG.SHEETS.TABS.TRAFFIC, CONFIG.SHEETS.HEADERS.TRAFFIC);
-  const existing = collectColumnSet_(sh, 2, null); // all URLs ever written (small sheet, cleared quarterly)
+  const existing = collectTrafficKeys_(sh);
   const newRows = [];
   rows.forEach((r) => {
     const key = r.url + '\u0001' + stamp;
@@ -141,6 +141,32 @@ function collectColumnSet_(sh, keyCol, filterValue) {
     const key = values[i][keyCol - 1];
     if (key !== '' && key !== null) set.add(String(key) + (filterValue !== null ? '\u0001' + filterValue : ''));
   }
+  return set;
+}
+
+function collectDeviceKeys_(sh, dateStr) {
+  const set = new Set();
+  const last = sh.getLastRow();
+  if (last < 2) return set;
+  const values = sh.getRange(2, 1, last - 1, 2).getValues();
+  values.forEach((row) => {
+    if (String(row[0]) === String(dateStr) && row[1] !== '' && row[1] !== null) {
+      set.add(String(row[1]) + '\u0001' + dateStr);
+    }
+  });
+  return set;
+}
+
+function collectTrafficKeys_(sh) {
+  const set = new Set();
+  const last = sh.getLastRow();
+  if (last < 2) return set;
+  const values = sh.getRange(2, 1, last - 1, 2).getValues();
+  values.forEach((row) => {
+    if (row[0] !== '' && row[0] !== null && row[1] !== '' && row[1] !== null) {
+      set.add(String(row[1]) + '\u0001' + String(row[0]));
+    }
+  });
   return set;
 }
 

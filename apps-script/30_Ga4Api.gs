@@ -16,12 +16,11 @@
  * ============================================================================
  */
 
-/** TODO_VERIFY(G-2): confirm these against the n8n GA4 node JSON. */
 const GA4_NAMES = {
   /** "Views on pages" — most likely screenPageViews (GA4 UI "Views"). */
   VIEWS_METRIC: 'screenPageViews',
   /** "Page path and screen class" dimension (n8n doc wording). */
-  PAGE_DIMENSION: 'unifiedPagePathScreenClass',
+  PAGE_DIMENSION: 'unifiedPagePathScreen',
   /** Month dimension for the monthly active-users report. */
   MONTH_DIMENSION: 'month',
   /** Device category dimension. */

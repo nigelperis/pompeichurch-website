@@ -29,8 +29,7 @@ const CONFIG = {
 
   // ── Google Sheets ────────────────────────────────────────────────────────
   SHEETS: {
-    // TODO_VERIFY(G-11): production spreadsheet ID (between /d/ and /edit in its URL).
-    PROD_SPREADSHEET_ID: 'TODO_VERIFY',
+    PROD_SPREADSHEET_ID: '1737YfkQIP4GSZGlLfQweBOv295-UI8GsJIaJyZ0ULMY',
     // TODO_VERIFY(G-11): a full copy used while TEST_MODE is on.
     TEST_SPREADSHEET_ID: 'TODO_VERIFY',
 
@@ -64,9 +63,7 @@ const CONFIG = {
 
   // ── GA4 ─────────────────────────────────────────────────────────────────
   GA4: {
-    // TODO_VERIFY(G-10): GA4 property ID (numeric string, Admin → Property settings).
-    PROPERTY_ID: 'TODO_VERIFY',
-    // TODO_VERIFY(G-10): property time zone (date ranges are interpreted in it).
+    PROPERTY_ID: '466970517',
     EXPECTED_PROPERTY_TZ: 'Asia/Kolkata',
     /** Max page rows to pull for top/under-performing lists. */
     MAX_PAGE_ROWS: 200,
@@ -92,20 +89,30 @@ const CONFIG = {
 
   // ── Monthly report ──────────────────────────────────────────────────────
   REPORT: {
-    /** TODO_VERIFY(G-9): production recipient emails. */
-    RECIPIENTS: ['TODO_VERIFY'],
+    RECIPIENTS: [
+      'ashtondsilva0@gmail.com',
+      'paroma3008@gmail.com',
+      'nperis27@gmail.com',
+      'avinashvalder7@gmail.com',
+      'ashleendsilva@gmail.com',
+    ],
     /** TODO_VERIFY(G-9): recipients used while TEST_MODE is on. */
     TEST_RECIPIENTS: ['TODO_VERIFY'],
     /** TODO_VERIFY(G-9): alert recipients (can be the same list). */
-    ALERT_RECIPIENTS: ['TODO_VERIFY'],
-    SUBJECT: 'Monthly Website Analytics Report — {MONTH_NAME} {YEAR}',
+    ALERT_RECIPIENTS: [
+      'ashtondsilva0@gmail.com',
+      'paroma3008@gmail.com',
+      'nperis27@gmail.com',
+      'avinashvalder7@gmail.com',
+      'ashleendsilva@gmail.com',
+    ],
+    SUBJECT: 'OLPC {MONTH_NAME} {YEAR} Performance Report',
     BODY:
       'Dear Team,\n\nPlease find attached the website analytics report for ' +
       '{MONTH_NAME} {YEAR}, covering Google Analytics (GA4) and Microsoft ' +
       'Clarity data.\n\nThe report is also archived in Google Drive.\n\n' +
       '— Automated by OLPC Analytics (Google Apps Script)',
-    /** TODO_VERIFY(G-9): Drive folder ID for PDF archive (folder URL's last part). */
-    DRIVE_FOLDER_ID: 'TODO_VERIFY',
+    DRIVE_FOLDER_ID: '1Qr_j07946OOGU69a5FvICD3IgX_fbqgQ',
     /** PDF file naming: 'OLPC-Website-Analytics-Report-2026-01.pdf'. */
     FILE_NAME_PATTERN: 'OLPC-Website-Analytics-Report-{YEAR}-{MONTH}.pdf',
     /** Number of top and under-performing pages in the PDF (n8n showed both). */

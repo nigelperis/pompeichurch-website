@@ -22,7 +22,10 @@
  */
 function clarityFetch_(params, context) {
   const token = getClarityToken_();
-  const url = CONFIG.CLARITY.API_URL;
+  const query = Object.keys(params).map((k) =>
+    encodeURIComponent(k) + '=' + encodeURIComponent(params[k])
+  ).join('&');
+  const url = CONFIG.CLARITY.API_URL + (query ? '?' + query : '');
   let attempt = 0;
 
   while (true) {
