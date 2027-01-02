@@ -1,4 +1,5 @@
 import { getEntry } from "astro:content";
+import { toZonedTime } from "date-fns-tz";
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { strapiFetch } from "~/helpers/strapi-fetch";
 import type {
@@ -11,6 +12,8 @@ async function getPrayerForTheYear(): Promise<PrayerForTheYear | null> {
     const entry = await getEntry("prayerForYear", "main");
     if (!entry) return null;
     const d = entry.data;
+    const currentYear = toZonedTime(new Date(), "Asia/Kolkata").getFullYear();
+    if (d.year !== undefined && d.year !== currentYear) return null;
     return {
       id: 1,
       documentId: entry.id,

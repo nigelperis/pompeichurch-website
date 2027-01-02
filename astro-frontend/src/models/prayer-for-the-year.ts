@@ -40,6 +40,7 @@ interface Media {
 }
 
 interface PrayerForTheYear {
+  year?: number;
   enPrayerMarkdown?: string;
   kokPrayerMarkdown?: string;
   enLogoPath?: string;

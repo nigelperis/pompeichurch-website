@@ -365,6 +365,7 @@ const galleryImages = defineCollection({
 const prayerForYear = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/prayer-for-year" }),
   schema: z.object({
+    year: z.number().int().min(1000).max(9999).optional(),
     enTitle: optional, kokTitle: optional, enPrayer: optional, kokPrayer: optional,
     enLogo: optional, kokLogo: optional, additionalMedia: z.array(z.string()).optional(),
     youtubeLink: optional, moreInfoLink: optional,

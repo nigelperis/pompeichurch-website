@@ -775,6 +775,11 @@ content:
     path: astro-frontend/src/content/prayer-for-year/main.json
     format: json
     fields:
+      - name: year
+        label: Year
+        type: number
+        required: true
+        options: { min: 1000, max: 9999, step: 1 }
       - { name: enTitle, label: Title (English), type: string }
       - { name: kokTitle, label: Title (Konkani), type: string }
       - { name: enPrayer, label: Prayer (English), type: rich-text }
