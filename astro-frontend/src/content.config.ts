@@ -335,7 +335,8 @@ const contact = defineCollection({
 const popesIntentions = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/popes-intentions" }),
   schema: z.object({
-    month: z.iso.date(),
+    month: z.string().regex(/^(0[1-9]|1[0-2])$/),
+    year: z.number().int().min(1000).max(9999),
     monthlyIntentionEn: optional,
     monthlyIntentionKok: optional,
   }),

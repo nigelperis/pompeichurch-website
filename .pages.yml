@@ -709,14 +709,36 @@ content:
     type: collection
     path: astro-frontend/src/content/popes-intentions
     format: json
-    filename: "{primary}.json"
+    filename: "{fields.year}-{primary}.json"
     view:
       primary: month
-      fields: [month]
-      sort: [month]
-      default: { sort: month, order: desc }
+      fields: [month, year]
+      sort: [year, month]
+      default: { sort: year, order: desc }
     fields:
-      - { name: month, label: Month, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: month
+        label: Month
+        type: select
+        required: true
+        options:
+          values:
+            - { value: "01", label: January }
+            - { value: "02", label: February }
+            - { value: "03", label: March }
+            - { value: "04", label: April }
+            - { value: "05", label: May }
+            - { value: "06", label: June }
+            - { value: "07", label: July }
+            - { value: "08", label: August }
+            - { value: "09", label: September }
+            - { value: "10", label: October }
+            - { value: "11", label: November }
+            - { value: "12", label: December }
+      - name: year
+        label: Year
+        type: number
+        required: true
+        options: { min: 1000, max: 9999, step: 1 }
       - { name: monthlyIntentionEn, label: Monthly intention (English), type: rich-text }
       - { name: monthlyIntentionKok, label: Monthly intention (Konkani), type: rich-text }
 
