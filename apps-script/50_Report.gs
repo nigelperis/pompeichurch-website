@@ -7,10 +7,13 @@
 function buildAndSendMonthlyReport_(data) {
   const period = data.period;
   if (data.claritySnapshot) throw new Error('Dashboard comparisons cannot be emailed');
-  const pdfName = reportFileName_(period);
+  const basePdfName = reportFileName_(period);
+  const pdfName = CONFIG.MODE.TEST_MODE
+    ? basePdfName + ' TEST-' + istFormatDate_(new Date(), 'yyyyMMdd-HHmmss')
+    : basePdfName;
   // ── Duplicate-send guards ────────────────────────────────────────────────
   const folder = getReportFolder_();
-  const existing = findFilesInFolder_(folder, pdfName);
+  const existing = CONFIG.MODE.TEST_MODE ? [] : findFilesInFolder_(folder, pdfName);
   if (existing.length) {
     logWarn_('report', 'PDF "' + pdfName + '" already exists in the archive folder — regeneration skipped.');
     return { pdfName, pdfId: existing[0].getId(), recipientCount: 0 };
