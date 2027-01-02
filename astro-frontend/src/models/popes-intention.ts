@@ -10,6 +10,7 @@ export interface PopesIntention {
   locale: Locale;
   month: string | null;
   monthlyIntention: BlocksContent | null;
+  monthlyIntentionMarkdown?: string;
 }
 
 interface Pagination {
@@ -24,6 +25,6 @@ interface Meta {
 }
 
 export interface PopesIntentionsResponse {
-  data: PopesIntention;
+  data: PopesIntention[];
   meta: Meta;
 }

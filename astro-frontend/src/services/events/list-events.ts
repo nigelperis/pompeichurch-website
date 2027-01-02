@@ -30,6 +30,34 @@ async function listEvents<K extends keyof Event = keyof Event>(args?: {
     filters,
   } = args ?? {};
 
+  if (import.meta.env.PUBLIC_PAGES_EVENTS === "true") {
+    let events: Event[];
+    if (import.meta.env.SSR) {
+      const { pagesEvents } = await import("./pages-events");
+      events = await pagesEvents();
+    } else {
+      const response = await fetch("/api/events/sample.json");
+      if (!response.ok) throw new Error("Failed to load event search index");
+      events = await response.json();
+    }
+    const association = filters?.["association.slug"]?.$eq;
+    const commission = filters?.pastoralCommissions?.$eq;
+    const matches = events.filter(
+      (event) =>
+        (!association || event.associationSlug === association) &&
+        (!commission || event.pastoralCommissions === commission),
+    );
+    return {
+      events: matches.slice((page - 1) * pageSize, page * pageSize),
+      pagination: {
+        page,
+        pageSize,
+        total: matches.length,
+        pageCount: Math.ceil(matches.length / pageSize),
+      },
+    };
+  }
+
   const queryParams = new URLSearchParams({
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),

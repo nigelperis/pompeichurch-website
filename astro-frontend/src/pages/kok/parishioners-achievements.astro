@@ -25,7 +25,7 @@ const { parishionersAchievements, pagination } =
     pageSize: ITEMS_PER_PAGE,
   });
 
-const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
+const baseURL = import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL;
 const rawImageUrl = parishionersAchievements?.[0]?.achieverImage?.url;
 const ogImage = rawImageUrl
   ? new URL(rawImageUrl, baseURL).toString()

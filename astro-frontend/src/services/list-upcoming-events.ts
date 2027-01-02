@@ -21,11 +21,20 @@ async function listUpcomingEvents(args?: {
 }): Promise<UpcomingEvent[]> {
   const { page = 1, pageSize = 25, sortBy = "eventDate:asc" } = args ?? {};
 
+  // Filter before pagination, using the parish day even on UTC Workers.
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { paginate, pagesUpcoming } = await import("./pages-parish");
+    const rows = await pagesUpcoming(today);
+    if (sortBy === "eventDate:desc") rows.reverse();
+    return paginate(rows, page, pageSize).items;
+  }
+
   const queryParams = new URLSearchParams({
-    // Filter before pagination, using the parish day even on UTC Workers.
-    "filters[eventDate][$gte]": new Intl.DateTimeFormat("sv-SE", {
-      timeZone: "Asia/Kolkata",
-    }).format(new Date()),
+    "filters[eventDate][$gte]": today,
     "populate[0]": "eventImage",
     "sort[0]": sortBy,
     "pagination[page]": String(page),

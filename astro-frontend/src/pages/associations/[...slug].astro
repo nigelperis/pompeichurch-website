@@ -20,7 +20,7 @@ if (!association) {
 const ogImage = association.groupImage?.url
   ? new URL(
       association.groupImage.url,
-      import.meta.env.PUBLIC_STRAPI_URL,
+      import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
     ).toString()
   : undefined;
 const konkaniDescription = association?.shortDescription ?? "";

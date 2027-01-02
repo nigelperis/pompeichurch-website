@@ -1,0 +1,46 @@
+name: CMS preview backup
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cms-preview-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/feat/pages-cms-integration' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/pages-cms-integration
+          persist-credentials: false
+
+      - name: Create backup directory
+        run: |
+          stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+          echo "BACKUP_STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p "backups/$stamp"
+
+      - name: Export CMS preview D1 database
+        run: |
+          export BACKUP_STAMP="$BACKUP_STAMP"
+          node scripts/cms-backup/export-cms-preview.mjs
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-preview-${{ env.BACKUP_STAMP }}
+          path: backups/${{ env.BACKUP_STAMP }}
+          if-no-files-found: error
+          retention-days: 90

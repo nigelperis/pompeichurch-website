@@ -27,6 +27,28 @@ async function listPastoralCouncilData(args?: {
     sortBy = "sNo:asc",
     locale = Locale.EN,
   } = args ?? {};
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesPastoralCouncil } = await import("~/services/pages-directory");
+    const entries = await pagesPastoralCouncil(locale);
+    const [field, direction] = sortBy.split(":");
+    const key = field as keyof ParishPastoralCouncil;
+    entries.sort((a, b) => {
+      const av = a[key],
+        bv = b[key];
+      const order =
+        av === bv
+          ? 0
+          : av == null
+            ? 1
+            : bv == null
+              ? -1
+              : typeof av === "number" && typeof bv === "number"
+                ? av - bv
+                : String(av).localeCompare(String(bv));
+      return direction === "desc" ? -order : order;
+    });
+    return entries.slice((page - 1) * pageSize, page * pageSize);
+  }
 
   const queryParams = new URLSearchParams({
     "pagination[page]": String(page),

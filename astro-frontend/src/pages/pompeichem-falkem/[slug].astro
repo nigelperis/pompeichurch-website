@@ -18,13 +18,13 @@ if (!magazine) {
 
 const fileUrl = new URL(
   magazine.pdfFile.url,
-  import.meta.env.PUBLIC_STRAPI_URL,
+  import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
 ).toString();
 
 const coverImage = getMagazineCoverImage(magazine);
 const imageUrl = new URL(
   coverImage.url,
-  import.meta.env.PUBLIC_STRAPI_URL,
+  import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
 ).toString();
 
 const displayTitle = [
@@ -34,8 +34,8 @@ const displayTitle = [
 ]
   .filter(Boolean)
   .join(" – ");
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const metaDescription = `${displayTitle}. ${t("magazine.view.description")}`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -49,7 +49,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
     {import.meta.env.PUBLIC_ENVIRONMENT !== "production" && (
       <meta name="robots" content="noindex,nofollow" />
     )}
-    <link rel="canonical" href={canonicalUrl} />
+    <link rel="canonical" href={canonical} />
 
     <meta property="og:title" content={displayTitle} />
     <meta property="og:description" content={metaDescription} />
@@ -57,7 +57,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image:width" content={String(coverImage.width)} />
     <meta property="og:image:height" content={String(coverImage.height)} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:url" content={canonical} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={displayTitle} />

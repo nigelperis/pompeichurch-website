@@ -5,6 +5,7 @@ import { Locale } from "~/enums/locale";
 
 import { fetchPopesIntention } from "~/services/get-popes-intention";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import { popesIntentionKok } from "~/constants/popes-intention-kok";
 import { popesIntentionEn } from "~/constants/popes-intention";
 import { Message } from "~/constants/message";
@@ -12,7 +13,9 @@ import { Message } from "~/constants/message";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const currentMonth = toZonedTime(new Date(), "Asia/Kolkata").getMonth() + 1;
+const currentDateInIndia = toZonedTime(new Date(), "Asia/Kolkata");
+const currentMonth = currentDateInIndia.getMonth() + 1;
+const currentYear = currentDateInIndia.getFullYear();
 
 const locale = lang === Locale.KOK ? Locale.KOK : Locale.EN;
 
@@ -21,8 +24,12 @@ const popesIntention = await fetchPopesIntention(locale);
 // Find the current month's intention
 const currentIntention = Array.isArray(popesIntention)
   ? popesIntention.find((i) => {
-      const intentionMonth = new Date(i.month).getMonth() + 1;
-      return intentionMonth === currentMonth;
+      if (!i.month) return false;
+      const intentionDate = new Date(i.month);
+      return (
+        intentionDate.getUTCMonth() + 1 === currentMonth &&
+        intentionDate.getUTCFullYear() === currentYear
+      );
     })
   : null;
 
@@ -39,9 +46,13 @@ const subtitle =
 <div class="text-justify">
   {subtitle && <h1 class="text-xl font-bold mb-2">{subtitle}</h1>}
   {currentIntention ? (
-    <p>
-      <StrapiBlocksRenderer content={currentIntention.monthlyIntention} />
-    </p>
+    currentIntention.monthlyIntentionMarkdown !== undefined ? (
+      <ParishArticle markdown={currentIntention.monthlyIntentionMarkdown} />
+    ) : (
+      currentIntention.monthlyIntention && (
+        <p><StrapiBlocksRenderer content={currentIntention.monthlyIntention} /></p>
+      )
+    )
   ) : (
     <p>{Message.POPES_INTENTION_NOT_FOUND}</p>
   )}

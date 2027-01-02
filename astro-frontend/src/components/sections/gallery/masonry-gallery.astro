@@ -26,16 +26,22 @@ const galleryItems = images
       return undefined;
     }
 
-    const absoluteUrl = strapiBaseUrl
-      ? new URL(item.url, strapiBaseUrl).toString()
-      : item.url;
+    const absoluteUrl =
+      import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" &&
+      item.url.startsWith("/gallery-media/")
+        ? item.url
+        : strapiBaseUrl
+          ? new URL(item.url, strapiBaseUrl).toString()
+          : item.url;
 
     return {
       id: item.mediaId,
       src: absoluteUrl,
-      thumbnail: item.thumbnailUrl
-        ? new URL(item.thumbnailUrl, strapiBaseUrl || absoluteUrl).toString()
-        : absoluteUrl,
+      thumbnail:
+        item.thumbnail ??
+        (item.thumbnailUrl
+          ? new URL(item.thumbnailUrl, strapiBaseUrl || absoluteUrl).toString()
+          : absoluteUrl),
       width: item.width ?? 1200,
       height: item.height ?? 800,
       thumbnailWidth: item.thumbnailWidth ?? item.width ?? 1200,
@@ -50,59 +56,75 @@ const galleryItems = images
   .filter(Boolean) as GalleryItem[];
 ---
 
-<div class="masonry-grid relative mx-auto w-full pt-4 md:pt-8">
-  {galleryItems.map((image) => (
-    <a
-      href="#"
-      role="button"
-      aria-label="View full-size image"
-      data-pswp-src={image.src}
-      data-pswp-width={image.width}
-      data-pswp-height={image.height}
-      class="masonry-grid-item-link masonry-grid-item inline-block w-1/2 lg:w-1/3"
-    >
-      <div class="relative overflow-hidden rounded-md px-1 pt-2 pb-1 md:px-1.5 md:pb-1.5">
-        <div
-          class="img-hover-zoom img-hover-zoom--xyz group relative w-full overflow-hidden"
-          style={`aspect-ratio: ${image.thumbnailWidth} / ${image.thumbnailHeight}`}
-        >
-          <NetworkImage
-            src={image.thumbnail}
-            alt={image.alt}
-            width={image.thumbnailWidth}
-            height={image.thumbnailHeight}
-            loading="lazy"
-            class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-          />
+<div class="gallery-container w-full">
+  <div class="masonry-grid grid grid-cols-2 lg:grid-cols-3 pt-4 md:pt-8">
+    {galleryItems.map((image) => (
+      <a
+        href="#"
+        role="button"
+        aria-label="View full-size image"
+        data-pswp-src={image.src}
+        data-pswp-width={image.width}
+        data-pswp-height={image.height}
+        class="gallery-tile min-h-0 p-1 md:p-1.5"
+        style={`--small: ${Math.max(1, Math.round((50 * image.height) / image.width))}; --large: ${Math.max(1, Math.round(((100 / 3) * image.height) / image.width))}`}
+      >
+        <div class="relative h-full overflow-hidden rounded-md">
+          <div class="img-hover-zoom img-hover-zoom--xyz relative h-full w-full overflow-hidden group">
+            <NetworkImage
+              src={image.thumbnail}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-110"
+            />
 
-          <div class="absolute top-1 right-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
-            <svg
-              class="w-[4vw] h-[4vw] md:w-8 md:h-8 text-white drop-shadow-md"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="11" cy="11" r="7" stroke-width="1.9" />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.9"
-                d="M16.5 16.5l3 3"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-width="1.6"
-                d="M8.5 11h5M11 8.5v5"
-              />
-            </svg>
+            <div class="absolute top-1 right-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+              <svg
+                class="w-[4vw] h-[4vw] md:w-8 md:h-8 text-white drop-shadow-md"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="11" cy="11" r="7" stroke-width="1.9" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.9"
+                  d="M16.5 16.5l3 3"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                  d="M8.5 11h5M11 8.5v5"
+                />
+              </svg>
+            </div>
           </div>
         </div>
-      </div>
-    </a>
-  ))}
+      </a>
+    ))}
+  </div>
 </div>
-
+<style>
+  /* Each row is 1% of the available width. Reserve the photo's aspect ratio
+     before it downloads, preserving source order at both column counts. */
+  .gallery-container {
+    container-type: inline-size;
+  }
+  .masonry-grid {
+    grid-auto-rows: 1cqw;
+  }
+  .gallery-tile {
+    grid-row: span var(--small);
+  }
+  @media (min-width: 64rem) {
+    .gallery-tile {
+      grid-row: span var(--large);
+    }
+  }
+</style>
 <script>
-  import { masonry } from "~/scripts/gallery-lightbox";
-  masonry();
+  import { initGalleryLightbox } from "~/scripts/gallery-lightbox";
+  initGalleryLightbox();
 </script>

@@ -44,6 +44,7 @@ interface GalleryImage {
 }
 
 interface GalleryMediaItem {
+  thumbnail?: string;
   parentId: number;
   parentDocumentId: string;
   parentTitle: string | null;

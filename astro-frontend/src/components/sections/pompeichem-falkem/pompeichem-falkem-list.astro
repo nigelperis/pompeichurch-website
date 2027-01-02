@@ -42,13 +42,13 @@ const magazinesOrdered = magazines;
           title={displayTitle}
           imageUrl={new URL(
             magazine.coverImage.url,
-            import.meta.env.PUBLIC_STRAPI_URL,
+            import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
           ).toString()}
           imageWidth={magazine.coverImage.width}
           imageHeight={magazine.coverImage.height}
           fileUrl={new URL(
             magazine.pdfFile.url,
-            import.meta.env.PUBLIC_STRAPI_URL,
+            import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
           ).toString()}
           dateOfPublish={magazine.dateOfPublish}
           shareUrl={shareUrl}

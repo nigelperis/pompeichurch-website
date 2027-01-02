@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Image } from "astro:assets";
 import { cn } from "~/helpers/cn";
 
@@ -27,16 +28,32 @@ const {
 
 const urlToUse = baseUrl
   ? new URL(src, baseUrl)
-  : new URL(src, import.meta.env.PUBLIC_STRAPI_URL);
+  : new URL(src, parishMediaBase(Astro.url));
 ---
 
-<Image
-  src={urlToUse.toString()}
-  width={width}
-  height={height}
-  sizes={sizes}
-  alt={alt ?? "no alternative  text found"}
-  loading={loading}
-  class={cn("", className)}
-  {...rest}
-/>
+{(import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" &&
+  ["/gallery-media/", "/directory-media/", "/upcoming-media/", "/achievements-media/", "/pompeichem-falkem-media/"].some(prefix => urlToUse.pathname.startsWith(prefix))) ||
+(urlToUse.pathname.startsWith("/event-media/") && import.meta.env.PUBLIC_PAGES_EVENTS === "true") ||
+(urlToUse.pathname.startsWith("/obituary-media/") && import.meta.env.PUBLIC_PAGES_OBITUARIES === "true") ? (
+  <img
+    src={urlToUse.pathname}
+    {width}
+    {height}
+    {sizes}
+    alt={alt ?? ""}
+    loading={loading}
+    class={className}
+    {...rest}
+  />
+) : (
+  <Image
+    src={urlToUse.toString()}
+    width={width}
+    height={height}
+    sizes={sizes}
+    alt={alt ?? ""}
+    loading={loading}
+    class={cn("", className)}
+    {...rest}
+  />
+)}

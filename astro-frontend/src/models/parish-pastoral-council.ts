@@ -71,7 +71,7 @@ export interface ParishPastoralCouncilImage {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
-  pastoralCouncilImage: Media | null;
+  pastoralCouncilImage: (Pick<Media, "url" | "width" | "height"> & { formats?: { medium?: Pick<ImageFormat, "url"> } }) | null;
 }
 
 interface ParishPastoralCouncilImageData {
@@ -83,7 +83,7 @@ export interface PastoralCoreCommittee {
   id: number;
   documentId: string;
   sNo: number;
-  image: Media;
+  image: (Pick<Media, "url" | "width" | "height"> & { formats?: { medium?: Pick<Media, "url" | "width" | "height"> } }) | null;
   name: string;
   position: string;
   createdAt: string;

@@ -1,3 +1,4 @@
+import { cmsPreview, cmsSubscription } from "./cms-subscriptions";
 import { strapiPost } from "~/helpers/strapi-post";
 import { registerPush } from "./service-worker";
 import { ROUTES } from "~/constants/strapi-endpoints";
@@ -12,6 +13,8 @@ const checkBackendSubscription = async (): Promise<boolean> => {
     if (!registration) return false;
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return false;
+    if (cmsPreview)
+      return (await cmsSubscription("status", subscription)).paired;
     const response = await strapiPost<SubscriptionCheckResponse>({
       endpoint: ROUTES.PUSH_NOTIFICATIONS_CHECK,
       body: { endpoint: subscription.endpoint },
@@ -25,6 +28,8 @@ const checkBackendSubscription = async (): Promise<boolean> => {
 };
 
 export const pushNotification = async (): Promise<void> => {
+  if (cmsPreview !== (location.hostname === "cms-preview.pompeichurch.in"))
+    return;
   if (
     !("Notification" in window) ||
     !("serviceWorker" in navigator) ||
@@ -40,6 +45,13 @@ export const pushNotification = async (): Promise<void> => {
   }
 
   setTimeout(async () => {
+    if (cmsPreview) {
+      try {
+        if (!(await cmsSubscription("key")).enabled) return;
+      } catch {
+        return;
+      }
+    }
     if (Notification.permission === "granted") {
       const hasActiveSubscription = await checkBackendSubscription();
       if (hasActiveSubscription) {

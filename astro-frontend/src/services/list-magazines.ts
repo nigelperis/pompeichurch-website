@@ -30,6 +30,18 @@ async function listMagazines(
     year,
   } = args ?? {};
 
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { paginate, pagesMagazines } = await import("./pages-parish");
+    const rows = (await pagesMagazines()).filter(
+      (issue) =>
+        (!slug || issue.slug === slug) &&
+        (!year || issue.dateOfPublish.startsWith(String(year) + "-")),
+    );
+    if (sortBy === "dateOfPublish:asc") rows.reverse();
+    const { items, pagination } = paginate(rows, page, pageSize);
+    return { magazines: items, pagination };
+  }
+
   const queryParams = buildMagazineQueryParams({
     page,
     pageSize,

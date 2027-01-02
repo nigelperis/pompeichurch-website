@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+umask 077
+cd "$HOME/Library/Application Support/Pompei Church/CMS Preview"
+source bin/environment
+mkdir .running || { echo "Another backup is running or was interrupted"; exit 1; }
+trap 'rmdir .running' EXIT
+date -u
+node bin/vault.mjs backup
+if [ "$(date +%d)" = "01" ]; then
+  node bin/vault.mjs test "$(node bin/vault.mjs list | tail -1)"
+fi
+if [ -f bin/drive-enabled ]; then
+  node bin/vault.mjs upload
+fi

@@ -11,6 +11,11 @@ import type {
  * @returns {Promise<ParishPastoralCouncilImage | null>} A promise that resolves to a ParishPastoralCouncilImage object or `null` if not found.
  */
 async function getPastoralCouncilImage(): Promise<ParishPastoralCouncilImage | null> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesPastoralCouncilImage } = await import("~/services/pages-directory");
+    return pagesPastoralCouncilImage();
+  }
+
   const queryParams = new URLSearchParams({
     "populate[0]": "pastoralCouncilImage",
   });

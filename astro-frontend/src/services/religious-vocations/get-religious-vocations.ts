@@ -44,21 +44,17 @@ function pickLocaleValue(
   return enValue ?? "";
 }
 
-/**
- * Fetches religious vocations from the Strapi backend and transforms them for display.
- *
- * @param {Locale} locale - The locale to use for fetching localized content (Locale.EN or Locale.KOK)
- * @param {ReligiousVocationRole} [role] - Optional role filter to fetch only priests or nuns
- * @returns {Promise<ReligiousVocationItem[]>} A promise that resolves to an array of religious vocation items
- *
- * @example
- * const priests = await getReligiousVocations(Locale.EN, ReligiousVocationRole.PRIEST);
- * const nuns = await getReligiousVocations(Locale.EN, ReligiousVocationRole.NUN);
- */
-export async function getReligiousVocations(
-  locale: Locale,
+async function listReligiousVocations(
   role?: ReligiousVocationRole,
-): Promise<ReligiousVocationItem[]> {
+): Promise<ReligiousVocation[]> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesReligiousVocations } =
+      await import("~/services/pages-directory");
+    return (await pagesReligiousVocations()).filter(
+      (item) => !role || item.role === role,
+    );
+  }
+
   const allVocations: ReligiousVocation[] = [];
   let currentPage = 1;
   let totalPages = 1;
@@ -86,6 +82,26 @@ export async function getReligiousVocations(
 
     currentPage++;
   } while (currentPage <= totalPages);
+
+  return allVocations;
+}
+
+/**
+ * Fetches religious vocations from Pages CMS or Strapi and transforms them for display.
+ *
+ * @param {Locale} locale - The locale to use for fetching localized content (Locale.EN or Locale.KOK)
+ * @param {ReligiousVocationRole} [role] - Optional role filter to fetch only priests or nuns
+ * @returns {Promise<ReligiousVocationItem[]>} A promise that resolves to an array of religious vocation items
+ *
+ * @example
+ * const priests = await getReligiousVocations(Locale.EN, ReligiousVocationRole.PRIEST);
+ * const nuns = await getReligiousVocations(Locale.EN, ReligiousVocationRole.NUN);
+ */
+export async function getReligiousVocations(
+  locale: Locale,
+  role?: ReligiousVocationRole,
+): Promise<ReligiousVocationItem[]> {
+  const allVocations = await listReligiousVocations(role);
 
   return allVocations.map((item: ReligiousVocation) => {
     const name = pickLocaleValue(locale, item.englishName, item.konkaniName);

@@ -61,9 +61,10 @@ export interface Association {
   name: string;
   slug: string;
   shortDescription: string | null;
+  markdown?: string;
   description?: BlocksContent;
-  groupImage?: MediaItem | null;
-  logo?: MediaItem | null;
+  groupImage?: Pick<MediaItem, "url" | "width" | "height"> | null;
+  logo?: Pick<MediaItem, "url" | "width" | "height"> | null;
   socialLinks?: SocialLink[];
   officeBearers?: OfficeBearer[];
   createdAt: string;

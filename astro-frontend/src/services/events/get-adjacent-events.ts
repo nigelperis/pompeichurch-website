@@ -3,6 +3,15 @@ import { listEvents } from "~/services/events/list-events";
 import { EVENT_DEFAULT_SORT } from "~/constants/index";
 
 export async function getAdjacentEvents(currentEvent: Event) {
+  if (import.meta.env.PUBLIC_PAGES_EVENTS === "true") {
+    const { pagesEvents } = await import("./pages-events");
+    const events = await pagesEvents();
+    const index = events.findIndex((event) => event.slug === currentEvent.slug);
+    return {
+      prevEvent: events[index - 1],
+      nextEvent: index < 0 ? undefined : events[index + 1],
+    };
+  }
   const { eventDate, createdAt, id } = currentEvent;
 
   const [prevResult, nextResult] = await Promise.all([

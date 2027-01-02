@@ -10,6 +10,10 @@ async function listAssociations(args?: {
   locale?: Locale;
 }): Promise<Pick<Association, "slug" | "name" | "updatedAt">[]> {
   const { locale } = args || {};
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesAssociations } = await import("~/services/pages-directory");
+    return pagesAssociations(locale);
+  }
   const params = new URLSearchParams({
     "fields[0]": "slug",
     "fields[1]": "name",

@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import type { PrayerForTheYear } from "~/models/prayer-for-the-year";
 import { Locale } from "~/enums/locale";
@@ -7,6 +8,7 @@ import NetworkImage from "~/components/ui/network-image.astro";
 import NetworkVideo from "~/components/ui/network-video.astro";
 import InfoIcon from "~/assets/react-icons/info.svg?react";
 import { isPrayerEmpty } from "~/helpers/is-rich-text-empty";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
 import { getYouTubeEmbedUrl } from "~/helpers/get-youtube-url";
 
@@ -42,11 +44,20 @@ const prayer =
       : prayerData?.enPrayer;
 
 const additionalMedia = prayerData?.additionalMedia || [];
+const pagesLogo =
+  locale === Locale.KOK
+    ? prayerData.kokLogoPath || prayerData.enLogoPath
+    : prayerData.enLogoPath || prayerData.kokLogoPath;
+const prayerMarkdown =
+  locale === Locale.KOK
+    ? prayerData.kokPrayerMarkdown || prayerData.enPrayerMarkdown
+    : prayerData.enPrayerMarkdown || prayerData.kokPrayerMarkdown;
+const pagesAdditionalMedia = prayerData.pagesAdditionalMedia || [];
 
 const getAudioURL = (src: string) => {
   const urlToUse = baseUrl
     ? new URL(src, baseUrl)
-    : new URL(src, import.meta.env.PUBLIC_STRAPI_URL);
+    : new URL(src, parishMediaBase(Astro.url));
 
   return urlToUse.toString();
 };
@@ -61,18 +72,28 @@ const youtubeVideo = prayerData?.youtubeLink
 </h2>
 
 <div class="w-full space-y-4">
-  {logo && (
-    <div class="w-full">
-      <NetworkImage
-        src={logo.url}
-        alt={title}
-        class="w-full object-contain md:h-[400px]"
-        width={logo.width ?? 600}
-        height={logo.height ?? 400}
-      />
-    </div>
+  {pagesLogo ? (
+    <img
+      src={pagesLogo}
+      alt={title}
+      class="w-full object-contain md:h-[400px]"
+    />
+  ) : (
+    logo && (
+      <div class="w-full">
+        <NetworkImage
+          src={logo.url}
+          alt={title}
+          class="w-full object-contain md:h-[400px]"
+          width={logo.width ?? 600}
+          height={logo.height ?? 400}
+        />
+      </div>
+    )
   )}
-  {prayer ? (
+  {prayerMarkdown !== undefined ? (
+    <ParishArticle markdown={prayerMarkdown} />
+  ) : prayer ? (
     <p>
       <StrapiBlocksRenderer content={prayer} paraClassName="text-justify" />
     </p>
@@ -81,6 +102,20 @@ const youtubeVideo = prayerData?.youtubeLink
       {Message.PRAYER_FOR_THE_YEAR_NOT_FOUND}
     </p>
   )}
+  {pagesAdditionalMedia.map((src) =>
+    /\.(jpg|jpeg|png|webp|avif)$/i.test(src) ? (
+      <img
+        src={src}
+        alt="Additional media"
+        class="w-full object-contain md:h-[400px]"
+      />
+    ) : /\.(mp4|webm)$/i.test(src) ? (
+      <video src={src} controls class="w-full" />
+    ) : (
+      <audio src={src} controls class="w-full" />
+    ),
+  )}
+
   {additionalMedia.length > 0 && (
     <div class="mt-4 flex flex-col gap-5">
       {additionalMedia.map((media) =>

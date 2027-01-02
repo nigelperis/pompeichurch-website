@@ -34,7 +34,7 @@ const firstEvent = events?.[0];
 const ogImageUrl = firstEvent?.eventImage?.url
   ? new URL(
       firstEvent.eventImage.url,
-      import.meta.env.PUBLIC_STRAPI_URL,
+      import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
     ).toString()
   : undefined;
 

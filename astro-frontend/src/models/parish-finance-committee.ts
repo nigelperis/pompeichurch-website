@@ -49,7 +49,10 @@ interface ParishFinanceCommittee {
   updatedAt: string;
   publishedAt: string;
   locale: Locale;
-  image: Media;
+  image:
+    | (Pick<Media, "url" | "width" | "height"> &
+        Partial<Pick<Media, "formats" | "alternativeText">>)
+    | null;
 }
 
 interface ParishFinanceCommitteeData {

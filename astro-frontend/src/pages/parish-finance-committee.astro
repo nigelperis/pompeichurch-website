@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import Layout from "~/layouts/layout.astro";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { cn } from "~/helpers/cn";
@@ -38,12 +39,12 @@ const firstMemberImage = parishFinanceCommitteeData[0]?.image;
 const ogImage = firstMemberImage?.formats?.medium?.url
   ? new URL(
       firstMemberImage.formats.medium.url,
-      import.meta.env.PUBLIC_STRAPI_URL,
+      parishMediaBase(Astro.url),
     ).toString()
   : firstMemberImage?.url
     ? new URL(
         firstMemberImage.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
       ).toString()
     : getPlaceholderImage({
         width: 800,

@@ -1,0 +1,20 @@
+{
+  "nameEn": "Mr. Romans Lobo",
+  "nameKok": "ಶ್ರೀಮಾನ್ ರೋಮನ್ಸ್ ಲೋಬೊ",
+  "role": "Vice President",
+  "image": "/directory-media/office-bearer-mr-romans-lobo.webp",
+  "terms": [
+    {
+      "termNo": 1,
+      "startDate": "2011-01-01",
+      "endDate": "2013-12-31"
+    },
+    {
+      "termNo": 2,
+      "startDate": "2023-01-01",
+      "endDate": "2025-12-31"
+    }
+  ],
+  "createdAt": "2026-03-21T14:32:17.847Z",
+  "updatedAt": "2026-04-28T16:32:03.348Z"
+}

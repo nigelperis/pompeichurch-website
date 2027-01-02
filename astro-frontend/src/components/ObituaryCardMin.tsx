@@ -21,6 +21,7 @@ interface Props {
   imageWidth?: number;
   imageHeight?: number;
   slug?: string;
+  shareUrl?: string;
   blurred?: boolean;
   homeTime: string | null;
   massTime: string | null;
@@ -56,6 +57,7 @@ export default function ObituaryCardMin({
   imageHeight,
   imageUrl,
   slug,
+  shareUrl,
   blurred = false,
   homeTime,
   massTime,
@@ -70,8 +72,8 @@ export default function ObituaryCardMin({
 }: Props) {
   const lang = locale;
   const [flipped, setFlipped] = useState(false);
-  const obituaryUrl =
-    lang === Locale.EN ? `/obituary/${slug}/` : `/kok/obituary/${slug}/`;
+  const obituaryUrl = shareUrl ??
+    (lang === Locale.EN ? `/obituary/${slug}/` : `/kok/obituary/${slug}/`);
 
   let updatedAt: Date | null = null;
   if (funeralDetailsUpdatedOn) {

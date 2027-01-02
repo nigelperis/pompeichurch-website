@@ -11,6 +11,12 @@ async function getAssociation(args: {
   locale?: Locale;
 }): Promise<Association | null> {
   const { slug, locale } = args;
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesAssociations } = await import("~/services/pages-directory");
+    return (
+      (await pagesAssociations(locale)).find((a) => a.slug === slug) ?? null
+    );
+  }
   const params = new URLSearchParams({
     "filters[slug][$eq]": slug,
     ...(locale ? { locale } : {}),

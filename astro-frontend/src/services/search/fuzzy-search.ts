@@ -32,6 +32,7 @@ interface FuzzySearchOptions<T extends object> {
   threshold?: number;
   /** Optional stable tiebreaker for equally relevant results. */
   compareTies?: (left: T, right: T) => number;
+  preferLiteral?: boolean;
 }
 
 interface CachedSearchIndex<T> {
@@ -53,6 +54,7 @@ export function createFuzzySearch<T extends object>({
   cacheTtlMs = 60_000,
   threshold = 0.35,
   compareTies,
+  preferLiteral = false,
 }: FuzzySearchOptions<T>) {
   const searchIndexes = new Map<string, CachedSearchIndex<T>>();
 
@@ -119,15 +121,38 @@ export function createFuzzySearch<T extends object>({
 
     const searchIndex = await getSearchIndex(scope);
 
-    const results = searchIndex.search(normalizedQuery);
-    if (compareTies) {
-      results.sort((left, right) => {
-        const scoreOrder = (left.score ?? 0) - (right.score ?? 0);
-        return scoreOrder || compareTies(left.item, right.item);
+    const hits = searchIndex.search(normalizedQuery);
+    if (preferLiteral) {
+      // Keep catalogue order for literal ties and Fuse relevance for typos.
+      const q = normalizedQuery.toLowerCase();
+      const rank = (item: T) => {
+        const titles = keys.map((key) =>
+          String(item[key] ?? "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, " "),
+        );
+        if (titles.includes(q)) return 0;
+        if (titles.some((title) => title.startsWith(q))) return 1;
+        return titles.some((title) => title.includes(q)) ? 2 : 3;
+      };
+      hits.sort((a, b) => {
+        const left = rank(a.item),
+          right = rank(b.item);
+        return left - right ||
+          (compareTies
+            ? compareTies(a.item, b.item)
+            : left < 3
+              ? a.refIndex - b.refIndex
+              : 0);
       });
+    } else if (compareTies) {
+      hits.sort((left, right) =>
+        (left.score ?? 0) - (right.score ?? 0) ||
+        compareTies(left.item, right.item),
+      );
     }
-
-    return results.slice(0, resultLimit).map(({ item, matches }) => ({
+    return hits.slice(0, resultLimit).map(({ item, matches }) => ({
       item,
       matches: matches ?? [],
     }));
