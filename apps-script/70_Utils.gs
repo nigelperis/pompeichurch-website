@@ -26,15 +26,13 @@ function istFormatDate_(d, pattern) {
   return Utilities.formatDate(d, 'Asia/Kolkata', pattern);
 }
 
-/**
- * Is today (IST) a 3-day pull day? Rule (migration plan §5.3):
- *   IST day-of-month 1, 4, 7, … ((day-1) % 3 === 0)  PLUS the last day of
- *   every month — deterministic coverage of every calendar day with numOfDays=3.
- */
-function isPullDay_(istDate) {
-  const day = Number(istFormatDate_(istDate, 'd'));
-  if (day === lastDayOfMonth_(istDate)) return true; // last day of any month
-  return (day - 1) % 3 === 0; // days 1, 4, 7, 10, …
+// Use the existing daily trigger. End each block on the last completed IST
+// date. On the first of a month fetch only the remaining 1-3 days.
+function clarityPullDays_(today) {
+  const end = istPreviousDay_(today);
+  const day = Number(istFormatDate_(end, 'd'));
+  if (day % 3 === 0) return 3;
+  return Number(istFormatDate_(today, 'd')) === 1 ? day % 3 : 0;
 }
 
 /** Last day of the month (1-based) for a Date, IST. */

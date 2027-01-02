@@ -64,7 +64,7 @@ const CONFIG = {
   GA4: {
     PROPERTY_ID: '466970517',
     EXPECTED_PROPERTY_TZ: 'Asia/Kolkata',
-    /** Max page rows to pull for top/under-performing lists. */
+    /** Rows per GA4 request. Read all pages before ranking. */
     MAX_PAGE_ROWS: 200,
   },
 
@@ -73,14 +73,6 @@ const CONFIG = {
     API_URL: 'https://www.clarity.ms/export-data/api/v1/project-live-insights',
     /** Script Properties key holding the Clarity API token. */
     TOKEN_PROP: 'CLARITY_API_TOKEN',
-    /** Page filters — TODO_VERIFY(G-3): match n8n's exact rules. */
-    EXCLUDE_URL_PATTERNS: [
-      /^https?:\/\/localhost(:\d+)?(\/|$)/i,   // localhost, any port
-      /^https?:\/\/127\.0\.0\.1(:\d+)?(\/|$)/i,
-      /^https?:\/\/(www\.)?pompeichurch\.in\/?$/i, // bare home page
-      /^https?:\/\/(www\.)?pompeichurch\.in\/(\?.*)?$/i, // home + query only
-      /^https?:\/\/(www\.)?pompeichurch\.in\/kok\/?(\?.*)?$/i, // Konkani home page
-    ],
     /** Accepted keys for "distinct users" — Microsoft's own sample response
      *  spells it "distantUserCount" (A-2). Both are accepted. */
     DISTINCT_KEYS: ['DistinctUserCount', 'distinctUserCount', 'distantUserCount', 'DistantUserCount'],
@@ -111,8 +103,8 @@ const CONFIG = {
       'Clarity data.\n\nThe report is also archived in Google Drive.\n\n' +
       '— Automated by OLPC Analytics (Google Apps Script)',
     DRIVE_FOLDER_ID: '1Qr_j07946OOGU69a5FvICD3IgX_fbqgQ',
-    /** PDF file naming: 'OLPC-Website-Analytics-Report-2026-01.pdf'. */
-    FILE_NAME_PATTERN: 'OLPC-Website-Analytics-Report-{YEAR}-{MONTH}.pdf',
+    /** PDF file naming: 'OLPC Jan 2026 Performance Report'. */
+    FILE_NAME_PATTERN: 'OLPC {MONTH_SHORT} {YEAR} Performance Report',
     /** Number of top and under-performing pages in the PDF (n8n showed both). */
     TOP_PAGES_COUNT: 10,
     BOTTOM_PAGES_COUNT: 10,
@@ -120,8 +112,7 @@ const CONFIG = {
 
   // ── 3-day Traffic pull schedule ──────────────────────────────────────────
   PULL3: {
-    /** Pull on IST days 1, 4, 7, … (i.e. (day-1) % 3 === 0) plus the last
-     *  day of every month. numOfDays is always 3 (§5.3 of the migration plan). */
+    /** Complete three-day blocks, plus any uncovered days on the first of the month. */
     ENABLED: true,
   },
 

@@ -97,56 +97,53 @@ function appendTrafficRows_(stamp, rows) {
   }
 }
 
-/**
- * Reads the Summary tab as the n8n orchestrator did — formula-computed values.
- * Read-only, so formulas stay intact.
- */
-function readSummaryRows_() {
+// Read only the selected month's rows. The Summary formulas span several months.
+function monthlyTotals_(period, primary, archive, pages) {
   const ss = openSpreadsheet_();
-  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.SUMMARY);
-  if (!sh) {
-    throw new AlertableError_('Summary tab "' + CONFIG.SHEETS.TABS.SUMMARY + '" not found — check CONFIG.SHEETS.TABS.SUMMARY.');
+  const month = period.year + '-' + String(period.month).padStart(2, '0');
+  // Prefer current rows. The same pull can exist in both tabs after an interrupted cleanup.
+  for (const tab of [primary, archive]) {
+    const sheet = ss.getSheetByName(tab);
+    if (!sheet || sheet.getLastRow() < 2) continue;
+    const totals = new Map();
+    const covered = new Set();
+    const seen = new Set();
+    for (const [date, label, count] of sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues()) {
+      const stamp = date instanceof Date ? istFormatDate_(date, 'yyyy-MM-dd') : String(date || '');
+      if (!stamp.startsWith(month)) continue;
+      const dateKey = stamp.slice(0, 10);
+      const day = Number(dateKey.slice(-2));
+      if (pages && day % 3 !== 0 && day !== period.daysInMonth)
+        throw new AlertableError_('Unexpected Clarity window ending ' + dateKey);
+      const sourceKey = dateKey + '\u0001' + label;
+      if (seen.has(sourceKey)) throw new AlertableError_('Duplicate Clarity row in ' + tab + ' on ' + dateKey);
+      seen.add(sourceKey);
+      covered.add(dateKey);
+      let key = String(label || '').trim();
+      if (pages) key = reportPath_(key);
+      if (key) totals.set(key, (totals.get(key) || 0) + num_(count));
+    }
+    if (!totals.size) continue;
+    for (let day = 1; day <= period.daysInMonth; day++) {
+      if (pages && day % 3 !== 0 && day !== period.daysInMonth) continue;
+      const expected = month + '-' + String(day).padStart(2, '0');
+      if (!covered.has(expected)) throw new AlertableError_('Missing Clarity coverage: ' + tab + ' ' + expected);
+    }
+    return Array.from(totals);
   }
-  const last = sh.getLastRow();
-  if (last < 1) return [];
-  const values = sh.getRange(1, 1, last, sh.getLastColumn()).getValues();
-  return values.filter((row) => row.some((c) => c !== '' && c !== null));
+  return [];
 }
 
-/** Reads raw Traffic rows for report fallback. */
 function readTrafficRowsForReport_(period) {
-  const ss = openSpreadsheet_();
-  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.TRAFFIC);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
-  const startPrefix = period.year + '-' + String(period.month).padStart(2, '0');
-  const out = [];
-  values.forEach((row) => {
-    const stamp = String(row[0] || '');
-    const url = String(row[1] || '').trim();
-    const sessions = num_(row[2]);
-    if (url && stamp.indexOf(startPrefix) === 0) out.push({ url, sessions });
-  });
-  return out;
+  const t = CONFIG.SHEETS.TABS;
+  return monthlyTotals_(period, t.TRAFFIC, t.TRAFFIC_ARCHIVE, true)
+    .map(([url, sessions]) => ({ url, sessions }));
 }
 
-/** Reads raw DailyDeviceBreakdown rows and merges sessions by device. */
 function readDeviceRowsForReport_(period) {
-  const ss = openSpreadsheet_();
-  const sh = ss.getSheetByName(CONFIG.SHEETS.TABS.DEVICES);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
-  const prefix = period.year + '-' + String(period.month).padStart(2, '0');
-  const totals = {};
-  values.forEach((row) => {
-    const dateValue = row[0] instanceof Date
-      ? istFormatDate_(row[0], 'yyyy-MM-dd')
-      : String(row[0] || '');
-    const name = String(row[1] || '').trim();
-    if (!name || dateValue.indexOf(prefix) !== 0) return;
-    totals[name] = (totals[name] || 0) + num_(row[2]);
-  });
-  return Object.keys(totals).map((name) => ({ name, count: totals[name] }));
+  const t = CONFIG.SHEETS.TABS;
+  return monthlyTotals_(period, t.DEVICES, t.DEVICES_ARCHIVE, false)
+    .map(([name, count]) => ({ name, count }));
 }
 
 /** Computes a Clarity-style average active-sessions/day from DailyData. */
@@ -157,15 +154,19 @@ function readClarityAverageForReport_(period) {
   const values = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
   const prefix = period.year + '-' + String(period.month).padStart(2, '0');
   let sum = 0;
+  const dates = new Set();
   values.forEach((row) => {
     const dateValue = row[0] instanceof Date
       ? istFormatDate_(row[0], 'yyyy-MM-dd')
       : String(row[0] || '');
     if (dateValue.indexOf(prefix) === 0) {
+      const day = dateValue.slice(0, 10);
+      if (dates.has(day)) throw new AlertableError_('Duplicate Clarity date: ' + day);
+      dates.add(day);
       sum += num_(row[1]);
     }
   });
-  return period.daysInMonth ? Math.round(sum / period.daysInMonth) : null;
+  return dates.size === period.daysInMonth ? Math.round(sum / period.daysInMonth) : null;
 }
 
 /** True if column col already contains value (exact string match). */
@@ -204,8 +205,13 @@ function collectDeviceKeys_(sh, dateStr) {
   const last = sh.getLastRow();
   if (last < 2) return set;
   const values = sh.getRange(2, 1, last - 1, 2).getValues();
+  // Sheets can parse a written string as a Date. Recover the original wall time.
+  const zone = sh.getParent().getSpreadsheetTimeZone();
   values.forEach((row) => {
-    if (String(row[0]) === String(dateStr) && row[1] !== '' && row[1] !== null) {
+    const stamp = row[0] instanceof Date
+      ? Utilities.formatDate(row[0], zone, CONFIG.SHEETS.DAILY_DATE_FORMAT)
+      : String(row[0]);
+    if (stamp === String(dateStr) && row[1] !== '' && row[1] !== null) {
       set.add(String(row[1]) + '\u0001' + dateStr);
     }
   });
@@ -217,9 +223,15 @@ function collectTrafficKeys_(sh) {
   const last = sh.getLastRow();
   if (last < 2) return set;
   const values = sh.getRange(2, 1, last - 1, 2).getValues();
+  // Sheets can parse a written string as a Date. Recover the original wall time.
+  const zone = sh.getParent().getSpreadsheetTimeZone();
   values.forEach((row) => {
+    const stamp = row[0] instanceof Date
+      ? Utilities.formatDate(row[0], zone, CONFIG.SHEETS.TRAFFIC_DATE_FORMAT)
+      : String(row[0]);
     if (row[0] !== '' && row[0] !== null && row[1] !== '' && row[1] !== null) {
-      set.add(String(row[1]) + '\u0001' + String(row[0]));
+      set.add(String(row[1]) + '\u0001' + stamp);
+      if (stamp.endsWith(' 00:00:00')) set.add(String(row[1]) + '\u0001' + stamp.slice(0, 10));
     }
   });
   return set;

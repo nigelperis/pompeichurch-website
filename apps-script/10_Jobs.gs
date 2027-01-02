@@ -62,45 +62,30 @@ function dailyClarityJob() {
   });
 }
 
-/**
- * 3-DAY — Clarity views per URL for the last ~72 hours → Traffic tab.
- * n8n equivalent: "Clarity Data Collection" bottom workflow (numOfDays=3).
- * Runs daily but only acts on pull days (day 1,4,7… + last day of month).
- */
+// Traffic dates identify the last covered day, not the midnight trigger time.
 function threeDayClarityJob() {
   runGuarded_('threeDayClarity', () => {
     if (!CONFIG.PULL3.ENABLED) return logInfo_('threeDayClarity', 'PULL3 disabled — skip.');
     CONFIG.guard('SHEETS');
     const nowIst = toIst_(new Date());
-    if (!isPullDay_(nowIst)) {
-      return logInfo_('threeDayClarity', 'Not a pull day — skipping (rule: (day-1)%3==0, or last day of month).');
-    }
-
-    const stamp = istFormatDate_(nowIst, CONFIG.SHEETS.TRAFFIC_DATE_FORMAT);
+    const days = clarityPullDays_(nowIst);
+    if (!days) return;
+    const stamp = istFormatDate_(istPreviousDay_(nowIst), CONFIG.SHEETS.DAILY_DATE_FORMAT);
     const flag = 'threeday:' + stamp.slice(0, 10); // one pull per IST calendar day
     if (isDone_(flag)) return logInfo_('threeDayClarity', 'Already pulled for ' + stamp.slice(0, 10) + ' — skipping.');
 
     if (!clarityBudgetOk_('threeDayClarity')) return;
 
-    const pages = clarityFetchPages_(3);
-    const rows = pages
-      .filter((p) => !isExcludedUrl_(p.url))
-      .map((p) => ({ stamp, url: p.url, sessions: p.sessions }));
-
-    if (!rows.length) {
-      logWarn_('threeDayClarity', 'Clarity returned 0 usable page rows (numOfDays=3, after filters) — nothing written.');
-      markDone_(flag); // don't hammer the API retrying an empty (not failed) response
-      return;
-    }
-
+    const rows = clarityFetchPages_(days);
+    if (!rows.length) throw new AlertableError_('No usable Clarity page sessions for ' + stamp);
     appendTrafficRows_(stamp, rows);
     markDone_(flag);
-    logInfo_('threeDayClarity', 'Appended ' + rows.length + ' Traffic rows for pull ' + stamp + ' (UTC).');
+    logInfo_('threeDayClarity', 'Appended ' + rows.length + ' Traffic rows for pull ' + stamp + ' (' + days + ' rolling days).');
   });
 }
 
 /**
- * MONTHLY — GA4 + Summary → PDF → Drive archive → email.
+ * MONTHLY — GA4 + dated Clarity rows → PDF → Drive archive → email.
  * n8n equivalent: "Monthly Orchestrator" + "GA4 Data Collection".
  */
 function monthlyReportJob() {
@@ -112,26 +97,7 @@ function monthlyReportJob() {
     const flag = 'report:' + period.year + '-' + period.month;
     if (isDone_(flag)) return logInfo_('monthlyReport', 'Report ' + flag + ' already sent/generated — skipping.');
 
-    // ── 1. GA4 data for the whole previous month (3 calls) ────────────────
-    const range = { start: period.year + '-' + period.month + '-01', end: period.lastDay };
-    const pages = ga4FetchPageViews_(range);            // top/under-performing pages
-    const monthlyActiveUsers = ga4FetchMonthlyActiveUsers_(range);
-    const activeUsers = period.daysInMonth
-      ? Math.round(monthlyActiveUsers / period.daysInMonth)
-      : 0;
-    const deviceBreakdown = ga4FetchDeviceBreakdown_(range);
-
-    // ── 2. Formula-computed Summary rows (read-only, same as n8n) ────────
-    const summaryRows = readSummaryRows_();
-
-    // ── 10. Build PDF, archive in Drive, email it ────────────────────────
-    const result = buildAndSendMonthlyReport_({
-      period,
-      pages,
-      activeUsers,
-      deviceBreakdown,
-      summaryRows,
-    });
+    const result = buildAndSendMonthlyReport_(monthlyInputs_(period));
 
     markDone_(flag);
     logInfo_('monthlyReport', 'Report done — pdf=' + result.pdfName + ', archived, emailed=' + !CONFIG.MODE.DRY_RUN + ', recipients=' + result.recipientCount);
@@ -181,4 +147,14 @@ function runGuarded_(job, fn) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function monthlyInputs_(period) {
+  const range = { start: period.year + '-' + period.month + '-01', end: period.lastDay };
+  return {
+    period,
+    pages: ga4FetchPageViews_(range),
+    activeUsers: ga4DailyAverage_(range, period.daysInMonth),
+    deviceBreakdown: ga4FetchDeviceBreakdown_(range),
+  };
 }

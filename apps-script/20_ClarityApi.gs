@@ -79,36 +79,57 @@ function clarityFetchTotals_(numOfDays) {
   const data = clarityFetch_({ numOfDays: numOfDays }, 'totals');
   const traffic = findMetricBlock_(data, 'Traffic');
   const row = traffic && traffic.information && traffic.information[0];
-  return row || {};
+  if (!row || firstPresent_(row, CONFIG.CLARITY.DISTINCT_KEYS) == null)
+    throw new AlertableError_('Clarity Traffic totals missing');
+  claritySessions_(row);
+  return row;
+}
+
+function claritySessions_(r) {
+  const v = firstPresent_(r, [...CONFIG.CLARITY.SESSION_KEYS, 'sessionsCount', 'SessionsCount', 'sessionCount', 'SessionCount']);
+  if (v == null || !/^\d+$/.test(String(v).replace(/,/g, '')))
+    throw new AlertableError_('Clarity session count missing or invalid');
+  return num_(v);
 }
 
 /** Device breakdown (dimension1=Device). */
 function clarityFetchDevices_(numOfDays) {
   const data = clarityFetch_({ numOfDays: numOfDays, dimension1: 'Device' }, 'devices');
-  const block = findMetricBlock_(data, 'Device');
-  const info = (block && block.information) || [];
-  return info
-    .filter((r) => r && r.Device)
-    .map((r) => ({ device: r.Device, sessions: num_(firstPresent_(r, CONFIG.CLARITY.SESSION_KEYS)) }));
+  const device = findMetricBlock_(data, 'Device');
+  const traffic = findMetricBlock_(data, 'Traffic');
+  const info = [device, traffic].map(b => b && b.information)
+    .find(rows => rows && rows.some(r => r.Device || r.name || r.device));
+  if (!info) throw new AlertableError_('Missing Clarity device breakdown');
+  return info.map(r => {
+    const name = r.Device || r.name || r.device;
+    if (!name) throw new AlertableError_('Missing Clarity device name');
+    return { device: name, sessions: claritySessions_(r) };
+  });
 }
 
-/** Views per URL (dimension1=URL) — the 3-day Traffic pull. */
+// Keep pagination and campaign visits while discarding query values before storage.
+function reportPath_(url) {
+  const path = String(url || '').trim().replace(/^https?:\/\/(?:www\.)?pompeichurch\.in(?=\/)/i, '').split(/[?#]/)[0];
+  if (!/^\/(?!\/)/.test(path) || /^\/(kok\/?)?$/.test(path) ||
+      /\.(js|css|json|xml|png|jpg|jpeg|gif|svg|ico)$/i.test(path)) return '';
+  return path;
+}
+
 function clarityFetchPages_(numOfDays) {
-  const data = clarityFetch_({ numOfDays: numOfDays, dimension1: 'URL' }, 'pages');
-  const block = findMetricBlock_(data, 'Popular Pages') || findMetricBlock_(data, 'Traffic');
-  const info = (block && block.information) || [];
-  if (info.length >= 1000) {
-    logWarn_('clarityFetchPages_', 'Response hit the 1,000-row limit — lower rows may be truncated (documented API limit).');
+  const data = clarityFetch_({ numOfDays, dimension1: 'URL' }, 'pages');
+  // Use the Traffic block, not Popular Pages (different fields and scope).
+  const traffic = findMetricBlock_(data, 'Traffic');
+  const info = traffic && traffic.information;
+  if (!info || !info.length) throw new AlertableError_('Clarity Traffic URL data missing');
+  if (info.length >= 1000) throw new AlertableError_('Clarity URL export reached its 1,000-row limit. Check coverage before reporting.');
+  const totals = new Map();
+  for (const r of info) {
+    const path = reportPath_(r.URL || r.Url || r.url);
+    if (path) totals.set(path, (totals.get(path) || 0) + claritySessions_(r));
   }
-  return info
-    .filter((r) => r && (r.URL || r.Url || r.url))
-    .map((r) => ({
-      url: r.URL || r.Url || r.url,
-      sessions: num_(firstPresent_(r, CONFIG.CLARITY.SESSION_KEYS)),
-    }));
+  return Array.from(totals, ([path, sessions]) => ({ url: 'https://pompeichurch.in' + path, sessions }));
 }
 
-/** Distinct users, accepting both documented spellings (A-2). */
 function clarityDistinctUsers_(row) {
   const v = firstPresent_(row, CONFIG.CLARITY.DISTINCT_KEYS);
   return v === undefined ? 0 : num_(v);
@@ -116,7 +137,7 @@ function clarityDistinctUsers_(row) {
 
 /** Session count ("Active users" in the church's naming — A-1). */
 function claritySessionCount_(row) {
-  return num_(firstPresent_(row, CONFIG.CLARITY.SESSION_KEYS));
+  return claritySessions_(row);
 }
 
 /** Finds the metric block whose metricName matches (case-insensitive). */
@@ -150,13 +171,13 @@ function clarityCallsToday_() {
 function clarityCountCall_(context) {
   const key = 'clarity_calls_' + istFormatDate_(toIst_(new Date()), 'yyyy-MM-dd');
   const n = clarityCallsToday_() + 1;
-  PropertiesService.getScriptProperties().setProperty(key, String(n));
   if (n > CONFIG.MODE.CLARITY_DAILY_CAP) {
     throw new AlertableError_(
       'Self-imposed Clarity call cap (' + CONFIG.MODE.CLARITY_DAILY_CAP + '/day) exceeded (' +
         n + ' calls; context=' + context + '). Microsoft hard-caps at 10/day. Investigate the ExecutionLog.'
     );
   }
+  PropertiesService.getScriptProperties().setProperty(key, String(n));
 }
 
 /**
@@ -174,12 +195,6 @@ function clarityBudgetOk_(job) {
 }
 
 /** True if the URL matches the configured exclusion patterns (G-3). */
-function isExcludedUrl_(url) {
-  if (!url) return true;
-  const u = String(url);
-  return CONFIG.CLARITY.EXCLUDE_URL_PATTERNS.some((re) => re.test(u));
-}
-
 /** Error type that must alert a human and never be retried. */
 class AlertableError_ extends Error {
   constructor(message) {

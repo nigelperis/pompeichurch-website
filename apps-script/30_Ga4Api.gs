@@ -7,7 +7,7 @@
  *
  * The three reports mirror the n8n "GA4 Data Collection" workflow:
  *   1. Page views per page path  → top / under-performing pages
- *   2. Active users by month      → "average users per month"
+ *   2. Active users by date       → average daily active users
  *   3. Active users by device category
  *
  * API names (G-2) are declared as constants so they can be confirmed against
@@ -21,8 +21,6 @@ const GA4_NAMES = {
   VIEWS_METRIC: 'screenPageViews',
   /** "Page path and screen class" dimension (n8n doc wording). */
   PAGE_DIMENSION: 'unifiedPagePathScreen',
-  /** Month dimension for the monthly active-users report. */
-  MONTH_DIMENSION: 'month',
   /** Device category dimension. */
   DEVICE_DIMENSION: 'deviceCategory',
   /** Active users metric. */
@@ -43,10 +41,19 @@ function ga4FetchPageViews_(range) {
     limit: CONFIG.GA4.MAX_PAGE_ROWS,
     returnPropertyQuota: true,
   };
-  const report = retryGa4_( () =>
-    AnalyticsData.Properties.runReport(request, 'properties/' + CONFIG.GA4.PROPERTY_ID)
-  );
-  const rows = (report && report.rows) || [];
+  request.orderBys = [{ dimension: { dimensionName: GA4_NAMES.PAGE_DIMENSION } }];
+  const rows = [];
+  let total;
+  do {
+    const report = retryGa4_(() => AnalyticsData.Properties.runReport(
+      { ...request, offset: String(rows.length) }, 'properties/' + CONFIG.GA4.PROPERTY_ID));
+    if (report.metadata && report.metadata.dataLossFromOtherRow)
+      throw new AlertableError_('GA4 combined page rows into (other)');
+    const batch = report.rows || [];
+    total = Number(report.rowCount || 0);
+    if (!batch.length && rows.length < total) throw new AlertableError_('Incomplete GA4 page response');
+    rows.push(...batch);
+  } while (rows.length < total);
   const out = rows
     .map((r) => ({
       path: r.dimensionValues[0].value,
@@ -57,26 +64,17 @@ function ga4FetchPageViews_(range) {
   return out;
 }
 
-/**
- * Total active users for the month (Month dimension, as in n8n).
- * @return {number}
- */
-function ga4FetchMonthlyActiveUsers_(range) {
-  const request = {
-    dimensions: [{ name: GA4_NAMES.MONTH_DIMENSION }],
+// A returning user counts on each active day. Zero-activity dates contribute zero.
+function ga4DailyAverage_(range, days) {
+  const report = retryGa4_(() => AnalyticsData.Properties.runReport({
+    dimensions: [{ name: 'date' }],
     metrics: [{ name: GA4_NAMES.ACTIVE_USERS }],
     dateRanges: [{ startDate: range.start, endDate: range.end }],
-    returnPropertyQuota: true,
-  };
-  const report = retryGa4_( () =>
-    AnalyticsData.Properties.runReport(request, 'properties/' + CONFIG.GA4.PROPERTY_ID)
-  );
-  const rows = (report && report.rows) || [];
-  if (!rows.length) {
-    logWarn_('ga4FetchMonthlyActiveUsers_', 'GA4 returned 0 rows for ' + range.start + '..' + range.end);
-    return 0;
-  }
-  return rows.reduce((s, r) => s + Number(r.metricValues[0].value), 0);
+  }, 'properties/' + CONFIG.GA4.PROPERTY_ID));
+  const rows = report.rows || [];
+  if (!rows.length || !days || (report.metadata && report.metadata.subjectToThresholding))
+    throw new AlertableError_('GA4 daily active users unavailable or thresholded');
+  return Math.round(rows.reduce((sum, r) => sum + Number(r.metricValues[0].value), 0) / days);
 }
 
 /**
@@ -90,10 +88,19 @@ function ga4FetchDeviceBreakdown_(range) {
     dateRanges: [{ startDate: range.start, endDate: range.end }],
     returnPropertyQuota: true,
   };
-  const report = retryGa4_( () =>
-    AnalyticsData.Properties.runReport(request, 'properties/' + CONFIG.GA4.PROPERTY_ID)
-  );
-  const rows = (report && report.rows) || [];
+  request.orderBys = [{ dimension: { dimensionName: GA4_NAMES.PAGE_DIMENSION } }];
+  const rows = [];
+  let total;
+  do {
+    const report = retryGa4_(() => AnalyticsData.Properties.runReport(
+      { ...request, offset: String(rows.length) }, 'properties/' + CONFIG.GA4.PROPERTY_ID));
+    if (report.metadata && report.metadata.dataLossFromOtherRow)
+      throw new AlertableError_('GA4 combined page rows into (other)');
+    const batch = report.rows || [];
+    total = Number(report.rowCount || 0);
+    if (!batch.length && rows.length < total) throw new AlertableError_('Incomplete GA4 page response');
+    rows.push(...batch);
+  } while (rows.length < total);
   return rows
     .map((r) => ({
       device: r.dimensionValues[0].value,
