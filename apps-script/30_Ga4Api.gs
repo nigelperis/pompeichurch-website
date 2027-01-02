@@ -88,7 +88,6 @@ function ga4FetchDeviceBreakdown_(range) {
     dateRanges: [{ startDate: range.start, endDate: range.end }],
     returnPropertyQuota: true,
   };
-  request.orderBys = [{ dimension: { dimensionName: GA4_NAMES.PAGE_DIMENSION } }];
   const rows = [];
   let total;
   do {
