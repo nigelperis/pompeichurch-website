@@ -1,6 +1,6 @@
 # Phase 4 Retest Checklist — CMS Preview
 
-Compare **`https://cms-preview.pompeichurch.in`** against **`https://pompeichurch.in`** at matching mobile and desktop viewport sizes. Use the saved Phase 4 baseline as a reference. Do not deploy to production.
+Compare **`https://cms.pompeichurch.in`** against **`https://pompeichurch.in`** at matching mobile and desktop viewport sizes. Use the saved Phase 4 baseline as a reference. Do not deploy to production.
 
 ## Checks
 
@@ -9,7 +9,7 @@ Compare **`https://cms-preview.pompeichurch.in`** against **`https://pompeichurc
 - [x] **Directory image alt text:** Check English and Konkani directory pages—especially religious vocations, priests and deacons, and finance committee—for meaningful alt text, with no missing, empty, or placeholder values.
 - [x] **Preview indexing:** Confirm CMS preview pages, including magazine details, are marked `noindex`. Confirm production pages remain indexable.
 - [x] **Magazine metadata:** Check English and Konkani magazine detail pages for canonical and social URLs. Confirm they point to the detail page and that the intended PDF redirect still works.
-- [x] **Obituary sharing URLs:** Check English and Konkani obituary shares use absolute URLs for the correct host, including `cms-preview.pompeichurch.in` on preview.
+- [x] **Obituary sharing URLs:** Check English and Konkani obituary shares use absolute URLs for the correct host, including `cms.pompeichurch.in` on preview.
 - [x] **Event search ordering:** Search the same terms on both sites. Compare result order, especially results with equal relevance.
 - [x] **Regression checks:** Check for broken images, horizontal overflow, browser errors, and working navigation in both languages.
 - [x] **Record results:** For each check, record route, viewport, result, and any remaining mismatch.

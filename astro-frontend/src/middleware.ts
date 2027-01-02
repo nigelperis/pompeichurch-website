@@ -14,7 +14,7 @@ const sectionTags: Record<string, string> = {
 export const onRequest = defineMiddleware(async (context, next) => {
   // Rehearse old Strapi media links only on the CMS preview hostname.
   if (
-    context.url.hostname === "cms-preview.pompeichurch.in" &&
+    context.url.hostname === "cms.pompeichurch.in" &&
     context.url.pathname.startsWith("/uploads/") &&
     ["GET", "HEAD"].includes(context.request.method)
   ) {

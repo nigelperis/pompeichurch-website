@@ -1,6 +1,6 @@
 # CMS Preview Validation Checklist
 
-Run these checks on **`https://cms-preview.pompeichurch.in`** and compare behavior with **`https://pompeichurch.in`** where noted. Keep production unchanged. Record browser, viewport, route, result, and evidence for each check.
+Run these checks on **`https://cms.pompeichurch.in`** and compare behavior with **`https://pompeichurch.in`** where noted. Keep production unchanged. Record browser, viewport, route, result, and evidence for each check.
 
 ## How to run the checks
 
@@ -41,15 +41,15 @@ Run these checks on **`https://cms-preview.pompeichurch.in`** and compare behavi
 ## 4. Obituary share URLs
 
 - [ ] Open `/obituary/paul-lobo/` and `/kok/obituary/paul-lobo/` on CMS preview.
-- [ ] Inspect each WhatsApp share target; confirm it contains the full absolute URL on `cms-preview.pompeichurch.in` with the correct language path and trailing slash.
+- [ ] Inspect each WhatsApp share target; confirm it contains the full absolute URL on `cms.pompeichurch.in` with the correct language path and trailing slash.
 - [ ] Compare the page canonical and `og:url` values with production expectations; preview pages should remain `noindex`.
 - [ ] Verify the share URL does not use localhost, a relative path, or the production hostname when sharing from preview.
 
-**Quick check:** Open each obituary route. Right-click the WhatsApp share icon and copy its link address (or inspect the link in DevTools). Decode the `text=` part: it should contain the complete CMS-preview URL, e.g. `https://cms-preview.pompeichurch.in/obituary/paul-lobo/` and `/kok/obituary/paul-lobo/` for Konkani. The page’s canonical/social URL may intentionally be production-canonical; record that separately. Confirm the HTML has `noindex,nofollow` on preview.
+**Quick check:** Open each obituary route. Right-click the WhatsApp share icon and copy its link address (or inspect the link in DevTools). Decode the `text=` part: it should contain the complete CMS-preview URL, e.g. `https://cms.pompeichurch.in/obituary/paul-lobo/` and `/kok/obituary/paul-lobo/` for Konkani. The page’s canonical/social URL may intentionally be production-canonical; record that separately. Confirm the HTML has `noindex,nofollow` on preview.
 
 ## Separate branch item
 
-The obituary WhatsApp URL correction mentioned in earlier notes is currently an **uncommitted change on `feat/cloudflare-pages-static-migration`**, not the CMS integration branch. It will not appear on `cms-preview.pompeichurch.in` until it is separately reviewed, moved/applied to the CMS integration branch, tested, and deployed there. Don’t mark the obituary-share item passed on CMS preview until you inspect the actual link target above.
+The obituary WhatsApp URL correction mentioned in earlier notes is currently an **uncommitted change on `feat/cloudflare-pages-static-migration`**, not the CMS integration branch. It will not appear on `cms.pompeichurch.in` until it is separately reviewed, moved/applied to the CMS integration branch, tested, and deployed there. Don’t mark the obituary-share item passed on CMS preview until you inspect the actual link target above.
 
 ## Completion notes
 

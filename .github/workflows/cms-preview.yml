@@ -79,7 +79,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           ./node_modules/.bin/cf deploy --prebuilt --worker pompei-cms-preview
-          echo "[English](https://cms-preview.pompeichurch.in/events/) · [Konkani](https://cms-preview.pompeichurch.in/kok/events/)" >> "$GITHUB_STEP_SUMMARY"
+          echo "[English](https://cms.pompeichurch.in/events/) · [Konkani](https://cms.pompeichurch.in/kok/events/)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sync published magazine uploads to R2
         run: node scripts/falkem-r2.mjs

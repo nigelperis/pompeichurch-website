@@ -4,7 +4,7 @@ export async function cmsSubscription(
   action: "key" | "subscribe" | "status" | "remove",
   subscription?: PushSubscription,
 ) {
-  if (!cmsPreview || location.origin !== "https://cms-preview.pompeichurch.in")
+  if (!cmsPreview || location.origin !== "https://cms.pompeichurch.in")
     throw new Error("CMS preview only");
   const response = await fetch("/api/cms-subscriptions/", {
     method: "POST",

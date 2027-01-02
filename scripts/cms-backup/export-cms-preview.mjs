@@ -72,7 +72,7 @@ for (const name of issueNames) {
 
   const origin =
     process.env.CMS_PREVIEW_URL ||
-    "https://cms-preview.pompeichurch.in";
+    "https://cms.pompeichurch.in";
   const response = await fetch(`${origin}/falkem/${digest}.pdf`, {
     redirect: "error",
   });

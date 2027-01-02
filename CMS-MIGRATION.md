@@ -1,6 +1,6 @@
 # Pompei Church CMS migration
 
-Work on `feat/pages-cms-integration` and [CMS preview](https://cms-preview.pompeichurch.in/). Keep production, its subscribers and the separate migration preview unchanged until cutover is approved.
+Work on `feat/pages-cms-integration` and [CMS preview](https://cms.pompeichurch.in/). Keep production, its subscribers and the separate migration preview unchanged until cutover is approved.
 
 Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 
@@ -46,7 +46,7 @@ Detailed reference in [CMS-PARITY.md](CMS-PARITY.md).
 
 - [x] Build the CMS Cloudflare Worker with an empty Strapi URL. Run tests/pages-{directory,events,obituaries,parish,independent}.mjs against the local preview. Verified 38 routes, references across 538 records and both languages for 590 event, obituary, achievement and magazine detail pages.
 - [ ] Check browser interactions and network requests, old media URLs, redirects and SEO against production before cutover. Retain legacy Strapi fallbacks outside CMS preview. Production subscriber migration is separate.
-- [x] Implement multiple CMS preview subscriptions with the existing homepage prompt and a footer link to [notification settings](https://cms-preview.pompeichurch.in/cms-notifications/). Private test invitations only target the selected device. Apply `cms-preview-notifications.sql` before `cms-preview-subscribers.sql` on a fresh preview database. Use `preview_subscribers` and `preview_outbox` for current counts.
+- [x] Implement multiple CMS preview subscriptions with the existing homepage prompt and a footer link to [notification settings](https://cms.pompeichurch.in/cms-notifications/). Private test invitations only target the selected device. Apply `cms-preview-notifications.sql` before `cms-preview-subscribers.sql` on a fresh preview database. Use `preview_subscribers` and `preview_outbox` for current counts.
 - [x] Simulate 78 devices locally with mocked providers. Check batching, duplicate enrolment, failed device retries, 410 cleanup, unsubscribe while disabled, reapplying the migration and preservation of the paired preview browser.
 - [x] Hosted preview 493db6f passed synthetic opt-in, duplicate, status, removal and cross-origin rejection. Checked both homepage prompts and the settings link. One original subscriber, seven delivery records and nine attempts remained with zero pending. No real messages sent in this check.
 - [x] Back up the Strapi push table read-only. Encrypted snapshot on this Mac under ~/Library/Application Support/Pompei Church/Backups. The AES-GCM combined file uses a 256-bit key in login Keychain under Pompei Church subscription backup with the filename stem as account. Preserve both the file and Keychain. Decryption and exact exported bytes verified. The snapshot contains 156 rows, 78 unique endpoints and no conflicting key pairs. Do not place these subscriptions or production signing credentials in preview.

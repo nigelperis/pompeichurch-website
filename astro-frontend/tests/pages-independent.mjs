@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:4672");
 assert.ok(
-  ["127.0.0.1", "localhost", "cms-preview.pompeichurch.in"].includes(
+  ["127.0.0.1", "localhost", "cms.pompeichurch.in"].includes(
     base.hostname,
   ),
 );

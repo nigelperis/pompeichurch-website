@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import assert from "node:assert/strict";
-const origin = "https://cms-preview.pompeichurch.in";
+const origin = "https://cms.pompeichurch.in";
 assert(
   process.env.CMS_NOTIFY_TOKEN && process.env.POMPEI_CMS_PREVIEW === "true",
 );

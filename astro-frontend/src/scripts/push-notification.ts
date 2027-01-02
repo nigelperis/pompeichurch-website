@@ -28,7 +28,7 @@ const checkBackendSubscription = async (): Promise<boolean> => {
 };
 
 export const pushNotification = async (): Promise<void> => {
-  if (cmsPreview !== (location.hostname === "cms-preview.pompeichurch.in"))
+  if (cmsPreview !== (location.hostname === "cms.pompeichurch.in"))
     return;
   if (
     !("Notification" in window) ||

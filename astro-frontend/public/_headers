@@ -10,5 +10,5 @@ https://pompeichurch.in/*
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-https://cms-preview.pompeichurch.in/*
+https://cms.pompeichurch.in/*
   X-Robots-Tag: noindex, nofollow

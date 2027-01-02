@@ -10,7 +10,7 @@ function urlBase64ToUint8Array(base64String: string) {
 }
 
 export async function registerPush(): Promise<boolean> {
-  if (cmsPreview !== (location.hostname === "cms-preview.pompeichurch.in"))
+  if (cmsPreview !== (location.hostname === "cms.pompeichurch.in"))
     return false;
   let vapidPublicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;
   if (cmsPreview) {

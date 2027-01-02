@@ -1,4 +1,4 @@
-const origin = "https://cms-preview.pompeichurch.in";
+const origin = "https://cms.pompeichurch.in";
 function escape(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")

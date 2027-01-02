@@ -3,7 +3,7 @@ import {
   type PushSubscription,
 } from "@block65/webcrypto-web-push";
 import { z } from "astro/zod";
-export const origin = "https://cms-preview.pompeichurch.in";
+export const origin = "https://cms.pompeichurch.in";
 const notice = z.object({
   item: z.string().min(1),
   previousItem: z.string().min(1).optional(),

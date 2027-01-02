@@ -164,7 +164,7 @@ function backup() {
           "3",
           "--max-time",
           "240",
-          "https://cms-preview.pompeichurch.in/falkem/" + h + ".pdf",
+          "https://cms.pompeichurch.in/falkem/" + h + ".pdf",
           "-o",
           file,
         );

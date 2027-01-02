@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-const origin = "https://cms-preview.pompeichurch.in";
+const origin = "https://cms.pompeichurch.in";
 const dir = "src/content/pompeichem-falkem";
 const token = process.env.FALKEM_SYNC_TOKEN;
 for (const name of await readdir(dir)) {

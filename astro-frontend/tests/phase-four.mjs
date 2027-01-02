@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:4676");
 assert.ok(
-  ["127.0.0.1", "localhost", "cms-preview.pompeichurch.in"].includes(
+  ["127.0.0.1", "localhost", "cms.pompeichurch.in"].includes(
     base.hostname,
   ),
 );
@@ -73,7 +73,7 @@ for (const prefix of ["", "/kok"]) {
     /http-equiv="refresh" content="0;url=([^"]+)"/,
   )?.[1];
   assert.ok(target?.startsWith(base.origin + "/falkem/"), target);
-  if (base.hostname === "cms-preview.pompeichurch.in") {
+  if (base.hostname === "cms.pompeichurch.in") {
     const pdf = await fetch(target, {
       headers: { Range: "bytes=0-4" },
       redirect: "error",
