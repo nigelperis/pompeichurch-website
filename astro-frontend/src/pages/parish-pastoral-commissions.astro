@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Image } from "astro:assets";
 import Layout from "~/layouts/layout.astro";
 import CommissionCard from "~/components/sections/parish-pastoral-commissions/commission-card.astro";
@@ -90,7 +91,7 @@ const mediumCoorninatorImage =
                     mediumCoorninatorImage?.url
                       ? new URL(
                           mediumCoorninatorImage?.url,
-                          import.meta.env.PUBLIC_STRAPI_URL,
+                          parishMediaBase(Astro.url),
                         ).toString()
                       : getPlaceholderImage({ text: coordinatorData?.name })
                   }
@@ -163,7 +164,7 @@ const mediumCoorninatorImage =
                   event.eventImage?.url
                     ? new URL(
                         event.eventImage?.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
+                        import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                       ).toString()
                     : getPlaceholderImage({ text: event.englishTitle })
                 }

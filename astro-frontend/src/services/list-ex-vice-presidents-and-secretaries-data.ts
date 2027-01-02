@@ -33,6 +33,14 @@ async function listExVicePresidentsAndSecretaries(args?: {
     filters = { role: { $eq: ExOfficeBearersRole.VICE_PRESIDENT } },
   } = args ?? {};
 
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesExOfficeBearers } = await import("~/services/pages-directory");
+    const role = filters.role?.$eq ?? filters.role;
+    return (await pagesExOfficeBearers()).filter(
+      (member) => !role || member.role === role,
+    );
+  }
+
   while (hasMore) {
     const queryParams = new URLSearchParams({
       "populate[0]": "image",

@@ -39,12 +39,12 @@ const ogImage = parishPastoralCouncilImage?.pastoralCouncilImage?.formats
   ?.medium?.url
   ? new URL(
       parishPastoralCouncilImage.pastoralCouncilImage.formats.medium.url,
-      import.meta.env.PUBLIC_STRAPI_URL,
+      import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
     ).toString()
   : parishPastoralCouncilImage?.pastoralCouncilImage?.url
     ? new URL(
         parishPastoralCouncilImage.pastoralCouncilImage.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
       ).toString()
     : getPlaceholderImage({
         width: 800,

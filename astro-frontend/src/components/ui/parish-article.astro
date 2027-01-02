@@ -1,0 +1,91 @@
+---
+import { parishMarkdown } from "~/helpers/parish-markdown";
+interface Props {
+  markdown: string;
+}
+---
+
+<div class="parish-article" set:html={parishMarkdown(Astro.props.markdown)} />
+
+<style>
+  .parish-article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #0f172a;
+    line-height: 1.8;
+  }
+  :global(html[lang^="kok"]) .parish-article {
+    line-height: 2;
+  }
+  .parish-article :global(* + :is(p, ul, ol, blockquote, pre, table, hr)) {
+    margin-block-start: 1em;
+  }
+  .parish-article :global(:is(h1, h2, h3, h4, h5, h6)) {
+    font-weight: 700;
+    font-size: 1.125em;
+    line-height: 1.55;
+    margin-block: 1.4em 0.5em;
+  }
+  .parish-article :global(:is(h1, h2)) {
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+  }
+  .parish-article :global(h3) {
+    font-size: 1.25em;
+  }
+  .parish-article :global(> :first-child) {
+    margin-block-start: 0;
+  }
+  .parish-article :global(:is(ul, ol)) {
+    padding-inline-start: 1.6em;
+  }
+  .parish-article :global(ul) {
+    list-style: disc;
+  }
+  .parish-article :global(ol) {
+    list-style: decimal;
+  }
+  .parish-article :global(li + li),
+  .parish-article :global(li > :is(ul, ol)) {
+    margin-block-start: 0.35em;
+  }
+  .parish-article :global(a) {
+    color: #174e87;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .parish-article :global(a:hover) {
+    color: #0f172a;
+  }
+  .parish-article :global(blockquote) {
+    padding: 0.8em 1.1em;
+    background: #fffbea;
+    border-inline-start: 4px solid #facc15;
+  }
+  .parish-article :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.25em auto;
+  }
+  .parish-article :global(hr) {
+    border-color: #cbd5e1;
+  }
+  .parish-article :global(pre),
+  .parish-article :global(table) {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .parish-article :global(pre) {
+    padding: 1em;
+    background: #f1f5f9;
+  }
+  .parish-article :global(:is(th, td)) {
+    padding: 0.45em 0.8em;
+    border: 1px solid #cbd5e1;
+    min-width: 7em;
+  }
+  .parish-article :global(th) {
+    background: #f1f5f9;
+  }
+</style>

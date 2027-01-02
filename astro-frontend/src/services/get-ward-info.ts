@@ -12,10 +12,13 @@ async function fetchWardDetails(
     locale: locale,
   });
 
-  const data = await strapiFetch<WardDetailsData>({
-    endpoint: ROUTES.WARDS,
-    queryParams,
-  });
+  const data =
+    import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true"
+      ? { data: await (await import("./pages-directory")).pagesWards(locale) }
+      : await strapiFetch<WardDetailsData>({
+          endpoint: ROUTES.WARDS,
+          queryParams,
+        });
 
   if (!data?.data) {
     return null;

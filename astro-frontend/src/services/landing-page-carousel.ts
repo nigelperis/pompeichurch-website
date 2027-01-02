@@ -11,6 +11,10 @@ import type {
  * @returns Array of carousel items.
  */
 async function fetchCarouselImages(): Promise<CarouselItem[] | null> {
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { pagesSlides } = await import("~/services/pages-directory");
+    return pagesSlides();
+  }
   const queryParams = new URLSearchParams({
     "populate[0]": "carouselImage",
   });

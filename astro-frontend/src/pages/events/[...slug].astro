@@ -6,7 +6,7 @@ import ShareLink from "~/components/ui/share-link.astro";
 import { getEvent } from "~/services/events/get-event";
 import NetworkImage from "~/components/ui/network-image.astro";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
-import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
+import EventArticle from "~/components/sections/events/event-article.astro";
 import { Locale } from "~/enums/locale";
 import { SITE_URL } from "~/constants/index";
 import WhatsAppShare from "~/components/ui/whatsapp-share";
@@ -34,7 +34,7 @@ const ogUrl = new URL(eventUrl, SITE_URL).href;
 const { prevEvent, nextEvent } = await getAdjacentEvents(event);
 
 // Event image with fallback
-const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
+const baseURL = import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL;
 
 const eventImage = event.eventImage?.url
   ? event.eventImage
@@ -90,7 +90,7 @@ const socialLinks = [
       </div>
 
       <div class="min-w-0 [&_a]:wrap-break-word">
-        <StrapiBlocksRenderer content={event.descriptionEn ?? []} />
+        <EventArticle markdown={event.markdown?.en} blocks={event.descriptionEn} />
       </div>
 
       <div class="flex">

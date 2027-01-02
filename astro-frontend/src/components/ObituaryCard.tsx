@@ -38,6 +38,7 @@ interface Props {
   autoFlip?: boolean;
   startsFromChurch: boolean;
   locale?: Locale;
+  shareUrl?: string;
   children?: ReactNode;
 }
 
@@ -76,6 +77,7 @@ export default function ObituaryCard({
   autoFlip = false,
   startsFromChurch,
   locale,
+  shareUrl,
   children,
 }: Props) {
   const [flipped, setFlipped] = useState(false);
@@ -87,8 +89,13 @@ export default function ObituaryCard({
       ? Locale.KOK
       : Locale.EN);
 
-  const obituaryUrl =
+  const obituaryPath =
     lang === Locale.EN ? `/obituary/${slug}/` : `/kok/obituary/${slug}/`;
+  const obituaryUrl =
+    shareUrl ??
+    (typeof window === "undefined"
+      ? obituaryPath
+      : new URL(obituaryPath, window.location.origin).href);
 
   const cardId = typeof id === "string" ? id : String(id ?? "no-id");
 

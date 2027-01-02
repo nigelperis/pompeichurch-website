@@ -14,6 +14,7 @@ const { parishPriestsAndDeacons } = Astro.props;
       date={priestOrDeacon.servicePeriod}
       width={priestOrDeacon.image?.width}
       height={priestOrDeacon.image?.height}
+      imageAlt={priestOrDeacon.image?.alternativeText}
     />
   ))}
 </div>

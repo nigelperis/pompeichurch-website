@@ -1,33 +1,21 @@
 ---
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
-import { getImage } from "astro:assets";
-import churchHeroMobile from "~/assets/landing-page/church-hero.webp";
-import churchHeroDesktop from "~/assets/landing-page/church-improved.png";
+import churchHeroMobile from "~/assets/landing-page/optimized/mobile.webp";
+import churchHeroDesktop from "~/assets/landing-page/optimized/desktop.webp";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const mobileHeroImage = await getImage({
-  src: churchHeroMobile,
-  width: 1200,
-  format: "webp",
-});
-const desktopHeroImage = await getImage({
-  src: churchHeroDesktop,
-  width: 1200,
-  height: 932,
-  format: "webp",
-});
 ---
 
 <section class="relative w-full">
   <div class="relative h-[40vh] overflow-hidden md:h-[85vh]">
     <picture class="absolute inset-0 block h-full w-full">
-      <source media="(max-width: 767px)" srcset={mobileHeroImage.src} />
+      <source media="(max-width: 767px)" srcset={churchHeroMobile.src} />
       <img
-        src={desktopHeroImage.src}
+        src={churchHeroDesktop.src}
         alt={`${t("landing.church-name")}, ${t("landing.town-name")}`}
-        width={1200}
-        height={932}
+        width={churchHeroDesktop.width}
+        height={churchHeroDesktop.height}
         class="absolute inset-0 h-full w-full object-cover hero-zoom"
         loading="eager"
         fetchpriority="high"

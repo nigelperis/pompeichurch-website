@@ -43,7 +43,7 @@ const title =
   totalPages > 1
     ? `${t("pagination.page-placeholder")} ${currentPage} | ${pageTitle}`
     : pageTitle;
-const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
+const baseURL = import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL;
 const firstMagazine = visibleMagazines[0];
 const firstMagazineCover = firstMagazine
   ? getMagazineCoverImage(firstMagazine)
@@ -59,7 +59,7 @@ const ogImageUrl = firstMagazineCover
 ---
 
 <Layout
-  extraSchemas={magazineListSchema(visibleMagazines, lang)}
+  extraSchemas={magazineListSchema(visibleMagazines, lang, baseURL)}
   pagination={{ currentPage, totalPages, year: selectedYear }} title={title} image={ogImageUrl}>
   <main class="mx-auto max-w-5xl overflow-hidden bg-white">
     <section class="flex flex-col p-6 lg:p-8">

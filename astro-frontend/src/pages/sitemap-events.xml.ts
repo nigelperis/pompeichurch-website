@@ -6,13 +6,17 @@ import { listEvents } from "~/services/events/list-events";
 
 export const GET: APIRoute = async () => {
   const entry: string[] = [];
-  const allEvents: Event[] = [];
+  const allEvents: Pick<Event, "slug" | "updatedAt">[] = [];
 
   let currentPage = 1;
   let totalPages: number;
 
   do {
-    const events = await listEvents({ page: currentPage, pageSize: 100 });
+    const events = await listEvents({
+      page: currentPage,
+      pageSize: 100,
+      fields: ["slug", "updatedAt"],
+    });
     allEvents.push(...events.events);
     currentPage++;
     totalPages = events.pagination.pageCount;

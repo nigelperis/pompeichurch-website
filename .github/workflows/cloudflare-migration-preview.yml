@@ -1,0 +1,133 @@
+name: Cloudflare Astro deployments
+
+on:
+  push:
+    branches: [feat/cloudflare-pages-static-migration, master]
+  pull_request:
+    branches: [master]
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-cloudflare-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+defaults:
+  run:
+    working-directory: astro-frontend
+
+jobs:
+  deploy:
+    # The migration branch has its own stable push preview. Never run this
+    # deployment for forks or use a PR event to select production.
+    if: >-
+      (github.event_name == 'push' &&
+        (github.ref == 'refs/heads/feat/cloudflare-pages-static-migration' ||
+         (github.ref == 'refs/heads/master' && vars.CLOUDFLARE_PRODUCTION_ENABLED == 'true'))) ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.head_ref != 'feat/cloudflare-pages-static-migration')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TARGET: cloudflare
+      POMPEI_BRANCH_PREVIEW: ${{ github.ref == 'refs/heads/feat/cloudflare-pages-static-migration' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: astro-frontend/.nvmrc
+      - run: bun install --frozen-lockfile
+
+      - name: Build preview
+        if: github.ref != 'refs/heads/master'
+        env:
+          CLOUDFLARE_PREVIEW_BUILD: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          PUBLIC_ENVIRONMENT: preview
+          PUBLIC_STRAPI_URL: ${{ vars.PREVIEW_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
+          PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PREVIEW_DECORATIVE_LIGHTS || vars.PRODUCTION_DECORATIVE_LIGHTS || 'false' }}
+          PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PREVIEW_VAPID_PUBLIC_KEY || secrets.PUBLIC_VAPID_PUBLIC_KEY }}
+        run: |
+          bun run build
+          node <<'JS'
+          const { buildContext } = require('./.cloudflare/output/v1/config.json');
+          const worker = require('./.cloudflare/output/v1/workers/default/worker.config.json');
+          if (process.env.POMPEI_BRANCH_PREVIEW === 'true') {
+            if (worker.name !== 'pompei-preview-router' || worker.workersDev !== false ||
+                worker.previewUrls !== false || buildContext.isPreview === true) {
+              throw Error('Expected the dedicated custom-host preview Worker');
+            }
+          } else if (worker.name !== 'pompei-church-hybrid' || buildContext.isPreview !== true) {
+            throw Error('Expected a numbered PR preview');
+          }
+          JS
+          grep -Fxq 'Disallow: /' .cloudflare/output/v1/workers/default/assets/robots.txt
+
+      - name: Deploy dedicated branch preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/cloudflare-pages-static-migration'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          ./node_modules/.bin/cf deploy --prebuilt --worker pompei-preview-router
+          echo "[English](https://preview.pompeichurch.in/) · [Konkani](https://preview.pompeichurch.in/kok/)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload numbered PR preview
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_NAME: pr-${{ github.event.number }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          ./node_modules/.bin/cf previews deploy --prebuilt --preview-name "$PREVIEW_NAME" --worker pompei-church-hybrid
+          url="https://${PREVIEW_NAME}-pompei-church-hybrid.pompeichurch.workers.dev"
+          echo "[English]($url/) · [Konkani]($url/kok/)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build production
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.CLOUDFLARE_PRODUCTION_ENABLED == 'true'
+        env:
+          PUBLIC_ENVIRONMENT: production
+          PUBLIC_STRAPI_URL: ${{ vars.PRODUCTION_STRAPI_URL || 'https://strapi.pompeichurch.in' }}
+          PUBLIC_DECORATIVE_LIGHTS: ${{ vars.PRODUCTION_DECORATIVE_LIGHTS || 'false' }}
+          PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PRODUCTION_VAPID_PUBLIC_KEY }}
+        run: |
+          test -n "$PUBLIC_VAPID_PUBLIC_KEY"
+          bun run build
+          node -e "if (require('./.cloudflare/output/v1/config.json').buildContext?.isPreview === true) throw Error('Unexpected preview build')"
+          grep -Fxq 'Allow: /' .cloudflare/output/v1/workers/default/assets/robots.txt
+
+      - name: Deploy production Worker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.CLOUDFLARE_PRODUCTION_ENABLED == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          ./node_modules/.bin/cf deploy --prebuilt --worker pompei-church-hybrid
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref != 'feat/cloudflare-pages-static-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove this PR's numbered preview
+        working-directory: .
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/workers/pompei-church-hybrid/previews/pr-$PR_NUMBER")
+          [[ "$status" == 2?? || "$status" == 404 ]] || { echo "Cleanup returned HTTP $status"; exit 1; }

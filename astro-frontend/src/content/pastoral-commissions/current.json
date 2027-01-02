@@ -1,0 +1,180 @@
+{
+  "pastoralCommissionsTitleEn": "Parish Pastoral Commissions",
+  "pastoralCommissionsTitleKok": "Parish Pastoral Commissions",
+  "totalCommissions": 22,
+  "coordinatorName": "member-4",
+  "commissions": [
+    {
+      "commissionTitleEn": "Liturgy-Word-Proclamation",
+      "commissionTitleKok": "ಆಯೋಗ್ ಪಂಗಡ್ : ದೇವ್‌ಸ್ತುತಿ - ಸುವರ್ತಾ - ಪರ್ಗಟ್ಣಿ",
+      "convenorNameEn": "Mrs. Irene Pinto",
+      "convenorNameKok": "ಶ್ರೀಮತಿ ಐರಿನ್ ಪಿಂಟೊ",
+      "convenorSex": "Female",
+      "convenorImage": "/directory-media/commission-convenor-1.webp",
+      "subCommissions": [
+        {
+          "titleEn": "Commission For Bible Apostolate",
+          "titleKok": "ಪವಿತ್ರ್ ಪುಸ್ತಕಾಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mrs. Sunita DCunha",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಸುನಿತಾ ಡಿಕುನ್ಹಾ"
+        },
+        {
+          "titleEn": "Commission For Catechetics Apostolate",
+          "titleKok": "ಕ್ರಿಸ್ತಿ ಶಿಕ್ಷಣ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mrs. Jacintha Peris",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಜೆಸಿಂತಾ ಪೆರಿಸ್"
+        },
+        {
+          "titleEn": "Commission For Proclamation Apostolate",
+          "titleKok": "ಪರ್ಗಟ್ಣಿ ಆನಿ ಸುವಾರ್ತಾ ಪ್ರಸಾರ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mrs. Tressy Menezes",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಟ್ರೆಸ್ಸಿ ಮಿನೇಜಸ್"
+        },
+        {
+          "titleEn": "Commission For Liturgy",
+          "titleKok": "ದೇವ್-ಸ್ತುತಿ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mrs. Praveena DSilva",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಪ್ರವೀಣಾ ಡಿಸಿಲ್ವಾ"
+        }
+      ]
+    },
+    {
+      "commissionTitleEn": "Witness (Martyira)",
+      "commissionTitleKok": "ಆಯೋಗ್ ಪಂಗಡ್ : ಸಾಕ್ಸ್",
+      "convenorNameEn": "Mrs. Jacintha DCunha",
+      "convenorNameKok": "ಶ್ರೀಮತಿ ಜೆಸಿಂತಾ ಡಿಕುನ್ಹಾ",
+      "convenorSex": "Female",
+      "convenorImage": "/directory-media/commission-convenor-2.webp",
+      "subCommissions": [
+        {
+          "titleEn": "Commission For Social Development Apostolate",
+          "titleKok": "ಸಮಾಜ್ ಅಭಿವೃದ್ಧಿಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mr. Valerian Sequeira",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ವಲೇರಿಯನ್ ಸಿಕ್ವೇರಾ"
+        },
+        {
+          "titleEn": "Commission For Social Communication",
+          "titleKok": "ಸಾಮಾಜಿಕ್ ಸಂವಹನ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mr. Roshan DCunha",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ರೋಶನ್ ಡಿಕುನ್ಹಾ"
+        },
+        {
+          "titleEn": "Commission For Justice And Peace Apostolate",
+          "titleKok": "ನೀತ್ ಆನಿ ಶಾಂತಿಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mrs. Shaila Fernandes",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಶೈಲಾ ಫೆರ್ನಾಂಡಿಸ್"
+        },
+        {
+          "titleEn": "Commission For Formation Of The Priests And The Religious",
+          "titleKok": "ದೇವ್ ಆಪವ್ಣೆಂ ಆನಿ ಯಾಜಕೀ ತರ‍್ಬೆತಿ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Sr. Jaya",
+          "secretaryKok": "ಸಿ। ಜಯಾ"
+        },
+        {
+          "titleEn": "Commission For Environment Apostolate",
+          "titleKok": "ಪರಿಸರ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mr. Charles Sequeira",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ಚಾರ್ಲ್ಸ್ ಸಿಕ್ವೇರಾ"
+        }
+      ]
+    },
+    {
+      "commissionTitleEn": "Service (Diakonia)",
+      "commissionTitleKok": "ಆಯೋಗ್ ಪಂಗಡ್ : ಸೆವಾ ",
+      "convenorNameEn": "Mr. Jaison Sequeira",
+      "convenorNameKok": "ಶ್ರೀಮಾನ್ ಜೈಸನ್ ಸಿಕ್ವೇರಾ",
+      "convenorSex": "Male ",
+      "convenorImage": "/directory-media/commission-convenor-3.webp",
+      "subCommissions": [
+        {
+          "titleEn": "Commission For Education Apostolate",
+          "titleKok": "ಶಿಕ್ಪಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mrs. Gretta Lobo",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಗ್ರೆಟ್ಟಾ ಲೋಬೊ"
+        },
+        {
+          "titleEn": "Commission For Health Apostolate",
+          "titleKok": "ಭಲಾಯ್ಕೆ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Dr. Godwin Lobo",
+          "secretaryKok": "ಡಾ। ಗೊಡ್ವಿನ್ ಲೋಬೊ"
+        },
+        {
+          "titleEn": "Commission For Labour Apostolate",
+          "titleKok": "ವಾವ್ರಾಡ್ಯಾಂಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mr. James Menda",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ಜೇಮ್ಸ್ ಮೆಂಡಾ"
+        },
+        {
+          "titleEn": "Commission For Migrants Apostolate",
+          "titleKok": "ಥಳಾಂತರ್‌ಕಾರಾಂಚಾ ‌ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್",
+          "secretaryEn": "Mr. Roylin Lobo",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ರೋಯ್ಲಿನ್ ಲೋಬೊ"
+        },
+        {
+          "titleEn": "Commission For Socially Marginalized",
+          "titleKok": "ಸಮಾಜೆನ್ ಬಗ್ಲೆನ್ ದವರ್ಲೆಲ್ಯಾಂಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Ms. Reshma Sequeira",
+          "secretaryKok": "ಕು। ರೇಶ್ಮಾ ಸಿಕ್ವೇರಾ"
+        },
+        {
+          "titleEn": "Commission For Apostolate To Specially Abled",
+          "titleKok": "ವಿಶೇಸ್ - ಸಕ್ತೆ ವ್ಯಕ್ತಿಂಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mr. Anil Saldanha",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ಅನಿಲ್ ಸಲ್ಡಾನಾ"
+        }
+      ]
+    },
+    {
+      "commissionTitleEn": "Unity (Koinonia)",
+      "commissionTitleKok": "ಆಯೋಗ್ ಪಂಗಡ್ : ಎಕ್ತಾರ್",
+      "convenorNameEn": "Mrs. Lavina Rodrigues",
+      "convenorNameKok": "ಶ್ರೀಮತಿ  ಲವಿನಾ ರೊಡ್ರಿಗಸ್",
+      "convenorSex": "Female",
+      "convenorImage": "/directory-media/commission-convenor-4.webp",
+      "subCommissions": [
+        {
+          "titleEn": "Commission For Basic Ecclesial Communities",
+          "titleKok": "ಮುಳಾವ್ಯಾ ಕ್ರಿಸ್ತಾಂವ್ ಸಮುದಾಯಾಂಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mrs. Lavina Saldanha",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಲವೀನಾ ಸಲ್ಡಾನಾ"
+        },
+        {
+          "titleEn": "Commission For Family Apostolate",
+          "titleKok": "ಕುಟ್ಮಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mr. Ivan DSouza",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ಐವನ್ ಡಿಸೋಜ"
+        },
+        {
+          "titleEn": "Commission For Laity Apostolate",
+          "titleKok": "ಲಾಯಿಕ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mrs. Dorothy Peris",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಡೊರೊತಿ ಪೆರಿಸ್"
+        },
+        {
+          "titleEn": "Commission For Women",
+          "titleKok": "ಸ್ತ್ರೀ ಅಭಿವೃದ್ಧಿ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mrs. Juliet Serrao",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಜ್ಯುಲಿಯೆಟ್ ಸೆರಾವೊ"
+        },
+        {
+          "titleEn": "Commission For Youth Apostolate",
+          "titleKok": "ಯುವಜಣಾಂಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mr. Fredwin DSouza",
+          "secretaryKok": "ಶ್ರೀಮಾನ್ ಫ್ರೆಡ್ವಿನ್ ಡಿಸೋಜ"
+        },
+        {
+          "titleEn": "Commission For Ecumenism Apostolate",
+          "titleKok": "ಕ್ರಿಸ್ತಿ ಎಕ್ವಟಾಚಾ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Ms. Venisha Saldanha",
+          "secretaryKok": "ಕು। ವೆನಿಶಾ ಸಲ್ಡಾನಾ"
+        },
+        {
+          "titleEn": "Commission For Inter Religious Dialogue Apostolate",
+          "titleKok": "ಅಂತರ್ ಧರ್ಮೀಯ ಸಂವಾದ್ ಅಪಸ್ತಲಾದಿಚೊ ಆಯೋಗ್ ",
+          "secretaryEn": "Mrs. Lidwin DSouza",
+          "secretaryKok": "ಶ್ರೀಮತಿ ಲಿಡ್ವಿನ್ ಡಿಸೋಜ"
+        }
+      ]
+    }
+  ]
+}

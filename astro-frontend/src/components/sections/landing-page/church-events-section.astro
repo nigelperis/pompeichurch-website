@@ -48,7 +48,7 @@ const emptyStateMessage =
             event?.eventImage?.url
               ? new URL(
                   event?.eventImage?.url,
-                  import.meta.env.PUBLIC_STRAPI_URL,
+                  import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                 ).toString()
               : getPlaceholderImage({ text: event.englishTitle })
           }

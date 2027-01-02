@@ -44,11 +44,15 @@ interface GalleryImage {
 }
 
 interface GalleryMediaItem {
+  thumbnail?: string;
   parentId: number;
   parentDocumentId: string;
   parentTitle: string | null;
   mediaId: number;
   url: string;
+  thumbnailUrl?: string | null;
+  thumbnailWidth?: number | null;
+  thumbnailHeight?: number | null;
   width: number | null | undefined;
   height: number | null | undefined;
   alternativeText: string | null;

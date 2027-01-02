@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import clsx from "clsx";
 
 interface Props {
@@ -15,25 +15,16 @@ const WhatsAppShare: React.FC<Props> = ({
   size = 30,
   shareData,
 }) => {
-  const [resolvedUrl, setResolvedUrl] = useState<string>("");
-  useEffect(() => {
-    if (!shareData?.url) return;
+  const rawUrl = shareData?.url;
+  const urlToShare = rawUrl
+    ? /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : typeof window === "undefined"
+        ? rawUrl
+        : new URL(rawUrl, window.location.origin).href
+    : "";
 
-    const isAbsolute = shareData.url.startsWith("http");
-    if (isAbsolute) {
-      setResolvedUrl(shareData.url);
-    } else {
-      const baseUrl =
-        typeof window !== "undefined" ? window.location.origin : "";
-      const fullUrl = shareData.url.startsWith("/")
-        ? shareData.url
-        : `/${shareData.url}`;
-      setResolvedUrl(`${baseUrl}${fullUrl}`);
-    }
-  }, [shareData?.url]);
-
-  if (!shareData?.url) return null;
-  const urlToShare = resolvedUrl || shareData.url;
+  if (!urlToShare) return null;
   const text = encodeURIComponent(urlToShare);
   const whatsappUrl = `https://wa.me/?text=${text}`;
 

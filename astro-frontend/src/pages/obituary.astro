@@ -46,7 +46,7 @@ const basePath = selectedWard
   ? `/obituary?ward=${selectedWard}&`
   : `/obituary?`;
 
-const baseURL = import.meta.env.PUBLIC_STRAPI_URL;
+const baseURL = import.meta.env.PUBLIC_PAGES_OBITUARIES === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL;
 
 const firstObituary = obituaries[0];
 

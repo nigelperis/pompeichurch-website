@@ -1,3 +1,4 @@
+import { pagesPastoralCommissions } from "~/services/pages-directory";
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { Locale } from "~/enums/locale";
 import { strapiFetch } from "~/helpers/strapi-fetch";
@@ -16,6 +17,8 @@ async function listPastoralCommissionsData(args?: {
   locale?: Locale;
 }): Promise<ParishPastoralCommission[]> {
   const { locale = Locale.EN } = args ?? {};
+
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") return pagesPastoralCommissions(locale);
 
   const queryParams = new URLSearchParams({
     "populate[0]": "coordinatorName",

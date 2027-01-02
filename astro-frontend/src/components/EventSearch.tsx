@@ -137,7 +137,12 @@ export default function EventSearch({
             <input
               ref={inputRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setResults([]);
+                setActiveIndex(-1);
+                setOpen(false);
+                setQuery(e.target.value);
+              }}
               onKeyDown={handleKeyDown}
               onFocus={() => {
                 if (query.trim().length >= 2 && results.length) setOpen(true);
@@ -217,16 +222,20 @@ export default function EventSearch({
                       ? event.shortDescriptionKok
                       : event.shortDescriptionEn;
 
-                  const eventImage = event.eventImage?.formats?.thumbnail?.url
-                    ? new URL(
-                        event.eventImage.formats.thumbnail.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
-                      ).toString()
-                    : getPlaceholderImage({
-                        text: event.englishTitle,
-                        width: 48,
-                        height: 48,
-                      });
+                  const eventImage = event.eventImage?.url.startsWith(
+                    "/event-media/",
+                  )
+                    ? event.eventImage.url
+                    : event.eventImage?.formats?.thumbnail?.url
+                      ? new URL(
+                          event.eventImage.formats.thumbnail.url,
+                          import.meta.env.PUBLIC_STRAPI_URL,
+                        ).toString()
+                      : getPlaceholderImage({
+                          text: event.englishTitle,
+                          width: 48,
+                          height: 48,
+                        });
 
                   return (
                     <li

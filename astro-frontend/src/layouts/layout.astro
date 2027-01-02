@@ -16,9 +16,8 @@ import { pageUrls } from "~/helpers/page-urls";
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { Locale } from '~/enums/locale';
 import { Hreflang } from "~/enums/hreflang";
-import { getImage } from "astro:assets";
-import churchHeroMobile from "~/assets/landing-page/church-hero.webp";
-import churchHeroDesktop from "~/assets/landing-page/church-improved.png";
+import churchHeroMobile from "~/assets/landing-page/optimized/mobile.webp";
+import churchHeroDesktop from "~/assets/landing-page/optimized/desktop.webp";
 
 const lang = getLangFromUrl(Astro.url);
 const currentPath = Astro.url.pathname;
@@ -50,13 +49,6 @@ const {
   preloadHero = false,
   extraSchemas,
 } = Astro.props;
-
-const mobileHeroPreload = preloadHero
-  ? await getImage({ src: churchHeroMobile, width: 1200, format: "webp" })
-  : null;
-const desktopHeroPreload = preloadHero
-  ? await getImage({ src: churchHeroDesktop, width: 1200, height: 932, format: "webp" })
-  : null;
 
 const t = useTranslations(lang);
 const church = t("landing.church-name");
@@ -120,26 +112,25 @@ const schema = extraSchemas ?? pageSchema({
 <link rel="canonical" href={canonicalUrl} />
 
 <link rel="icon" href="/favicon.ico" type="image/x-icon" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
-{preloadHero && mobileHeroPreload && (
+{preloadHero && (
   <link
     rel="preload"
     as="image"
-    href={mobileHeroPreload.src}
+    href={churchHeroMobile.src}
     media="(max-width: 767px)"
     fetchpriority="high"
   />
 )}
-{preloadHero && desktopHeroPreload && (
+{preloadHero && (
   <link
     rel="preload"
     as="image"
-    href={desktopHeroPreload.src}
+    href={churchHeroDesktop.src}
     media="(min-width: 768px)"
     fetchpriority="high"
   />

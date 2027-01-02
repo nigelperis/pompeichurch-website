@@ -12,6 +12,7 @@ const t = useTranslations(lang);
 interface Props {
   name: string;
   url?: string;
+  imageAlt?: string | null;
   date?: string;
   subtitle?: string;
   class?: string;
@@ -40,9 +41,11 @@ const {
   <div class="flex-none">
     {url ? (
       <NetworkImage
+        alt={name}
         src={url}
         width={width || 300}
         height={height || 300}
+        alt={`${name} — ${subtitle || "Parish community member"}`}
         class="h-75 w-full object-cover"
       />
     ) : (

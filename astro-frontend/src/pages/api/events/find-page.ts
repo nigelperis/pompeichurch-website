@@ -4,117 +4,78 @@ import { ROUTES } from "~/constants/strapi-endpoints";
 import { ITEMS_PER_PAGE, EVENT_DEFAULT_SORT } from "~/constants/index.ts";
 import type { EventData } from "~/models/event";
 
-/**
- * GET /api/events/find-page?id=<eventId>[&association=<slug>]
- *
- * Fetches all event IDs from Strapi in the same sort order as the events list
- * page, then computes which page the given event falls on based on ITEMS_PER_PAGE.
- *
- * When `association` is provided the lookup is scoped to that association's
- * events, so the returned page number is correct for /associations/[slug]/events.
- *
- * Step 1: Fetch one record with `pagination[withCount]=true` to get the real total.
- * Step 2: Fetch all IDs using that total as pageSize (fields[0]=id only, no populate).
- *
- * @returns JSON `{ page: number, slug: string }` — the 1-based page number and event slug.
- */
 export const GET: APIRoute = async ({ url }) => {
+  const isPreview =
+    import.meta.env.PUBLIC_ENVIRONMENT !== "production" ||
+    import.meta.env.MODE === "development";
+  const withPreviewRobots = (response: Response) => {
+    if (isPreview) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  };
   const rawId = url.searchParams.get("id");
+  const validId = rawId !== null && /^\d+$/.test(rawId);
   const associationSlug = url.searchParams.get("association") ?? undefined;
-
-  if (!rawId) {
-    return new Response(
-      JSON.stringify({ error: "Missing required param: id" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
-  }
-
   const eventId = Number(rawId);
 
-  if (!Number.isInteger(eventId) || eventId <= 0) {
-    return new Response(
-      JSON.stringify({ error: "Invalid id: must be a positive integer" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      },
+  if (!rawId) {
+    return withPreviewRobots(
+      Response.json({ error: "Missing required param: id" }, { status: 400 }),
+    );
+  }
+  if (!validId || !Number.isSafeInteger(eventId) || eventId <= 0) {
+    return withPreviewRobots(
+      Response.json({ error: "Invalid event id" }, { status: 400 }),
     );
   }
 
-  function buildQueryParams(extra: Record<string, string>) {
-    const params = new URLSearchParams(extra);
-    EVENT_DEFAULT_SORT.forEach((s, i) => params.append(`sort[${i}]`, s));
+  if (import.meta.env.PUBLIC_PAGES_EVENTS === "true") {
+    const { pagesEvents } = await import("~/services/events/pages-events");
+    const events = (await pagesEvents()).filter(
+      (e) => !associationSlug || e.associationSlug === associationSlug,
+    );
+    const index = events.findIndex((e) => e.id === eventId);
+    if (index < 0)
+      return Response.json({ error: "Event not found" }, { status: 404 });
+    return Response.json({
+      page: Math.floor(index / ITEMS_PER_PAGE) + 1,
+      slug: events[index].slug,
+    });
+  }
+
+  // Strapi caps page size at 100. Follow its pagination and count only
+  // preceding rows in the same order as the listing (including association filters).
+  let offset = 0;
+  let pageCount = 1;
+  for (let page = 1; page <= pageCount; page++) {
+    const params = new URLSearchParams({
+      "fields[0]": "slug",
+      "pagination[page]": String(page),
+      "pagination[pageSize]": "100",
+      "pagination[withCount]": "true",
+    });
+    EVENT_DEFAULT_SORT.forEach((sort, index) =>
+      params.append(`sort[${index}]`, sort),
+    );
     if (associationSlug) {
       params.append("filters[association][slug][$eq]", associationSlug);
     }
-    return params;
-  }
-
-  const countData = await strapiFetch<EventData>({
-    endpoint: ROUTES.EVENTS,
-    queryParams: buildQueryParams({
-      "fields[0]": "id",
-      "pagination[page]": "1",
-      "pagination[pageSize]": "1",
-      "pagination[withCount]": "true",
-    }),
-  });
-
-  const total = countData?.meta?.pagination?.total ?? 0;
-
-  if (total === 0) {
-    return new Response(JSON.stringify({ error: "Event not found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  // Step 2: fetch IDs in chunks until we find the event
-  const ids: number[] = [];
-  let slug = "";
-  const pageSize = 100;
-  const pageCount = Math.ceil(total / pageSize);
-
-  for (let p = 1; p <= pageCount; p++) {
-    const data = await strapiFetch<EventData>({
+    const result = await strapiFetch<EventData>({
       endpoint: ROUTES.EVENTS,
-      queryParams: buildQueryParams({
-        "fields[0]": "id",
-        "fields[1]": "slug",
-        "pagination[page]": String(p),
-        "pagination[pageSize]": String(pageSize),
-      }),
+      queryParams: params,
     });
-
-    const items = data?.data ?? [];
-    for (const item of items) {
-      ids.push(item.id);
-      if (item.id === eventId) {
-        slug = item.slug ?? "";
-      }
+    if (!result?.data.length) break;
+    const index = result.data.findIndex((event) => event.id === eventId);
+    if (index !== -1) {
+      const response = Response.json({
+        page: Math.floor((offset + index) / ITEMS_PER_PAGE) + 1,
+        slug: result.data[index].slug,
+      });
+      return withPreviewRobots(response);
     }
-
-    if (slug) {
-      break;
-    }
+    offset += result.data.length;
+    pageCount = result.meta.pagination.pageCount;
   }
 
-  const index = ids.indexOf(eventId);
-
-  if (index === -1) {
-    return new Response(JSON.stringify({ error: "Event not found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  const page = Math.floor(index / ITEMS_PER_PAGE) + 1;
-
-  return new Response(JSON.stringify({ page, slug }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  const response = Response.json({ error: "Event not found" }, { status: 404 });
+  return withPreviewRobots(response);
 };

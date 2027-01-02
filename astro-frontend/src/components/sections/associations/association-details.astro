@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { getLangFromUrl, useTranslations } from "~/i18n/utils";
 import { cn } from "~/helpers/cn";
 import { Icon } from "astro-icon/components";
@@ -10,6 +11,7 @@ import { listEvents } from "~/services/events/list-events";
 import EventCard from "~/components/event-card.astro";
 import { getPlaceholderImage } from "~/helpers/get-placeholder-image";
 import HoverableLink from "~/components/ui/hoverable-link.astro";
+import ParishArticle from "~/components/ui/parish-article.astro";
 import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer.tsx";
 
 const lang = getLangFromUrl(Astro.url);
@@ -51,7 +53,7 @@ const totalEventCount = allEvents.pagination.total;
         association.groupImage?.url
           ? new URL(
               association.groupImage.url,
-              import.meta.env.PUBLIC_STRAPI_URL,
+              parishMediaBase(Astro.url),
             ).toString()
           : getPlaceholderImage({ text: association.name })
       }
@@ -72,7 +74,7 @@ const totalEventCount = allEvents.pagination.total;
               <NetworkImage
                 src={new URL(
                   association.logo.url,
-                  import.meta.env.PUBLIC_STRAPI_URL,
+                  parishMediaBase(Astro.url),
                 ).toString()}
                 alt={`${title} logo`}
                 width={targetWidth}
@@ -93,7 +95,7 @@ const totalEventCount = allEvents.pagination.total;
   >
     {t("associations.about-us")}
   </h2>
-  {Array.isArray(description) && description.length > 0 ? (
+  {association.markdown ? <ParishArticle markdown={association.markdown} /> : Array.isArray(description) && description.length > 0 ? (
     <StrapiBlocksRenderer
       client:load
       content={description}
@@ -177,7 +179,7 @@ const totalEventCount = allEvents.pagination.total;
               event.eventImage?.url
                 ? new URL(
                     event.eventImage?.url,
-                    import.meta.env.PUBLIC_STRAPI_URL,
+                    import.meta.env.PUBLIC_PAGES_EVENTS === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                   ).toString()
                 : getPlaceholderImage({ text: event.englishTitle })
             }

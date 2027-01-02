@@ -1,4 +1,3 @@
-import type { BlocksContent } from "@strapi/blocks-react-renderer";
 import type { Locale } from "~/enums/locale";
 
 interface MediaFormat {
@@ -45,12 +44,12 @@ export interface ParishPriestMessage {
   id: number;
   documentId: string;
   parishPriestName: string | null;
-  message: BlocksContent | null;
+  message: string | null;
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
   locale: Locale;
-  parishPriestImage: ParishPriestImage;
+  parishPriestImage: Pick<ParishPriestImage, "url" | "width" | "height"> | null;
 }
 
 interface ParishPriestMessageData {

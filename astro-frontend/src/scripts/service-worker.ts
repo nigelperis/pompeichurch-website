@@ -1,3 +1,4 @@
+import { cmsPreview, cmsSubscription } from "./cms-subscriptions";
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { strapiPost } from "~/helpers/strapi-post";
 
@@ -8,17 +9,28 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
 }
 
-export async function registerPush() {
-  const vapidPublicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;
+export async function registerPush(): Promise<boolean> {
+  if (cmsPreview !== (location.hostname === "cms.pompeichurch.in"))
+    return false;
+  let vapidPublicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;
+  if (cmsPreview) {
+    try {
+      const config = await cmsSubscription("key");
+      if (!config.enabled) return false;
+      vapidPublicKey = config.key;
+    } catch {
+      return false;
+    }
+  }
 
   if (!vapidPublicKey) {
     console.error("VAPID public key is not set.");
-    return;
+    return false;
   }
 
   if (!("serviceWorker" in navigator)) {
     console.warn("Service workers are not supported.");
-    return;
+    return false;
   }
 
   try {
@@ -38,11 +50,15 @@ export async function registerPush() {
       });
     }
 
+    if (cmsPreview)
+      return (await cmsSubscription("subscribe", subscription)).paired;
     await strapiPost({
       endpoint: ROUTES.PUSH_NOTIFICATIONS,
       body: subscription,
     });
+    return true;
   } catch (error) {
     console.error("Failed to register push notifications:", error);
+    return false;
   }
 }

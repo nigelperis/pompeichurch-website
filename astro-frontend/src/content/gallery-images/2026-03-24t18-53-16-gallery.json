@@ -1,0 +1,12 @@
+{
+  "title": "Gallery",
+  "createdAt": "2026-03-24",
+  "image": [
+    "/gallery-media/2026-03-24t18-53-16-gallery-1.jpeg",
+    "/gallery-media/2026-03-24t18-53-16-gallery-2.jpeg",
+    "/gallery-media/2026-03-24t18-53-16-gallery-3.jpeg",
+    "/gallery-media/2026-03-24t18-53-16-gallery-4.jpeg",
+    "/gallery-media/2026-03-24t18-53-16-gallery-5.jpeg"
+  ],
+  "imageAlt": []
+}

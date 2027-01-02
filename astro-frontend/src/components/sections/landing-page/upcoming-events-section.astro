@@ -18,26 +18,7 @@ import NetworkVideo from "~/components/ui/network-video.astro";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const upcomingEvents = await listUpcomingEvents();
-
-function toLocalDateOnly(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
-const today = toLocalDateOnly(new Date());
-
-const filteredEvents = upcomingEvents.filter((event) => {
-  if (!event.eventDate) return false;
-
-  const [y, m, d] = event.eventDate.split("-").map(Number);
-  const eventDate = new Date(y, m - 1, d);
-
-  eventDate.setDate(eventDate.getDate() + 1);
-
-  return eventDate > today;
-});
+const filteredEvents = await listUpcomingEvents();
 ---
 
 <section
@@ -78,7 +59,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                   filteredEvents[0].eventImage?.url
                     ? new URL(
                         filteredEvents[0].eventImage.url,
-                        import.meta.env.PUBLIC_STRAPI_URL,
+                        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                       ).toString()
                     : getPlaceholderImage({
                         text: filteredEvents[0].eventImage?.name,
@@ -93,7 +74,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                     filteredEvents[0].eventImage?.url
                       ? new URL(
                           filteredEvents[0].eventImage.url,
-                          import.meta.env.PUBLIC_STRAPI_URL,
+                          import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                         ).toString()
                       : getPlaceholderImage({
                           text: filteredEvents[0].eventImage?.name,
@@ -130,7 +111,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                         event.eventImage?.url
                           ? new URL(
                               event.eventImage.url,
-                              import.meta.env.PUBLIC_STRAPI_URL,
+                              import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                             ).toString()
                           : getPlaceholderImage({
                               text: event.eventImage?.name,
@@ -145,7 +126,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                           event.eventImage?.url
                             ? new URL(
                                 event.eventImage.url,
-                                import.meta.env.PUBLIC_STRAPI_URL,
+                                import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                               ).toString()
                             : getPlaceholderImage({
                                 text: event.eventImage?.name,
@@ -194,7 +175,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                     event.eventImage?.url
                       ? new URL(
                           event.eventImage.url,
-                          import.meta.env.PUBLIC_STRAPI_URL,
+                          import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                         ).toString()
                       : getPlaceholderImage({ text: event.eventImage?.name })
                   }
@@ -208,7 +189,7 @@ const filteredEvents = upcomingEvents.filter((event) => {
                       event.eventImage?.url
                         ? new URL(
                             event.eventImage.url,
-                            import.meta.env.PUBLIC_STRAPI_URL,
+                            import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
                           ).toString()
                         : getPlaceholderImage({
                             text: event.eventImage?.name,

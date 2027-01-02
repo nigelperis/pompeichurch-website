@@ -78,12 +78,12 @@ const firstPriestImage = parishPriests[0]?.image || deacons[0]?.image;
 const ogImage = firstPriestImage?.formats?.medium?.url
   ? new URL(
       firstPriestImage.formats.medium.url,
-      import.meta.env.PUBLIC_STRAPI_URL,
+      import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
     ).toString()
   : firstPriestImage?.url
     ? new URL(
         firstPriestImage.url,
-        import.meta.env.PUBLIC_STRAPI_URL,
+        import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true" ? Astro.url : import.meta.env.PUBLIC_STRAPI_URL,
       ).toString()
     : getPlaceholderImage({
         width: 800,

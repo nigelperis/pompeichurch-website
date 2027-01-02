@@ -27,6 +27,14 @@ async function listParishionersAchievements(args?: {
     filters,
   } = args ?? {};
 
+  if (import.meta.env.PUBLIC_PAGES_PARISH_CONTENT === "true") {
+    const { paginate, pagesAchievements } = await import("../pages-parish");
+    const rows = await pagesAchievements();
+    if (sortBy[0] === "createdAt:asc") rows.reverse();
+    const { items, pagination } = paginate(rows, page, pageSize);
+    return { parishionersAchievements: items, pagination };
+  }
+
   const queryParams = new URLSearchParams({
     "populate[0]": "achieverImage",
     "pagination[page]": String(page),

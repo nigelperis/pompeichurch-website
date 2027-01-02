@@ -1,6 +1,10 @@
 import { ROUTES } from "~/constants/strapi-endpoints";
 import { strapiFetch } from "~/helpers/strapi-fetch";
-import type { ObituaryData, ObituaryPagination } from "~/models/obituary";
+import type {
+  Obituary,
+  ObituaryData,
+  ObituaryPagination,
+} from "~/models/obituary";
 
 /**
  * Fetches a paginated list of obituaries from Strapi.
@@ -25,6 +29,34 @@ async function listObituaries(args?: {
     ward,
     filters,
   } = args ?? {};
+
+  if (import.meta.env.PUBLIC_PAGES_OBITUARIES === "true") {
+    let entries: Obituary[];
+    if (import.meta.env.SSR) {
+      const { pagesObituaries } = await import("./pages-obituaries");
+      entries = await pagesObituaries();
+    } else {
+      const response = await fetch("/api/obituaries.json");
+      if (!response.ok) throw new Error("Unable to load obituary search");
+      entries = await response.json();
+    }
+    const slug = filters?.slug?.$eq;
+    const matches = entries.filter(
+      (item) =>
+        (!ward || item.ward?.toLowerCase() === ward.toLowerCase()) &&
+        (slug === undefined || item.slug === slug),
+    );
+    if (sortBy === "dateOfDeath:asc") matches.reverse();
+    return {
+      obituaries: matches.slice((page - 1) * pageSize, page * pageSize),
+      pagination: {
+        page,
+        pageSize,
+        total: matches.length,
+        pageCount: Math.ceil(matches.length / pageSize),
+      },
+    };
+  }
 
   const queryParams = new URLSearchParams({
     "populate[0]": "image",

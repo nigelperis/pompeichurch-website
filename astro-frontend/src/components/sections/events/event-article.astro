@@ -1,0 +1,16 @@
+---
+import ParishArticle from "~/components/ui/parish-article.astro";
+import type { BlocksContent } from "@strapi/blocks-react-renderer";
+import StrapiBlocksRenderer from "~/components/ui/strapi-blocks-renderer";
+
+interface Props {
+  markdown?: string;
+  blocks: BlocksContent | null;
+}
+const { markdown, blocks } = Astro.props;
+---
+{markdown ? (
+  <ParishArticle markdown={markdown} />
+) : (
+  <StrapiBlocksRenderer content={blocks ?? []} />
+)}

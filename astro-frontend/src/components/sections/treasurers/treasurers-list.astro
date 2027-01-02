@@ -1,4 +1,5 @@
 ---
+import { parishMediaBase } from "~/helpers/parish-media-base";
 import { Locale } from "~/enums/locale";
 import { getLangFromUrl } from "~/i18n/utils";
 import { ExOfficeBearersRole } from "~/enums/ex-office-bearers-role";
@@ -24,7 +25,7 @@ const treasurers = await listExVicePresidentsAndSecretaries({
           treasurer.image?.url &&
           new URL(
             treasurer.image.url,
-            import.meta.env.PUBLIC_STRAPI_URL,
+            parishMediaBase(Astro.url),
           ).toString()
         }
         name={lang === Locale.KOK ? treasurer.nameKok : treasurer.nameEn}

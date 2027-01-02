@@ -4,6 +4,18 @@ import { listEvents } from "./list-events";
 
 const fuzzyEventSearch = createFuzzySearch<Event>({
   keys: ["englishTitle", "konkaniTitle"],
+  compareTies: (left, right) => {
+    const dateOrder = right.eventDate.localeCompare(left.eventDate);
+    if (dateOrder) return dateOrder;
+    const createdOrder = right.createdAt.localeCompare(left.createdAt);
+    return createdOrder || right.id - left.id;
+  },
+  // The CMS endpoint returns the full ordered catalogue in one response.
+  pageSize:
+    import.meta.env.PUBLIC_PAGES_EVENTS === "true"
+      ? Number.MAX_SAFE_INTEGER
+      : 100,
+  preferLiteral: true,
   loadPage: async (page, pageSize, associationSlug) => {
     const result = await listEvents({
       page,

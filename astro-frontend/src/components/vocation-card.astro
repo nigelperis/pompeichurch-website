@@ -9,6 +9,7 @@ export interface Props {
   imageUrl?: string;
   imageWidth?: number;
   imageHeight?: number;
+  imageAlt?: string | null;
   name: string;
   ward: string;
   dob: string | null;
@@ -24,6 +25,7 @@ const {
   imageUrl,
   imageWidth,
   imageHeight,
+  imageAlt,
   name,
   ward,
   dob,
@@ -38,9 +40,11 @@ const {
   <div class="relative mx-auto mb-6 h-[300px] w-[230px] overflow-hidden rounded-full border-4 border-gray-200 shadow-md md:h-[280px] md:w-[210px]">
     {imageUrl ? (
       <NetworkImage
+        alt={name}
         src={imageUrl}
         width={imageWidth || 230}
         height={imageHeight || 300}
+        alt={imageAlt?.trim() || `${name} — ${role ?? "religious vocation"}`}
         class="h-full w-full object-cover"
       />
     ) : (

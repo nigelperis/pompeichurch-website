@@ -1,0 +1,22 @@
+{
+  "id": 236,
+  "konkaniName": "ರೊಬರ್ಟ್ ಲೋಬೊ",
+  "age": 72,
+  "ward": "Church",
+  "dateOfDeath": "2026-01-29",
+  "englishName": "Robert Lobo",
+  "createdAt": "2026-01-30T07:06:10.893Z",
+  "updatedAt": "2026-02-07T05:49:42.541Z",
+  "publishedAt": "2026-02-07T05:49:42.565Z",
+  "relationType": "H/O",
+  "relationNameEn": "Hilda Pinto",
+  "relationNameKok": "ಹಿಲ್ಡಾ ಪಿಂಟೊ",
+  "funeralDetailsUpdatedOn": "2026-01-30",
+  "homeTime": "15:30:00",
+  "massTime": "16:00:00",
+  "funeralDate": "2026-02-01",
+  "startsFromChurch": false,
+  "portrait": "/obituary-media/robert-lobo.jpeg",
+  "portraitWidth": 1223,
+  "portraitHeight": 1600
+}

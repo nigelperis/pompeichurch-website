@@ -1,3 +1,4 @@
+import { cmsPreview, cmsSubscription } from "./cms-subscriptions";
 import { strapiPost } from "~/helpers/strapi-post";
 import { registerPush } from "./service-worker";
 import { ROUTES } from "~/constants/strapi-endpoints";
@@ -8,9 +9,12 @@ interface SubscriptionCheckResponse {
 
 const checkBackendSubscription = async (): Promise<boolean> => {
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    if (!registration) return false;
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return false;
+    if (cmsPreview)
+      return (await cmsSubscription("status", subscription)).paired;
     const response = await strapiPost<SubscriptionCheckResponse>({
       endpoint: ROUTES.PUSH_NOTIFICATIONS_CHECK,
       body: { endpoint: subscription.endpoint },
@@ -24,6 +28,15 @@ const checkBackendSubscription = async (): Promise<boolean> => {
 };
 
 export const pushNotification = async (): Promise<void> => {
+  if (cmsPreview !== (location.hostname === "cms.pompeichurch.in"))
+    return;
+  if (
+    !("Notification" in window) ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    Notification.permission === "denied"
+  )
+    return;
   const prompt = document.getElementById("notification-prompt");
   const enableBtn = document.getElementById("enable-notifications");
   const dismissBtn = document.getElementById("dismiss-notifications");
@@ -32,6 +45,13 @@ export const pushNotification = async (): Promise<void> => {
   }
 
   setTimeout(async () => {
+    if (cmsPreview) {
+      try {
+        if (!(await cmsSubscription("key")).enabled) return;
+      } catch {
+        return;
+      }
+    }
     if (Notification.permission === "granted") {
       const hasActiveSubscription = await checkBackendSubscription();
       if (hasActiveSubscription) {
@@ -62,15 +82,17 @@ export const pushNotification = async (): Promise<void> => {
 
     showPrompt();
     enableBtn.addEventListener("click", async () => {
-      if (!("Notification" in window)) {
-        alert("This browser does not support desktop notification.");
-        return;
-      }
       const permission = await Notification.requestPermission();
       if (permission === "granted") {
-        await registerPush();
-        alert("Thanks for enabling notifications!");
-        hidePrompt();
+        const registered = await registerPush();
+        if (registered) {
+          alert("Thanks for enabling notifications!");
+          hidePrompt();
+        } else {
+          alert(
+            "Notifications could not be enabled. Please check browser and network settings.",
+          );
+        }
       } else {
         alert("Notifications permission denied.");
       }

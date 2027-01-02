@@ -57,7 +57,6 @@ export const GET: APIRoute = async () => {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml",
-      "Cache-Control": "max-age=3600, public, stale-while-revalidate=1800",
     },
   });
 };

@@ -1,43 +1,13 @@
 import type { RelationType } from "~/enums/obituary";
 
 interface ObituaryImage {
-  id: number;
-  documentId: string;
-  name: string;
-  alternativeText: string | null;
-  caption: string | null;
+  url: string;
   width: number;
   height: number;
-  formats: {
-    thumbnail: ImageFormat;
-    small: ImageFormat;
-    medium: ImageFormat;
-    large: ImageFormat;
+  formats?: {
+    thumbnail?: { url: string };
+    medium?: { url: string };
   };
-  hash: string;
-  ext: string;
-  mime: string;
-  size: number;
-  url: string;
-  previewUrl: string | null;
-  provider: string;
-  provider_metadata: any | null;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string;
-}
-
-interface ImageFormat {
-  ext: string;
-  url: string;
-  hash: string;
-  mime: string;
-  name: string;
-  path: string | null;
-  size: number;
-  width: number;
-  height: number;
-  sizeInBytes: number;
 }
 
 export interface Obituary {
@@ -53,7 +23,7 @@ export interface Obituary {
   youtubeLink: string | null;
   ward: string | null;
   dateOfDeath: string | null;
-  funeralDetailsUpdatedOn: Date | null;
+  funeralDetailsUpdatedOn: string | null;
   homeTime: string | null;
   massTime: string | null;
   funeralDate: string | null;
@@ -61,7 +31,7 @@ export interface Obituary {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
-  image: ObituaryImage;
+  image: ObituaryImage | null;
 }
 
 interface ObituaryPagination {
